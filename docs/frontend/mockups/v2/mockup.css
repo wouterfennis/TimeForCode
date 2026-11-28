@@ -17,3 +17,28 @@
 
 /* Info boxes (facts, steps, stats, messages): a visible edge so they stand apart from the page */
 .facts div, .steps li, .stat, .message, .skel-tile { border: 1px solid var(--color-border); }
+
+/* ---- Shared page parts (used by the pages and the moodboard) ---- */
+/* Signed-in user in the header, and the one-time welcome message */
+.user { display: flex; align-items: center; gap: var(--space-3); }
+.user img { width: 2rem; height: 2rem; border-radius: var(--radius-control); }
+.user a { color: var(--color-text-muted); }
+.welcome { display: flex; gap: var(--space-4); align-items: center; flex-wrap: wrap; border-left-color: var(--color-primary); }
+.welcome p { margin: 0; flex: 1; min-width: 14rem; }
+/* Messages: no results, error, not found */
+.message { background: var(--color-surface); border-radius: var(--radius-card); padding: var(--space-7) var(--space-5); text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-3); }
+.message h1, .message h2 { margin: 0; }
+.message p { margin: 0; max-width: 32rem; color: var(--color-text-muted); }
+.message.error { border-top: 0.25rem solid var(--color-danger); }
+/* Repository facts and the "planned" note (project detail) */
+.facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: var(--space-3); margin: 0; }
+.facts div { background: var(--color-surface); border-radius: var(--radius-card); padding: var(--space-3) var(--space-4); }
+.facts dt { font-size: var(--text-sm); color: var(--color-text-muted); }
+.facts dd { margin: 0; font-size: var(--text-lg); font-weight: 600; display: flex; align-items: center; gap: var(--space-2); }
+.planned { border-left: 0.25rem solid var(--color-primary); padding-left: var(--space-3); }
+/* Skeleton tile (project list) */
+.skel-tile { display: flex; flex-direction: column; background: var(--color-surface); border-radius: var(--radius-card); overflow: hidden; }
+.skel-tile .skeleton:first-child { aspect-ratio: 2 / 1; border-radius: 0; }
+.skel-tile > div:last-child { flex: 1; padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
+.skel-lines { display: flex; flex-direction: column; gap: 0.25rem; }

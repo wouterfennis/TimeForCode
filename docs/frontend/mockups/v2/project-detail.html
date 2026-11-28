@@ -23,25 +23,14 @@
     .about { display: flex; flex-direction: column; gap: var(--space-4); }
     .about h2 { font-size: var(--text-xl); margin: var(--space-3) 0 0; }
     .description { font-size: var(--text-lg); margin: 0; }
-    .facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: var(--space-3); margin: 0; }
-    .facts div { background: var(--color-surface); border-radius: var(--radius-card); padding: var(--space-3) var(--space-4); }
-    .facts dt { font-size: var(--text-sm); color: var(--color-text-muted); }
-    .facts dd { margin: 0; font-size: var(--text-lg); font-weight: 600; display: flex; align-items: center; gap: var(--space-2); }
     .panel { position: sticky; top: 5.5rem; }
     .panel h2 { font-size: var(--text-xl); margin: 0; }
     .panel p { margin: 0; color: var(--color-text-muted); }
-    .planned { border-left: 0.25rem solid var(--color-primary); padding-left: var(--space-3); }
-    .message { background: var(--color-surface); border-radius: var(--radius-card); padding: var(--space-7) var(--space-5); text-align: center;
-      display: flex; flex-direction: column; align-items: center; gap: var(--space-3); }
-    .message h1, .message h2 { margin: 0; }
-    .message p { margin: 0; max-width: 32rem; color: var(--color-text-muted); }
-    .message.error { border-top: 0.25rem solid var(--color-danger); }
     /* Loading reuses the Found layout: its wrapper adds no box, so spacing matches */
     .loading { --d: contents; }
     .loading .title-row { display: flex; }
     .loading .layout { display: grid; }
     /* Description: one line on wide screens, two on narrow ones, like a typical description */
-    .skel-lines { display: flex; flex-direction: column; gap: 0.25rem; }
     @media (min-width: 40em) { .narrow-only { display: none; } }
     /* Skeleton blocks win over the layout styles they borrow (.media, .facts div), so they keep the shimmer */
     .loading .skeleton { background: var(--skeleton-bg); background-size: 200% 100%; }
