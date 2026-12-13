@@ -100,7 +100,7 @@ Build these once, in a shared folder, and compose pages from them.
 
 ## Iconography and imagery
 
-One icon set (an open-source set such as Lucide), SVG only, decorative icons hidden from assistive technology. The logo, lockup, colours and usage rules are in the [brand kit](../branding/README.md); the front-end does not use the logo yet. **Open question for the designer**: final accent colour for the interface.
+One icon set (an open-source set such as Lucide), SVG only, decorative icons hidden from assistive technology. The logo, lockup, colours and usage rules are in the [brand kit](../branding/README.md); the header shows the dark lockup, copied to `src/assets/`. **Open question for the designer**: final accent colour for the interface.
 
 ## Content style
 

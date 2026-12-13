@@ -66,6 +66,8 @@ The build renders the PNGs with `@resvg/resvg-js`, so it needs no other tools. I
 ## Not yet included
 
 - A stacked lockup (name below the mark).
-- Using the mark in the front-end. That is application work and goes through the normal issue workflow.
+- A favicon for the front-end. That is application work and goes through the normal issue workflow.
 
 The Reporting badge images show the lockup as their label, on the left. The Reporting API embeds `svg/logo-lockup-dark.svg` (the label is dark grey) and draws it 16 px high, so a rebuilt and committed lockup reaches the badges without further changes. The file is also copied in `Dockerfile.reporting-api`; keep that line when moving or renaming it.
+
+The front-end header shows the dark lockup from its own copy, `src/Frontend/TimeForCode.Frontend/src/assets/logo-lockup-dark.svg`, because its image build only sees the front-end folder. Copy the file again after a rebuild.

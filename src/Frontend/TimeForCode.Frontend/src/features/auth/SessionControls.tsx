@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router'
+import { Button, PrimaryButtonLink } from '@/components/Button'
 import { messages } from '@/messages/en'
 import { fetchSession, signInUrl, signOut, type SessionResult } from './session'
+import styles from './SessionControls.module.css'
 
 type State = SessionResult | { status: 'loading' }
 
 export function SessionControls() {
+  const { pathname, search } = useLocation()
   const [state, setState] = useState<State>({ status: 'loading' })
   const [signOutFailed, setSignOutFailed] = useState(false)
 
@@ -33,15 +37,13 @@ export function SessionControls() {
     return <p role="alert">{messages.session.error}</p>
   }
   if (state.status === 'signed-out') {
-    return <a href={signInUrl(`${window.location.pathname}${window.location.search}`)}>{messages.session.signIn}</a>
+    return <PrimaryButtonLink href={signInUrl(`${pathname}${search}`)}>{messages.session.signIn}</PrimaryButtonLink>
   }
   return (
-    <div>
+    <div className={styles.session}>
       <p>{messages.session.signedInAs(state.session.login ?? state.session.userId)}</p>
       {state.session.isNewUser ? <output>{messages.session.welcome}</output> : null}
-      <button type="button" onClick={handleSignOut}>
-        {messages.session.signOut}
-      </button>
+      <Button onClick={() => void handleSignOut()}>{messages.session.signOut}</Button>
       {signOutFailed ? <p role="alert">{messages.session.signOutFailed}</p> : null}
     </div>
   )

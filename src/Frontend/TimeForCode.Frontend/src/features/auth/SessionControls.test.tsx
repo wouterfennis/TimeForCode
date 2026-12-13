@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axeViolations } from '../../../tests/axe'
 import { SessionControls } from './SessionControls'
@@ -19,7 +20,7 @@ describe('SessionControls', () => {
   it('offers to sign in when nobody is signed in', async () => {
     stubFetch(() => new Response(null, { status: 401 }))
 
-    render(<SessionControls />)
+    render(<SessionControls />, { wrapper: MemoryRouter })
 
     const link = await screen.findByRole('link', { name: 'Sign in' })
     expect(link.getAttribute('href')).toMatch(/^\/bff\/login\?returnUrl=/)
@@ -28,7 +29,7 @@ describe('SessionControls', () => {
   it('shows who is signed in and offers to sign out', async () => {
     stubFetch(() => signedIn())
 
-    render(<SessionControls />)
+    render(<SessionControls />, { wrapper: MemoryRouter })
 
     expect(await screen.findByText('Signed in as octocat')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeTruthy()
@@ -37,7 +38,7 @@ describe('SessionControls', () => {
   it('welcomes a user on their first sign-in', async () => {
     stubFetch(() => signedIn(true))
 
-    render(<SessionControls />)
+    render(<SessionControls />, { wrapper: MemoryRouter })
 
     expect(await screen.findByText('Welcome! Your profile has been created.')).toBeTruthy()
   })
@@ -51,7 +52,7 @@ describe('SessionControls', () => {
       }
       return isSignedIn ? signedIn() : new Response(null, { status: 401 })
     })
-    render(<SessionControls />)
+    render(<SessionControls />, { wrapper: MemoryRouter })
 
     fireEvent.click(await screen.findByRole('button', { name: 'Sign out' }))
 
@@ -62,14 +63,14 @@ describe('SessionControls', () => {
   it('tells the user when the session cannot be checked', async () => {
     stubFetch(() => new Response(null, { status: 500 }))
 
-    render(<SessionControls />)
+    render(<SessionControls />, { wrapper: MemoryRouter })
 
     expect(await screen.findByRole('alert')).toBeTruthy()
   })
 
   it('has no automated accessibility violations', async () => {
     stubFetch(() => signedIn(true))
-    const { container } = render(<SessionControls />)
+    const { container } = render(<SessionControls />, { wrapper: MemoryRouter })
     await screen.findByText('Signed in as octocat')
 
     expect(await axeViolations(container)).toEqual([])

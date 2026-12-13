@@ -1,4 +1,4 @@
-import type { ProjectSummary } from './useProjects'
+import type { ProjectSummary } from './projects'
 
 export function ProjectListItem({ project }: Readonly<{ project: ProjectSummary }>) {
   return (

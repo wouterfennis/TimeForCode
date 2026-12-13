@@ -61,6 +61,14 @@ Choices that differ from the latest versions or the usual defaults, with the rea
 | Latest jsdom (30) | jsdom 29 | jsdom 30 needs Node 24.15 or later; 29 supports every Node 24 release |
 | ESLint | oxlint | The Vite React template ships oxlint; it has the React, hooks and jsx-a11y rules built in, while the ESLint jsx-a11y plugin does not support ESLint 10 yet |
 
+## Routing and app shell
+
+- The route table is `src/app/routes.tsx`. Every page renders inside `AppShell` (skip link, header, `main`, footer, background); only `main` changes on a navigation.
+- **Loading**: the home page is part of the first download. Every other page is its own chunk through `lazy`, while its `loader` stays in the first download, so the code and the data of a page are fetched at the same time. A loader returns its promise without waiting for it, and the page shows its own loading state.
+- **A page** uses the `Page` component, which sets the document title and renders the only `h1`.
+- **After a navigation** to another path, `RouteAnnouncer` moves the focus to that `h1` and reads the new title to screen readers. A change of only the query string, such as paging, leaves the focus where it is.
+- Import from `src/` with the `@/` alias, defined once in `tsconfig.app.json`.
+
 ## Comments above declarations
 
 Write a `/** ... */` doc comment above every hand-written declaration: function, class, type, interface, exported or module-level const, and class or interface members. A plain `//` comment directly above one does not show in editor tooltips, so `npm run lint` rejects it with the project rule `timeforcode/doc-comment-above-declaration` (`lint/declaration-comments-plugin.js`, an oxlint JS plugin registered in `.oxlintrc.json`).

@@ -1,6 +1,19 @@
 /** All user-facing strings live here, so translations can be added later without touching components. */
 export const messages = {
   title: 'TimeForCode',
+  pageTitle: (page: string) => `${page} – TimeForCode`,
+  pageLoading: 'Loading the page…',
+  navigation: {
+    label: 'Primary',
+    skipToContent: 'Skip to content',
+  },
+  footer: {
+    sourceCode: 'Source code on GitHub',
+  },
+  home: {
+    heading: 'Donate developer time to open source',
+    intro: 'Find a project worth supporting and help it with your time.',
+  },
   session: {
     loading: 'Checking your sign-in…',
     error: 'Your sign-in could not be checked. Try again later.',
@@ -11,7 +24,7 @@ export const messages = {
     welcome: 'Welcome! Your profile has been created.',
   },
   projects: {
-    listLabel: 'Projects',
+    title: 'Projects',
     loading: 'Loading projects…',
     empty: 'There are no active projects yet.',
     error: 'The projects could not be loaded. Try again later.',

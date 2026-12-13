@@ -1,13 +1,9 @@
-import { SessionControls } from '@/features/auth/SessionControls'
-import { ProjectsPage } from '@/features/projects/ProjectsPage'
-import { messages } from '@/messages/en'
+import { createBrowserRouter } from 'react-router'
+import { RouterProvider } from 'react-router/dom'
+import { createRoutes } from './routes'
+
+const router = createBrowserRouter(createRoutes())
 
 export function App() {
-  return (
-    <main>
-      <h1>{messages.title}</h1>
-      <SessionControls />
-      <ProjectsPage />
-    </main>
-  )
+  return <RouterProvider router={router} />
 }

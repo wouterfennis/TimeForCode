@@ -1,0 +1,46 @@
+.background {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* The sheets reach far below the screen, so they still cover it after moving up. */
+.background > * {
+  position: absolute;
+  inset: -20vh -10vw -80vh;
+  background: color-mix(in srgb, var(--color-primary) var(--tone), transparent);
+}
+
+.middle {
+  --tone: 5%;
+  --travel: -35vh;
+  clip-path: polygon(0 43.4%, 100% 26.6%, 100% 100%, 0 100%);
+}
+
+.near {
+  --tone: 7%;
+  --travel: -75vh;
+  clip-path: polygon(0 94%, 45% 70%, 100% 40.6%, 100% 100%, 0 100%);
+}
+
+.far {
+  --tone: 4%;
+  --travel: -12vh;
+  clip-path: polygon(0 0, 38% 0, 0 38.5%);
+}
+
+/* Parallax: near sheets travel further than far ones. Browsers without scroll-driven animations keep them still. */
+@supports (animation-timeline: scroll()) {
+  .background > * {
+    animation: rise linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+@keyframes rise {
+  to {
+    transform: translateY(var(--travel));
+  }
+}
