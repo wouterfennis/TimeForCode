@@ -2,7 +2,7 @@
 
 Status: Draft
 
-A small, token-driven design system. The values below are a **starting proposal** (primary blue `#1b6ec2`). A designer may change any value; keep the token names stable, because components refer to names, never raw values.
+A small, token-driven design system. A designer may change any value; keep the token names stable, because components refer to names, never raw values.
 
 ---
 
@@ -14,11 +14,11 @@ The visual direction is a toned-down game store: inspired by the browsing experi
 - **Motion that responds, not motion that performs.** Tiles react to hover and keyboard focus alike, and transitions show where content comes from and goes. Motion comes in two layers. *Primary* motion answers input directly (a tile lifting, a page changing) and lasts 300 ms or less. *Secondary* motion follows it and may take its time with a long, slowing ease-out (a light sweep over tile art, the spotlight background settling), because it never blocks input. Motion is small (a tile grows by at most about 5%), never loops or plays on its own, and is turned off when the user prefers reduced motion.
 - **Trustworthy where it counts.** Hours and progress are accurate and easy to read. No store tricks: no countdowns, fake urgency or scarcity messages.
 - **Content first.** The project, its image and its need are the hero; decoration only supports them.
-- **Dark first, driven by tokens.** The dark theme is the default; a light theme can follow from the same token names. The token values below are the original light proposal and are replaced by the dark set in [#211](https://github.com/wouterfennis/TimeForCode/issues/211).
+- **Dark first, driven by tokens.** The dark theme is the default; a light theme can follow from the same token names.
 
 ## Chosen visual defaults
 
-Picked on the [moodboard](mockups/v2/moodboard.html) and applied in the [v2 mockups](mockups/v2/index.html) (#218). The values live in [mockups/v2/tokens.css](mockups/v2/tokens.css) until [#211](https://github.com/wouterfennis/TimeForCode/issues/211) moves them into the SPA.
+Picked on the [moodboard](mockups/v2/moodboard.html) and applied in the [v2 mockups](mockups/v2/index.html) (#218). The SPA has its own copy of the values, see [Design tokens](#design-tokens).
 
 | Area | Default | Why |
 | --- | --- | --- |
@@ -36,30 +36,35 @@ Not used: animated backgrounds, anything that follows the mouse pointer (tilt, p
 
 ## Design tokens
 
-Tokens are CSS custom properties defined once on `:root`. Components must never use raw colour values.
+Tokens are CSS custom properties defined once on `:root`, in `src/Frontend/TimeForCode.Frontend/src/styles/tokens.css`. Components must never use raw colour values. The values are the dark theme, the default; a light theme can follow by redefining the same names.
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--color-bg` | `#ffffff` | Page background |
-| `--color-surface` | `#f6f8fa` | Cards, panels |
-| `--color-border` | `#d0d7de` | Dividers, outlines |
-| `--color-text` | `#1f2328` | Body text |
-| `--color-text-muted` | `#59636e` | Secondary text |
-| `--color-primary` | `#1b6ec2` | Buttons, links, focus |
-| `--color-primary-contrast` | `#ffffff` | Text on primary |
-| `--color-success` | `#1a7f37` | Positive status |
-| `--color-warning` | `#9a6700` | Caution |
-| `--color-danger` | `#cf222e` | Errors, destructive actions |
+| `--color-bg` | `#0e1117` | Page background |
+| `--color-surface` | `#1a212d` | Cards, panels |
+| `--color-surface-raised` | `#242c3b` | Buttons, inputs, hovered cards |
+| `--color-border` | `#303a4d` | Dividers and card outlines (decorative, below 3:1) |
+| `--color-border-strong` | `#7c889c` | Edges that show where a control is (at least 3:1) |
+| `--color-text` | `#e8ecf2` | Body text |
+| `--color-text-muted` | `#a3adbd` | Secondary text |
+| `--color-primary` | `#66c0f4` | Buttons, links, focus |
+| `--color-primary-contrast` | `#0e1117` | Text on primary |
+| `--color-success` | `#8bd46e` | Positive status, progress |
+| `--color-warning` | `#f0b429` | Caution |
+| `--color-danger` | `#ff6b6b` | Errors, destructive actions |
 
-Check every text/background pair for at least 4.5:1 contrast (3:1 for large text and UI boundaries). Adjust values rather than skipping the check.
+Every text colour has at least 4.5:1 contrast on all three backgrounds, and `--color-border-strong` at least 3:1. `tokens.test.ts` checks this; adjust a value rather than skipping the check.
 
 | Scale | Values |
 | --- | --- |
-| Spacing | 4, 8, 12, 16, 24, 32, 48, 64 px (`--space-1` to `--space-8`) |
-| Radius | 4 px (controls), 8 px (cards), 999 px (pills) |
-| Type | System font stack; sizes 14, 16, 18, 20, 24, 32 px; line height 1.5 body, 1.25 headings |
-| Breakpoints | 640, 960, 1280 px; design mobile first |
+| Spacing | 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4 rem (`--space-1` to `--space-8`) |
+| Radius | 0.125 rem, a hint of rounding (`--radius-control`, `--radius-card`, `--radius-pill`) |
+| Type | System font stack, so no font file to wait for (`--font-sans`); sizes 0.875, 1, 1.25, 1.5, 2, 2.75 rem (`--text-sm` to `--text-3xl`); line height 1.5 body, 1.25 headings (`--leading-body`, `--leading-heading`) |
+| Motion | Primary 200 ms (`--motion-primary`, `--ease-primary`), secondary 1600 ms (`--motion-secondary`, `--ease-secondary`) |
+| Breakpoints | 40, 60, 80 em; design mobile first. No tokens: a media query cannot read a custom property |
 | Elevation | None by default; one subtle shadow for dialogs and menus |
+
+**Units**: sizes and spacing are in rem and breakpoints in em, so both follow the visitor's font size. Use px only for hairlines (1px borders).
 
 ## Component inventory
 

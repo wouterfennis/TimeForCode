@@ -4,6 +4,8 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   plugins: [react()],
+  // The `@/` alias comes from `paths` in tsconfig.app.json, so it is defined once.
+  resolve: { tsconfigPaths: true },
   build: {
     // The BFF's CSP (`default-src 'self'`) blocks `data:` URLs, so never inline assets.
     assetsInlineLimit: 0,
@@ -22,6 +24,8 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    // Vitest replaces CSS with an empty file by default; the token tests read the real values.
+    css: true,
     setupFiles: ['./tests/setup.ts'],
     coverage: {
       provider: 'v8',

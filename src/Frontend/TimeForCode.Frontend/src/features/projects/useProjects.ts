@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import type { components } from '../../api/donation'
-import { donationClient } from '../../api/donationClient'
+import type { components } from '@/api/donation'
+import { donationClient } from '@/api/donationClient'
 
 export type ProjectSummary = components['schemas']['ProjectSummaryResponse']
 

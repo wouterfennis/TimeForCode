@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { messages } from '../../messages/en'
+import { messages } from '@/messages/en'
 import { fetchSession, signInUrl, signOut, type SessionResult } from './session'
 
 type State = SessionResult | { status: 'loading' }
