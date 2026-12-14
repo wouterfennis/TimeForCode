@@ -8,10 +8,10 @@ namespace TimeForCode.Frontend.Bff.Sessions
     /// </summary>
     internal static class BffOpenApi
     {
-        private const string RegistrationOptions = "bff/admin/registration/options";
-        private const string Registration = "bff/admin/registration";
-        private const string AuthenticationOptions = "bff/admin/authentication/options";
-        private const string Authentication = "bff/admin/authentication";
+        private const string RegistrationOptionsPath = "bff/admin/registration/options";
+        private const string RegistrationPath = "bff/admin/registration";
+        private const string AuthenticationOptionsPath = "bff/admin/authentication/options";
+        private const string AuthenticationPath = "bff/admin/authentication";
         private const string CrossSiteRefused = "The X-Requested-With header is missing, or the Origin header names another site.";
 
         private static readonly Dictionary<(string Path, string Status), string> Descriptions = new()
@@ -22,25 +22,25 @@ namespace TimeForCode.Frontend.Bff.Sessions
             [("bff/session", "401")] = "Nobody is signed in: there is no session cookie, or the session expired or was ended.",
             [("bff/logout", "204")] = "The session is ended, the refresh token revoked and the session cookie cleared. Also returned when there was no session.",
             [("bff/logout", "403")] = CrossSiteRefused,
-            [(RegistrationOptions, "200")] = "The options for navigator.credentials.create and the ceremony id that completes the registration. No cookie is set.",
-            [(RegistrationOptions, "400")] = "The bootstrap secret is wrong or an admin passkey is already registered. The reason is not given.",
-            [(Registration, "200")] = "The admin passkey is registered and the admin is signed in: the session cookie is set and the body says who the user is; it never holds a token.",
-            [(Registration, "400")] = "The registration was refused (wrong secret, ceremony unknown, expired or already used, passkey rejected). No session is opened.",
-            [(AuthenticationOptions, "200")] = "The options for navigator.credentials.get and the ceremony id that completes the sign-in. No cookie is set.",
-            [(AuthenticationOptions, "400")] = "No admin passkey is registered yet.",
-            [(Authentication, "200")] = "The admin is signed in: the session cookie is set and the body says who the user is; it never holds a token.",
-            [(Authentication, "400")] = "The sign-in was refused (ceremony unknown, expired or already used, wrong device, signature counter did not increase). No session is opened.",
-            [(RegistrationOptions, "403")] = CrossSiteRefused,
-            [(Registration, "403")] = CrossSiteRefused,
-            [(AuthenticationOptions, "403")] = CrossSiteRefused,
-            [(Authentication, "403")] = CrossSiteRefused
+            [(RegistrationOptionsPath, "200")] = "The options for navigator.credentials.create and the ceremony id that completes the registration. No cookie is set.",
+            [(RegistrationOptionsPath, "400")] = "The bootstrap secret is wrong or an admin passkey is already registered. The reason is not given.",
+            [(RegistrationPath, "200")] = "The admin passkey is registered and the admin is signed in: the session cookie is set and the body says who the user is; it never holds a token.",
+            [(RegistrationPath, "400")] = "The registration was refused (wrong secret, ceremony unknown, expired or already used, passkey rejected). No session is opened.",
+            [(AuthenticationOptionsPath, "200")] = "The options for navigator.credentials.get and the ceremony id that completes the sign-in. No cookie is set.",
+            [(AuthenticationOptionsPath, "400")] = "No admin passkey is registered yet.",
+            [(AuthenticationPath, "200")] = "The admin is signed in: the session cookie is set and the body says who the user is; it never holds a token.",
+            [(AuthenticationPath, "400")] = "The sign-in was refused (ceremony unknown, expired or already used, wrong device, signature counter did not increase). No session is opened.",
+            [(RegistrationOptionsPath, "403")] = CrossSiteRefused,
+            [(RegistrationPath, "403")] = CrossSiteRefused,
+            [(AuthenticationOptionsPath, "403")] = CrossSiteRefused,
+            [(AuthenticationPath, "403")] = CrossSiteRefused
         };
 
         private static readonly Dictionary<string, string> BodyDescriptions = new()
         {
-            [RegistrationOptions] = "The bootstrap secret that proves the caller may claim the admin role.",
-            [Registration] = "The bootstrap secret, the credential the browser created (PublicKeyCredential.toJSON()) and the ceremony id of the options call.",
-            [Authentication] = "The assertion the browser produced (PublicKeyCredential.toJSON()) and the ceremony id of the options call."
+            [RegistrationOptionsPath] = "The bootstrap secret that proves the caller may claim the admin role.",
+            [RegistrationPath] = "The bootstrap secret, the credential the browser created (PublicKeyCredential.toJSON()) and the ceremony id of the options call.",
+            [AuthenticationPath] = "The assertion the browser produced (PublicKeyCredential.toJSON()) and the ceremony id of the options call."
         };
 
         public static void Describe(OpenApiOptions options) =>
