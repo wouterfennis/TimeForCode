@@ -5,6 +5,9 @@
 [![Code Smells](https://sonarcloud.io/api/project_badges/measure?project=wouterfennis_TimeForCode&metric=code_smells)](https://sonarcloud.io/summary/new_code?id=wouterfennis_TimeForCode)
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=wouterfennis_TimeForCode&metric=coverage)](https://sonarcloud.io/summary/new_code?id=wouterfennis_TimeForCode)
 [![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=wouterfennis_TimeForCode&metric=vulnerabilities)](https://sonarcloud.io/summary/new_code?id=wouterfennis_TimeForCode)
+[![Reliability Issues](https://sonarcloud.io/api/project_badges/measure?project=wouterfennis_TimeForCode&metric=software_quality_reliability_issues)](https://sonarcloud.io/summary/new_code?id=wouterfennis_TimeForCode)
+[![Security Issues](https://sonarcloud.io/api/project_badges/measure?project=wouterfennis_TimeForCode&metric=software_quality_security_issues)](https://sonarcloud.io/summary/new_code?id=wouterfennis_TimeForCode)
+[![Maintainability Issues](https://sonarcloud.io/api/project_badges/measure?project=wouterfennis_TimeForCode&metric=software_quality_maintainability_issues)](https://sonarcloud.io/summary/new_code?id=wouterfennis_TimeForCode)
 
 **TimeForCode** is a community platform that connects companies and individuals willing to donate developer time to open-source projects. Organizations pledge hours, open-source projects list their needs, and the platform handles matchmaking, tracking, and impact reporting.
 
