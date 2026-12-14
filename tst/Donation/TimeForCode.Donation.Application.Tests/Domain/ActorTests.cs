@@ -24,7 +24,7 @@ namespace TimeForCode.Donation.Application.Tests.Domain
         [DataRow("  ")]
         public void Constructor_BlankUserId_Throws(string? userId)
         {
-            Action act = () => new Actor(userId!, false);
+            Action act = () => _ = new Actor(userId!, false);
 
             act.Should().Throw<ArgumentException>();
         }

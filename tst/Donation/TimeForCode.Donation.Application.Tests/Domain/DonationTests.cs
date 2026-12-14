@@ -82,7 +82,7 @@ namespace TimeForCode.Donation.Application.Tests.Domain
         {
             var donation = Build(DonationStatus.Active);
 
-            DonationEntity.CountHours([donation], 2, Later).ToList();
+            _ = DonationEntity.CountHours([donation], 2, Later).ToList();
 
             donation.UpdatedAt.Should().Be(Later);
         }

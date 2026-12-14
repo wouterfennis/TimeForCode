@@ -1,6 +1,6 @@
 /**
  * oxlint plugin: a `//` comment directly above a declaration must be a `/** ... *\/` doc comment, so it shows in
- * editor tooltips. Comments inside bodies, TODO markers, tool directives (`@ts-expect-error`, `oxlint-disable-next-line`,
+ * editor tooltips. Comments inside bodies, to-do markers, tool directives (`@ts-expect-error`, `oxlint-disable-next-line`,
  * `prettier-ignore`, `#region`), `///` directives and comments separated from the declaration by a blank line stay
  * allowed. The C# counterpart is the analyzer TFC0001.
  */
@@ -55,7 +55,7 @@ function isChecked(node) {
 
 /**
  * Finds the first line of the `//` block that touches the node, or null when there is none, the block starts with a
- * TODO marker, or its last line is a tool directive.
+ * to-do marker, or its last line is a tool directive.
  */
 function findLeadingBlock(sourceCode, node) {
   const comments = sourceCode.getCommentsBefore(node)

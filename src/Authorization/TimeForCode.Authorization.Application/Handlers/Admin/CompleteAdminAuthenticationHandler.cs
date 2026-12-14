@@ -9,6 +9,8 @@ namespace TimeForCode.Authorization.Application.Handlers.Admin
 {
     public class CompleteAdminAuthenticationHandler : IRequestHandler<CompleteAdminAuthenticationCommand, Result<TokenResult>>
     {
+        private const string AuthenticationFailed = "Admin authentication failed.";
+
         private readonly IAdminCredentialRepository _adminCredentialRepository;
         private readonly IPasskeyCeremonyService _passkeyCeremonyService;
         private readonly ITokenService _tokenService;
@@ -36,28 +38,28 @@ namespace TimeForCode.Authorization.Application.Handlers.Admin
             if (credential == null)
             {
                 _logger.LogWarning("Admin authentication rejected: no admin credential registered");
-                return Result<TokenResult>.Failure("Admin authentication failed.");
+                return Result<TokenResult>.Failure(AuthenticationFailed);
             }
 
             var outcome = await _passkeyCeremonyService.CompleteAuthenticationAsync(request.CredentialJson, request.CeremonyId);
             if (!outcome.Succeeded)
             {
                 _logger.LogWarning("Admin authentication rejected: {Error}", outcome.ErrorMessage);
-                return Result<TokenResult>.Failure("Admin authentication failed.");
+                return Result<TokenResult>.Failure(AuthenticationFailed);
             }
 
             if (!SignCountAdvanced(credential.SignCount, outcome.SignCount))
             {
                 // A counter that did not increase means a cloned authenticator or a replayed assertion (WebAuthn level 3, section 7.2 step 22).
                 _logger.LogWarning("Admin authentication rejected: the signature counter did not increase");
-                return Result<TokenResult>.Failure("Admin authentication failed.");
+                return Result<TokenResult>.Failure(AuthenticationFailed);
             }
 
             if (!await _adminCredentialRepository.TryAdvanceSignCountAsync(outcome.SignCount))
             {
                 // Another assertion advanced the counter in the meantime: this one is a replay or a clone.
                 _logger.LogWarning("Admin authentication rejected: the signature counter was not advanced");
-                return Result<TokenResult>.Failure("Admin authentication failed.");
+                return Result<TokenResult>.Failure(AuthenticationFailed);
             }
 
             var accessToken = _tokenService.GenerateInternalToken(AdminSession.UserId, AdminSession.Role, AdminSession.Scope);
