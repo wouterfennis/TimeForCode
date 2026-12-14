@@ -17,6 +17,7 @@ namespace TimeForCode.Reporting.Api.V1.Rendering
         private const string LabelColour = "#555";
         private const string Font = "Verdana,Geneva,DejaVu Sans,sans-serif";
         private const string HeightAttribute = "height";
+        private const string ViewBoxAttribute = "viewBox";
         private const int Height = 20;
         private const int Padding = 10;
         private const int IconWidth = 16;
@@ -80,7 +81,7 @@ namespace TimeForCode.Reporting.Api.V1.Rendering
                 Svg + "svg",
                 new XAttribute("width", width),
                 new XAttribute(HeightAttribute, Height),
-                new XAttribute("viewBox", $"0 0 {width} {Height}"),
+                new XAttribute(ViewBoxAttribute, $"0 0 {width} {Height}"),
                 new XAttribute("role", "img"),
                 new XAttribute("aria-label", description),
                 new XElement(Svg + "title", description),
@@ -205,7 +206,7 @@ namespace TimeForCode.Reporting.Api.V1.Rendering
         /// <summary>
         /// The width (axis 0) or the height (axis 1) of the view box of the brand logo.
         /// </summary>
-        private static double ViewBoxSize(int axis) => double.Parse(Lockup.Attribute("viewBox")!.Value.Split(' ')[2 + axis], CultureInfo.InvariantCulture);
+        private static double ViewBoxSize(int axis) => double.Parse(Lockup.Attribute(ViewBoxAttribute)!.Value.Split(' ')[2 + axis], CultureInfo.InvariantCulture);
 
         /// <summary>
         /// A nested svg keeps the settings of the brand logo (view box, no fill, round caps) and scales it exactly to the logo height.
@@ -217,7 +218,7 @@ namespace TimeForCode.Reporting.Api.V1.Rendering
             new XAttribute("y", (Height - LogoHeight) / 2),
             new XAttribute("width", LogoWidth),
             new XAttribute(HeightAttribute, LogoHeight),
-            new XAttribute("viewBox", Lockup.Attribute("viewBox")!.Value),
+            new XAttribute(ViewBoxAttribute, Lockup.Attribute(ViewBoxAttribute)!.Value),
             new XAttribute("fill", Lockup.Attribute("fill")!.Value),
             new XAttribute("stroke-linecap", Lockup.Attribute("stroke-linecap")!.Value),
             new XAttribute("stroke-linejoin", Lockup.Attribute("stroke-linejoin")!.Value),

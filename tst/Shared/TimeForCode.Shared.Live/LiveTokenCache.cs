@@ -9,7 +9,7 @@ namespace TimeForCode.Shared.Live
 
         private readonly Func<Task<string>> _acquire;
         private readonly Func<DateTime> _utcNow;
-        private readonly object _gate = new();
+        private readonly Lock _gate = new();
         private Task<string>? _token;
         private DateTime _validTo;
 

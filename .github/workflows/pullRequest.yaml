@@ -7,6 +7,20 @@ on:
     types: [opened, synchronize, reopened]
 
 jobs:
+  # Fails when the pull request adds or updates a NuGet, npm or GitHub Actions dependency with a high or critical advisory.
+  dependency-review:
+    name: Dependency review
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    # No checkout: the action compares the base and head dependency graphs through the GitHub API.
+    steps:
+    - name: Review dependency changes
+      uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+      with:
+        fail-on-severity: high
+
   frontend:
     name: Front-end checks
     runs-on: ubuntu-latest
@@ -30,6 +44,10 @@ jobs:
 
     - name: Install dependencies
       run: npm ci --ignore-scripts
+
+    # Fails on a high or critical advisory in any npm dependency; the .NET side fails through NuGet audit (NU1903/NU1904).
+    - name: Vulnerability audit
+      run: npm audit --audit-level=high
 
     # Fails when a committed OpenAPI snapshot changed and the generated src/api/*.d.ts was not regenerated
     - name: API types up to date

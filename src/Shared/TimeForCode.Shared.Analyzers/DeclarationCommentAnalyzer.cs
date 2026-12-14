@@ -9,7 +9,7 @@ namespace TimeForCode.Shared.Analyzers
 {
     /// <summary>
     /// Reports a <c>//</c> comment directly above a type or member declaration: such a comment does not show in IDE
-    /// tooltips or generated docs, so it belongs in an XML doc (<c>///</c>). Comments inside bodies, TODO markers and
+    /// tooltips or generated docs, so it belongs in an XML doc (<c>///</c>). Comments inside bodies, to-do markers and
     /// comments separated from the declaration by a blank line are allowed.
     /// </summary>
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
@@ -65,7 +65,7 @@ namespace TimeForCode.Shared.Analyzers
 
         /// <summary>
         /// Finds the first line of the <c>//</c> comment block that touches the declaration, or null when there is none
-        /// or the block is a TODO marker.
+        /// or the block is a to-do marker.
         /// </summary>
         private static SyntaxTrivia? FindLeadingComment(SyntaxTriviaList trivia)
         {

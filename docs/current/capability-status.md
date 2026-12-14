@@ -99,7 +99,9 @@ This document provides an explicit, feature-level view of what is implemented, p
 | SPA scaffold (Vite, React, TypeScript) | ⚠️ | One page: the project list |
 | Public project list | ⚠️ | Unstyled first page of active projects with loading, empty and error states, read through the BFF at `/api/donation/*`; no search, paging controls or detail page |
 | Generated API types | ✅ | `src/api/donation.d.ts`, `authorization.d.ts` and `reporting.d.ts` are generated from the OpenAPI snapshots and committed; CI fails when it is stale |
-| Front-end quality gates in CI | ✅ | API types check, lint (oxlint), typecheck, Vitest with axe, coverage to SonarCloud and build run in the `frontend` job |
+| Front-end quality gates in CI | ✅ | npm audit (high and critical), API types check, lint (oxlint), typecheck, Vitest with axe, coverage to SonarCloud and build run in the `frontend` job |
+| Dependency vulnerability gate | ✅ | NuGet audit runs on every restore (transitive packages included); a high or critical advisory (NU1903/NU1904) fails the build locally and in CI. Moderate advisories stay warnings. The required `Dependency review` PR check blocks a PR that adds a NuGet, npm or Actions dependency with a high or critical advisory |
+| GitHub security features | ✅ | CodeQL default setup (C#, JS/TS, Actions; high alerts block merges), Dependabot alerts and security updates, secret scanning with push protection, private vulnerability reporting |
 | Login, project and donation screens | ❌ | Not implemented |
 | Donation pledge form | ❌ | Not implemented |
 | Organization profile page | ❌ | Not implemented |

@@ -9,7 +9,7 @@ namespace TimeForCode.Authorization.Infrastructure.Persistence.Database.Admin
         internal const string HashIndexName = "ux_ceremonystate_idhash";
         internal const string ExpiryIndexName = "ttl_ceremonystate_expires_after";
 
-        private static readonly object IndexCreationLock = new();
+        private static readonly Lock IndexCreationLock = new();
         private static bool _indexesCreated;
         private readonly IMongoCollection<CeremonyState> _collection;
 
