@@ -70,6 +70,16 @@
         margin-right: 0.25rem;
         color: var(--text);
       }
+      .intro,
+      .set-description {
+        max-width: 48rem;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+      .set-description {
+        margin: 0 auto 1rem;
+        text-align: center;
+      }
       .benchmark-set {
         margin: 0.5rem 0;
       }
@@ -99,6 +109,11 @@
   <body>
     <header id="header">
       <h1 class="benchmark-title">TimeForCode performance history</h1>
+      <div class="intro">
+        <p>How big and how fast the TimeForCode front-end is, measured on every build of <code>main</code>. Look at the trend: a jump after a commit shows which change made the app bigger or slower. Click a point to open its commit.</p>
+        <p>Dashed lines are the budgets the build checks: a red <strong>Limit</strong> must not be exceeded, a green <strong>Goal</strong> must be reached. Charts without a line have no budget.</p>
+        <p>Lighthouse runs three times per page on a shared GitHub machine, with a simulated mid-range phone on a slow mobile network, against the built files on a plain static server (no API, no BFF). Single values vary from run to run, and real visitors get faster pages than this. <a href="https://github.com/wouterfennis/TimeForCode/blob/main/docs/current/testing.md#performance-history-front-end">How the measurements work</a>.</p>
+      </div>
       <div class="header-item">
         <strong class="header-label">Last update:</strong>
         <span id="last-update"></span>
@@ -131,6 +146,13 @@
           goal: '#8bd46e',
         };
         Chart.defaults.global.defaultFontColor = colors.muted;
+
+        /** What each group of charts shows, by the name CI stores it under. */
+        const setDescriptions = {
+          'Bundle size (gzip)': 'The JavaScript and CSS a browser downloads, gzipped. React is a separate file that browsers keep cached between releases; the first load without it is the shell, the router and the home page. Every other page is loaded when it is opened, and has its own chart.',
+          'Lighthouse timings (lower is better)': 'Largest contentful paint: when the main content has appeared. Total blocking time: how long the page is too busy to react to a tap while it loads. Cumulative layout shift: how much the layout jumps while loading (no unit; below 0.1 is good).',
+          'Lighthouse scores (higher is better)': 'Lighthouse scores from 0 to 100 for performance, accessibility and best practices. Automated checks catch only part of the accessibility problems; the E2E tests and manual checks cover more.',
+        };
 
         /** The budget of a chart: by its full name (a bundle), else by its metric without the page ("/projects performance"). */
         function budgetOf(name) {
@@ -281,6 +303,13 @@
             nameElem.className = 'benchmark-title';
             nameElem.textContent = name;
             setElem.appendChild(nameElem);
+
+            if (setDescriptions[name]) {
+              const descriptionElem = document.createElement('p');
+              descriptionElem.className = 'set-description';
+              descriptionElem.textContent = setDescriptions[name];
+              setElem.appendChild(descriptionElem);
+            }
 
             const graphsElem = document.createElement('div');
             graphsElem.className = 'benchmark-graphs';
