@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<!--
+  Performance history of the front-end, published at /performance/ by the Documentation Site workflow
+  next to data.js (the measurements, from the performance-data branch) and budgets.js
+  (scripts/benchmark-budgets.mjs in the front-end).
+  Based on the default page of github-action-benchmark (MIT licence,
+  https://github.com/benchmark-action/github-action-benchmark), changed in two ways: dark colours
+  (the front-end's tokens) and a dashed line per budget: a limit on lower-is-better charts, a goal
+  on higher-is-better ones.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <style>
+      :root {
+        --bg: #0e1117;
+        --surface: #1a212d;
+        --border: #303a4d;
+        --text: #e8ecf2;
+        --muted: #a3adbd;
+        --primary: #66c0f4;
+        --primary-contrast: #0e1117;
+      }
+      html {
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+      }
+      body {
+        margin: 1rem;
+      }
+      header {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        margin-bottom: 1rem;
+        color: var(--muted);
+      }
+      main {
+        display: flex;
+        flex-direction: column;
+      }
+      a {
+        color: var(--primary);
+      }
+      button {
+        padding: 0.5rem 1rem;
+        border: 0;
+        border-radius: 0.125rem;
+        background-color: var(--primary);
+        color: var(--primary-contrast);
+        font: inherit;
+        cursor: pointer;
+      }
+      .spacer {
+        flex: auto;
+      }
+      .small {
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+      footer {
+        display: flex;
+        align-items: center;
+        margin-top: 1rem;
+      }
+      .header-label {
+        margin-right: 0.25rem;
+        color: var(--text);
+      }
+      .benchmark-set {
+        margin: 0.5rem 0;
+      }
+      .benchmark-title {
+        font-size: 1.75rem;
+        font-weight: 600;
+        text-align: center;
+      }
+      .benchmark-graphs {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 28rem), 1fr));
+        gap: 1rem;
+      }
+      .benchmark-chart {
+        padding: 0.5rem;
+        border: 1px solid var(--border);
+        border-radius: 0.125rem;
+        background-color: var(--surface);
+      }
+    </style>
+    <title>TimeForCode performance history</title>
+  </head>
+
+  <body>
+    <header id="header">
+      <h1 class="benchmark-title">TimeForCode performance history</h1>
+      <div class="header-item">
+        <strong class="header-label">Last update:</strong>
+        <span id="last-update"></span>
+      </div>
+      <div class="header-item">
+        <strong class="header-label">Repository:</strong>
+        <a id="repository-link" rel="noopener"></a>
+      </div>
+    </header>
+    <main id="main"></main>
+    <footer>
+      <button id="dl-button">Download data as JSON</button>
+      <div class="spacer"></div>
+      <div class="small">Powered by <a rel="noopener" href="https://github.com/marketplace/actions/continuous-benchmark">github-action-benchmark</a></div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@2.9.2/dist/Chart.min.js"></script>
+    <script src="data.js"></script>
+    <script src="budgets.js"></script>
+    <script>
+      'use strict';
+      (function() {
+        const colors = {
+          text: '#e8ecf2',
+          muted: '#a3adbd',
+          grid: '#303a4d',
+          line: '#66c0f4',
+          limit: '#ff6b6b',
+          goal: '#8bd46e',
+        };
+        Chart.defaults.global.defaultFontColor = colors.muted;
+
+        /** The budget of a chart: by its full name (a bundle), else by its metric without the page ("/projects performance"). */
+        function budgetOf(name) {
+          const budgets = window.BENCHMARK_BUDGETS || {};
+          return budgets[name] || budgets[name.slice(name.indexOf(' ') + 1)];
+        }
+
+        function init() {
+          function collectBenchesPerTestCase(entries) {
+            const map = new Map();
+            for (const entry of entries) {
+              const {commit, date, tool, benches} = entry;
+              for (const bench of benches) {
+                const result = { commit, date, tool, bench };
+                const arr = map.get(bench.name);
+                if (arr === undefined) {
+                  map.set(bench.name, [result]);
+                } else {
+                  arr.push(result);
+                }
+              }
+            }
+            return map;
+          }
+
+          const data = window.BENCHMARK_DATA;
+
+          document.getElementById('last-update').textContent = new Date(data.lastUpdate).toString();
+          const repoLink = document.getElementById('repository-link');
+          repoLink.href = data.repoUrl;
+          repoLink.textContent = data.repoUrl;
+
+          document.getElementById('dl-button').onclick = () => {
+            const dataUrl = 'data:,' + JSON.stringify(data, null, 2);
+            const a = document.createElement('a');
+            a.href = dataUrl;
+            a.download = 'benchmark_data.json';
+            a.click();
+          };
+
+          return Object.keys(data.entries).map(name => ({
+            name,
+            dataSet: collectBenchesPerTestCase(data.entries[name]),
+          }));
+        }
+
+        function renderAllCharts(dataSets) {
+
+          function renderGraph(parent, name, dataset) {
+            const canvas = document.createElement('canvas');
+            canvas.className = 'benchmark-chart';
+            parent.appendChild(canvas);
+
+            const unit = dataset.length > 0 ? dataset[0].bench.unit : '';
+            const budget = budgetOf(name);
+            const datasets = [
+              {
+                label: name,
+                data: dataset.map(d => d.bench.value),
+                borderColor: colors.line,
+                backgroundColor: colors.line + '30',
+              }
+            ];
+            if (budget) {
+              datasets.push({
+                label: budget.kind === 'limit' ? 'Limit' : 'Goal',
+                data: dataset.map(() => budget.value),
+                borderColor: colors[budget.kind],
+                borderDash: [6, 4],
+                borderWidth: 2,
+                pointRadius: 0,
+                pointHitRadius: 0,
+                fill: false,
+              });
+            }
+            const gridLines = { color: colors.grid, zeroLineColor: colors.grid };
+            const options = {
+              scales: {
+                xAxes: [
+                  {
+                    gridLines,
+                    scaleLabel: { display: true, labelString: 'commit' },
+                  }
+                ],
+                yAxes: [
+                  {
+                    gridLines,
+                    scaleLabel: { display: true, labelString: unit },
+                    ticks: { beginAtZero: true },
+                  }
+                ],
+              },
+              tooltips: {
+                callbacks: {
+                  afterTitle: items => {
+                    const data = dataset[items[0].index];
+                    return '\n' + data.commit.message + '\n\n' + data.commit.timestamp + ' committed by @' + data.commit.committer.username + '\n';
+                  },
+                  label: item => {
+                    if (item.datasetIndex === 1) {
+                      return datasets[1].label + ': ' + budget.value + ' ' + unit;
+                    }
+                    let label = item.value + ' ' + unit;
+                    const { range } = dataset[item.index].bench;
+                    if (range) {
+                      label += ' (' + range + ')';
+                    }
+                    return label;
+                  },
+                  afterLabel: item => {
+                    const { extra } = dataset[item.index].bench;
+                    return item.datasetIndex === 0 && extra ? '\n' + extra : '';
+                  }
+                }
+              },
+              onClick: (_mouseEvent, activeElems) => {
+                if (activeElems.length === 0) {
+                  return;
+                }
+                const index = activeElems[0]._index;
+                window.open(dataset[index].commit.url, '_blank');
+              },
+            };
+
+            new Chart(canvas, {
+              type: 'line',
+              data: { labels: dataset.map(d => d.commit.id.slice(0, 7)), datasets },
+              options,
+            });
+          }
+
+          function renderBenchSet(name, benchSet, main) {
+            const setElem = document.createElement('section');
+            setElem.className = 'benchmark-set';
+            main.appendChild(setElem);
+
+            const nameElem = document.createElement('h2');
+            nameElem.className = 'benchmark-title';
+            nameElem.textContent = name;
+            setElem.appendChild(nameElem);
+
+            const graphsElem = document.createElement('div');
+            graphsElem.className = 'benchmark-graphs';
+            setElem.appendChild(graphsElem);
+
+            for (const [benchName, benches] of benchSet.entries()) {
+              renderGraph(graphsElem, benchName, benches);
+            }
+          }
+
+          const main = document.getElementById('main');
+          for (const {name, dataSet} of dataSets) {
+            renderBenchSet(name, dataSet, main);
+          }
+        }
+
+        renderAllCharts(init());
+      })();
+    </script>
+  </body>
+</html>

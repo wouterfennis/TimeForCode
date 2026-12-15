@@ -11,12 +11,18 @@ on:
     paths:
       - 'docs/**'
       - '.github/workflows/docs-site.yaml'
+      - 'src/Frontend/TimeForCode.Frontend/.size-limit.json'
+      - 'src/Frontend/TimeForCode.Frontend/lighthouserc.json'
+      - 'src/Frontend/TimeForCode.Frontend/scripts/benchmark-*.mjs'
   push:
     branches:
       - main
     paths:
       - 'docs/**'
       - '.github/workflows/docs-site.yaml'
+      - 'src/Frontend/TimeForCode.Frontend/.size-limit.json'
+      - 'src/Frontend/TimeForCode.Frontend/lighthouserc.json'
+      - 'src/Frontend/TimeForCode.Frontend/scripts/benchmark-*.mjs'
   # Republishes the performance history after main's CI stored new numbers
   workflow_run:
     workflows:
@@ -77,12 +83,14 @@ jobs:
         sudo chown -R "$USER" _site
         cp -r docs/architecture/likec4/dist _site/architecture-model
 
-    # The charts github-action-benchmark keeps on the performance-data branch (written by main's CI)
+    # The chart page is docs/performance/index.html; its data comes from the performance-data branch
+    # (written by main's CI) and its budget lines from the files that enforce them
     - name: Add performance history to site
       run: |
         if git fetch --depth=1 origin performance-data; then
-          git archive FETCH_HEAD performance | tar -x -C _site
+          git archive FETCH_HEAD performance/data.js | tar -x -C _site
         fi
+        (cd src/Frontend/TimeForCode.Frontend && node scripts/benchmark-budgets.mjs) > _site/performance/budgets.js
 
     - name: Upload Pages artifact
       if: github.event_name != 'pull_request'
