@@ -38,6 +38,7 @@ namespace TimeForCode.Frontend.Bff
             builder.Services.AddSignInRateLimit();
             builder.Services.AddExceptionHandler<UpstreamFailureHandler>();
             builder.Services.AddProblemDetails();
+            builder.Services.AddSpaCompression();
             builder.Services.Configure<BrowserSessionOptions>(builder.Configuration.GetSection(BrowserSessionOptions.SectionName));
             builder.Services.Configure<AuthorizationOptions>(builder.Configuration.GetSection(AuthorizationOptions.SectionName));
             builder.Services.Configure<DbOptions>(builder.Configuration.GetSection(DbOptions.SectionName));
@@ -67,6 +68,7 @@ namespace TimeForCode.Frontend.Bff
 
             app.UseExceptionHandler();
             app.UseBrowserSecurityHeaders();
+            app.UseSpaCompression();
             app.UseAdminBodyLimit();
             app.UseRateLimiter();
             app.UseCsrfHeaderCheck();
