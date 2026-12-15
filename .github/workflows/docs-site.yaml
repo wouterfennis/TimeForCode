@@ -44,6 +44,8 @@ jobs:
   build:
     name: Validate and build site
     runs-on: ubuntu-latest
+    # After main's CI, republish only when that run succeeded
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
 
     steps:
     - name: Checkout code

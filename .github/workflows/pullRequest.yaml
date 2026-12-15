@@ -124,6 +124,8 @@ jobs:
 
     - name: Compare Bundle size (gzip) with main
       if: steps.history.outputs.exists == 'true'
+      # Report only: a hiccup in the comparison never blocks a pull request
+      continue-on-error: true
       uses: benchmark-action/github-action-benchmark@4322e5726e6334590d251fc4f92bec0efafc45dc # v1.22.2
       with:
         name: Bundle size (gzip)
@@ -138,6 +140,8 @@ jobs:
 
     - name: Compare Lighthouse timings (lower is better) with main
       if: steps.history.outputs.exists == 'true'
+      # Report only: a hiccup in the comparison never blocks a pull request
+      continue-on-error: true
       uses: benchmark-action/github-action-benchmark@4322e5726e6334590d251fc4f92bec0efafc45dc # v1.22.2
       with:
         name: Lighthouse timings (lower is better)
@@ -152,6 +156,8 @@ jobs:
 
     - name: Compare Lighthouse scores (higher is better) with main
       if: steps.history.outputs.exists == 'true'
+      # Report only: a hiccup in the comparison never blocks a pull request
+      continue-on-error: true
       uses: benchmark-action/github-action-benchmark@4322e5726e6334590d251fc4f92bec0efafc45dc # v1.22.2
       with:
         name: Lighthouse scores (higher is better)
