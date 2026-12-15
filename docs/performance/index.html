@@ -115,7 +115,8 @@
       <div class="small">Powered by <a rel="noopener" href="https://github.com/marketplace/actions/continuous-benchmark">github-action-benchmark</a></div>
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@2.9.2/dist/Chart.min.js"></script>
+    <!-- 2.9.4 fixes a prototype-pollution advisory in earlier 2.x (GHSA-h68q-55jf-x68w); the hash pins the exact file -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@2.9.4/dist/Chart.min.js" integrity="sha384-zNy6FEbO50N+Cg5wap8IKA4M/ZnLJgzc6w2NqACZaK0u0FXfOWRRJOnQtpZun8ha" crossorigin="anonymous"></script>
     <script src="data.js"></script>
     <script src="budgets.js"></script>
     <script>
@@ -156,6 +157,13 @@
           }
 
           const data = window.BENCHMARK_DATA;
+          // Before main's CI has stored its first numbers, the site has no data.js
+          if (!data) {
+            document.getElementById('main').textContent = 'No measurements yet: the first build on main stores them.';
+            document.querySelectorAll('.header-item').forEach(item => { item.hidden = true; });
+            document.getElementById('dl-button').hidden = true;
+            return [];
+          }
 
           document.getElementById('last-update').textContent = new Date(data.lastUpdate).toString();
           const repoLink = document.getElementById('repository-link');
