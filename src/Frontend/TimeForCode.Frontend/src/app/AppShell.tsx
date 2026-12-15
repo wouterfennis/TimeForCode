@@ -1,4 +1,5 @@
 import { Outlet, ScrollRestoration } from 'react-router'
+import { PageWidth } from '@/components/PageWidth'
 import { PaperPlanes } from '@/components/PaperPlanes'
 import { SkipLink } from '@/components/SkipLink'
 import { AppFooter } from './AppFooter'
@@ -16,7 +17,9 @@ export function AppShell() {
       <PaperPlanes />
       <AppHeader />
       <main id={mainId} tabIndex={-1} className={styles.main}>
-        <Outlet />
+        <PageWidth>
+          <Outlet />
+        </PageWidth>
       </main>
       <AppFooter />
       <RouteAnnouncer />

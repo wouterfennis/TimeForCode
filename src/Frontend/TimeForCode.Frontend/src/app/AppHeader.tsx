@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import logo from '@/assets/logo-lockup-dark.svg'
 import { MenuLink } from '@/components/MenuLink'
+import { PageWidth } from '@/components/PageWidth'
 import { SessionControls } from '@/features/auth/SessionControls'
 import { messages } from '@/messages/en'
 import styles from './AppHeader.module.css'
@@ -8,7 +9,7 @@ import styles from './AppHeader.module.css'
 export function AppHeader() {
   return (
     <header className={styles.header}>
-      <div className={styles.content}>
+      <PageWidth className={styles.content}>
         <Link to="/">
           <img src={logo} alt={messages.title} width={161} height={28} />
         </Link>
@@ -16,7 +17,7 @@ export function AppHeader() {
           <MenuLink to="/projects">{messages.projects.title}</MenuLink>
         </nav>
         <SessionControls />
-      </div>
+      </PageWidth>
     </header>
   )
 }

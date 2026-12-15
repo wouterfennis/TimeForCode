@@ -13,5 +13,3 @@ Before adding CSS, look for what already exists; when reviewing, flag CSS that r
 3. **A repeated style without its own markup** may use CSS Modules `composes` from the component's module, or, if it applies app-wide, a global helper class in `src/styles/base.css` (keep that list very short, like `.visually-hidden`).
 4. **Variants, not copies**: a second look of the same component is a modifier class or prop on it (`styles.primary`), not a new near-identical class elsewhere.
 5. **Element defaults live in `base.css`** (headings, links, focus ring, reduced motion); a module does not restate them.
-
-Known duplicate to fix: the page-width column (`max-width: var(--page-width)`, `margin: 0 auto`, side padding) in `AppHeader`, `AppShell` and `AppFooter` modules.

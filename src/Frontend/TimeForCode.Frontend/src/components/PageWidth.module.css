@@ -1,0 +1,6 @@
+.pageWidth {
+  width: 100%;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding-inline: var(--space-4);
+}
