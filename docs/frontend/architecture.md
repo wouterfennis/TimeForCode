@@ -69,6 +69,19 @@ Choices that differ from the latest versions or the usual defaults, with the rea
 - **After a navigation** to another path, `RouteAnnouncer` moves the focus to that `h1` and reads the new title to screen readers. A change of only the query string, such as paging, leaves the focus where it is.
 - Import from `src/` with the `@/` alias, defined once in `tsconfig.app.json`.
 
+## Styling and reuse
+
+Styles are CSS Modules, one `.module.css` per component, on top of the tokens (`src/styles/tokens.css`) and the element defaults (`src/styles/base.css`). Reuse comes before new CSS:
+
+| Need | Use |
+| --- | --- |
+| A colour, size, spacing or duration | A token; add one when a raw value appears twice |
+| The same look in two places | A small component in `src/components/` with its own module, used from both |
+| A style without its own markup | `composes` from the component's module, or a global helper in `base.css` (keep that list very short) |
+| A second look of one component | A modifier class or prop on that component |
+
+Checks: the review agent flags raw values and repeated declaration blocks (`.claude/rules/frontend-css.md`). Useful by hand: the **CSS Overview** panel in Chrome DevTools lists every colour, font size and media query in use, which shows values that should be tokens.
+
 ## Comments above declarations
 
 Write a `/** ... */` doc comment above every hand-written declaration: function, class, type, interface, exported or module-level const, and class or interface members. A plain `//` comment directly above one does not show in editor tooltips, so `npm run lint` rejects it with the project rule `timeforcode/doc-comment-above-declaration` (`lint/declaration-comments-plugin.js`, an oxlint JS plugin registered in `.oxlintrc.json`).
