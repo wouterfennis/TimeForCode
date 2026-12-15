@@ -23,6 +23,7 @@ Run from this folder:
 | `npm run test:coverage` | Run the tests with coverage; writes `coverage/lcov.info` for SonarCloud |
 | `npm run size` | Build first; reports the gzipped size of React, the first load and each page, and fails above the 100 kB budget (`.size-limit.json`) |
 | `npm run test:lighthouse` | Check the Lighthouse budgets (speed on a phone) against the running local stack (see [Lighthouse budgets](../../../docs/current/testing.md#lighthouse-budgets-front-end)) |
+| `npm run benchmark` | Measure bundle sizes and Lighthouse on the built `dist/` (run `npm run build` first) and write the numbers CI charts to `.benchmark/` (see [Performance history](../../../docs/current/testing.md#performance-history-front-end)) |
 | `npm run test:e2e` | Run the Playwright browser tests against the running local stack (see [Browser E2E tests](../../../docs/current/testing.md#browser-e2e-tests-front-end)) |
 | `npm run build` | Type-check and build to `dist/` |
 

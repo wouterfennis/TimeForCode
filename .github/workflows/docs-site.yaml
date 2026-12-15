@@ -1,7 +1,8 @@
 name: Documentation Site
 
 # Publishes docs/ (Jekyll) at the site root and the LikeC4 architecture
-# model at /architecture-model/ to GitHub Pages.
+# model at /architecture-model/ to GitHub Pages, plus the front-end
+# performance history (bundle size, Lighthouse) at /performance/.
 
 on:
   pull_request:
@@ -16,6 +17,14 @@ on:
     paths:
       - 'docs/**'
       - '.github/workflows/docs-site.yaml'
+  # Republishes the performance history after main's CI stored new numbers
+  workflow_run:
+    workflows:
+      - Continuous Integration Stable
+    types:
+      - completed
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -67,6 +76,13 @@ jobs:
       run: |
         sudo chown -R "$USER" _site
         cp -r docs/architecture/likec4/dist _site/architecture-model
+
+    # The charts github-action-benchmark keeps on the performance-data branch (written by main's CI)
+    - name: Add performance history to site
+      run: |
+        if git fetch --depth=1 origin performance-data; then
+          git archive FETCH_HEAD performance | tar -x -C _site
+        fi
 
     - name: Upload Pages artifact
       if: github.event_name != 'pull_request'

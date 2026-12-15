@@ -13,7 +13,7 @@
     "generate:api:authorization": "npx --yes --package=typescript@5.9.3 --package=openapi-typescript@7.13.0 openapi-typescript ../../Authorization/TimeForCode.Authorization.Api/TimeForCode.Authorization.Api.json -o src/api/authorization.d.ts",
     "generate:api:reporting": "npx --yes --package=typescript@5.9.3 --package=openapi-typescript@7.13.0 openapi-typescript ../../Reporting/TimeForCode.Reporting.Api/TimeForCode.Reporting.Api.json -o src/api/reporting.d.ts",
     "build": "tsc -b && vite build",
-    "lint": "oxlint --deny-warnings src tests lint e2e vite.config.ts playwright.config.ts && stylelint \"src/**/*.css\"",
+    "lint": "oxlint --deny-warnings src tests lint e2e scripts vite.config.ts playwright.config.ts && stylelint \"src/**/*.css\"",
     "typecheck": "tsc -b",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -21,6 +21,7 @@
     "test:e2e": "playwright test",
     "test:lighthouse": "lhci autorun",
     "size": "size-limit",
+    "benchmark": "lhci collect --collect.staticDistDir=dist --collect.isSinglePageApplication --collect.url=http://localhost/ --collect.url=http://localhost/projects && lhci upload --target=filesystem --outputDir=.lighthouseci/ci && size-limit --json | node scripts/benchmark-data.mjs",
     "preview": "vite preview",
     "check:api": "npm run generate:api && git diff --exit-code -- src/api",
     "verify": "npm run check:api && npm run lint && npm run typecheck && npm test && npm run build"

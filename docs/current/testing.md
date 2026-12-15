@@ -420,6 +420,14 @@ The tests open the SPA through the BFF on `http://localhost:8084`; set `E2E_BASE
 
 The JavaScript size budget (`npm run size`) runs in CI; see [architecture](../frontend/architecture.md#routing-and-app-shell).
 
+### Performance history (front-end)
+
+The `performance` job ("Performance measurements") in `build.yaml` and `pullRequest.yaml` builds the SPA and runs `npm run benchmark`: Lighthouse (mobile, three runs) on `/` and `/projects`, served from `dist/` by Lighthouse CI's own static server, and size-limit. `scripts/benchmark-data.mjs` turns the results into three sets for [github-action-benchmark](https://github.com/benchmark-action/github-action-benchmark): bundle sizes (kB gzip), Lighthouse timings (LCP, TBT, CLS) and Lighthouse scores (performance, accessibility, best practices).
+
+- On `main` the job appends the numbers to the `performance-data` branch (it creates that branch on its first run). The `Documentation Site` workflow runs after main's CI and publishes the charts at `/performance/` on the GitHub Pages site.
+- On a pull request the job compares its numbers with main's latest and writes the table to the run's job summary. It stores nothing and fails on nothing; the size budget (`npm run size`) is the only gate.
+- These Lighthouse numbers come from a shared CI machine and a static server without the BFF (no API, no security headers), so they show trends, not what visitors get. The on-demand budgets above measure the real stack.
+
 ### Documentation site build
 
 The `Documentation Site` workflow (`.github/workflows/docs-site.yaml`) runs on pull requests that touch `docs/`. It runs `likec4 validate` on the architecture model in `docs/architecture/likec4/` and builds the Jekyll docs and the model. The pull request run does not deploy; the Pages artifact upload and the deploy happen only on push to `main`.
@@ -441,6 +449,6 @@ Scenario, step and line counts of the Reqnroll projects, and how to regenerate t
 | Area | Gap |
 | --- | --- |
 | Matchmaking | No test coverage (feature not implemented) |
-| Performance | No load or stress tests; page speed is measured by the on-demand Lighthouse budgets |
+| Performance | No load or stress tests; page speed is measured by the on-demand Lighthouse budgets and tracked over time on `main` |
 | Security | No automated penetration tests or DAST coverage |
 | E2E | The browser suite covers only the app shell so far; each Phase 1 page adds its own scenarios |

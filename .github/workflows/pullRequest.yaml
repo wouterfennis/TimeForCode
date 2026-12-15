@@ -83,6 +83,87 @@ jobs:
         file: ./Dockerfile.frontend
         tags: timeforcode-frontend:${{ github.sha }}
 
+  performance:
+    name: Performance measurements
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    defaults:
+      run:
+        working-directory: src/Frontend/TimeForCode.Frontend
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+    - name: Setup Node.js
+      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      with:
+        node-version-file: src/Frontend/TimeForCode.Frontend/.nvmrc
+        cache: npm
+        cache-dependency-path: src/Frontend/TimeForCode.Frontend/package-lock.json
+
+    - name: Install dependencies
+      run: npm ci --ignore-scripts
+
+    - name: Build
+      run: npm run build
+
+    # Bundle sizes plus Lighthouse (mobile, 3 runs) on the built files, written to .benchmark/
+    - name: Measure
+      run: npm run benchmark
+
+    # Until main has stored its first numbers there is nothing to compare with
+    - name: Check for stored numbers
+      id: history
+      run: |
+        if git ls-remote --exit-code --heads origin performance-data; then
+          echo "exists=true" >> "$GITHUB_OUTPUT"
+        fi
+
+    - name: Compare Bundle size (gzip) with main
+      if: steps.history.outputs.exists == 'true'
+      uses: benchmark-action/github-action-benchmark@4322e5726e6334590d251fc4f92bec0efafc45dc # v1.22.2
+      with:
+        name: Bundle size (gzip)
+        tool: customSmallerIsBetter
+        output-file-path: src/Frontend/TimeForCode.Frontend/.benchmark/bundle-size.json
+        gh-pages-branch: performance-data
+        benchmark-data-dir-path: performance
+        github-token: ${{ secrets.GITHUB_TOKEN }}
+        auto-push: false
+        save-data-file: false
+        summary-always: true
+
+    - name: Compare Lighthouse timings (lower is better) with main
+      if: steps.history.outputs.exists == 'true'
+      uses: benchmark-action/github-action-benchmark@4322e5726e6334590d251fc4f92bec0efafc45dc # v1.22.2
+      with:
+        name: Lighthouse timings (lower is better)
+        tool: customSmallerIsBetter
+        output-file-path: src/Frontend/TimeForCode.Frontend/.benchmark/lighthouse-timings.json
+        gh-pages-branch: performance-data
+        benchmark-data-dir-path: performance
+        github-token: ${{ secrets.GITHUB_TOKEN }}
+        auto-push: false
+        save-data-file: false
+        summary-always: true
+
+    - name: Compare Lighthouse scores (higher is better) with main
+      if: steps.history.outputs.exists == 'true'
+      uses: benchmark-action/github-action-benchmark@4322e5726e6334590d251fc4f92bec0efafc45dc # v1.22.2
+      with:
+        name: Lighthouse scores (higher is better)
+        tool: customBiggerIsBetter
+        output-file-path: src/Frontend/TimeForCode.Frontend/.benchmark/lighthouse-scores.json
+        gh-pages-branch: performance-data
+        benchmark-data-dir-path: performance
+        github-token: ${{ secrets.GITHUB_TOKEN }}
+        auto-push: false
+        save-data-file: false
+        summary-always: true
+
   build:
     name: Build and analyze
     needs: frontend
