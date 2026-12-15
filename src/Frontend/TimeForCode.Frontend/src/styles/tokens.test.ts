@@ -30,7 +30,7 @@ beforeAll(() => {
   document.head.append(style)
 })
 
-const surfaces = ['--color-surface-sunken', '--color-bg', '--color-surface', '--color-surface-raised']
+const surfaces = ['--color-bg', '--color-surface', '--color-surface-raised']
 const textColors = ['--color-text', '--color-text-muted', '--color-primary', '--color-success', '--color-warning', '--color-danger']
 
 describe('design tokens', () => {

@@ -40,7 +40,6 @@ Tokens are CSS custom properties defined once on `:root`, in `src/Frontend/TimeF
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--color-surface-sunken` | `#07090d` | Areas below the page, such as the footer |
 | `--color-bg` | `#0e1117` | Page background |
 | `--color-surface` | `#1a212d` | Cards, panels |
 | `--color-surface-raised` | `#242c3b` | Buttons, inputs, hovered cards |

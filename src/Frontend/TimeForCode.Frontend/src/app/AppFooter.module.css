@@ -1,6 +1,9 @@
 .footer {
   border-top: 1px solid color-mix(in srgb, var(--color-border) 50%, transparent);
-  background: color-mix(in srgb, var(--color-surface-sunken) 80%, transparent);
+
+  /* The page background with a touch of surface, 68% opaque */
+  background: color-mix(in srgb, color-mix(in srgb, var(--color-surface) 25%, var(--color-bg)) 68%, transparent);
+  backdrop-filter: blur(0.5rem);
   font-size: var(--text-sm);
 }
 
