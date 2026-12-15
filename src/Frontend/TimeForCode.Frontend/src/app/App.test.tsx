@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { App } from './App'
 
@@ -11,7 +11,7 @@ afterEach(() => {
 })
 
 it('starts on the home page inside the app shell', async () => {
-  await act(async () => render(<App />))
+  render(<App />)
 
   expect(await screen.findByRole('heading', { level: 1, name: 'Donate developer time to open source' })).toBeInTheDocument()
   expect(screen.getByRole('banner')).toBeInTheDocument()

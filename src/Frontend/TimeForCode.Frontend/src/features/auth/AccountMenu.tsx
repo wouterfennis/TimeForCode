@@ -28,11 +28,11 @@ export function AccountMenu({
       </Button>
       <Dropdown id={menuId} open={open} className={styles.menu}>
         <p className={styles.name}>{messages.session.signedInAs(name)}</p>
-        {session.isNewUser ? <output>{messages.session.welcome}</output> : null}
+        {session.isNewUser && <output>{messages.session.welcome}</output>}
         <Button variant="quiet" onClick={onSignOut}>
           {messages.session.signOut}
         </Button>
-        {signOutFailed ? <p role="alert">{messages.session.signOutFailed}</p> : null}
+        {signOutFailed && <p role="alert">{messages.session.signOutFailed}</p>}
       </Dropdown>
     </div>
   )

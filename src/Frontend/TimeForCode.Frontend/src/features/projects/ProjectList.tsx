@@ -21,7 +21,7 @@ export function ProjectList({ projects }: Readonly<{ projects: Promise<ProjectsR
           <ProjectListItem key={project.id} project={project} />
         ))}
       </ul>
-      {isPartial ? <p>{messages.projects.partial(result.projects.length, result.totalCount)}</p> : null}
+      {isPartial && <p>{messages.projects.partial(result.projects.length, result.totalCount)}</p>}
     </>
   )
 }

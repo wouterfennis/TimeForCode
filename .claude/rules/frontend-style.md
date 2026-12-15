@@ -17,3 +17,7 @@ Details: `docs/frontend/architecture.md` ("Comments above declarations"). The C#
 ## Pages and bundle size
 
 A new lazy page (`*.lazy.ts` route file) adds an entry with its file pattern to `.size-limit.json`, so `npm run size` and the performance history report its size. The first load without React has a budget of 100 kB gzipped; check `npm run size` after adding a dependency or a component that the home page imports.
+
+## Conditional JSX
+
+Write `{condition && <X />}`, not `{condition ? <X /> : null}`; keep the ternary only when both branches render something. The condition must be a boolean: wrap a string or number in `Boolean(...)` or compare it, so `0` never renders.
