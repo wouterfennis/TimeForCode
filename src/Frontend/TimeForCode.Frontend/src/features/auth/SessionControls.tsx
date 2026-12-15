@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useLocation } from 'react-router'
+import { useLocation } from '@tanstack/react-router'
 import { Button, PrimaryButtonLink } from '@/components/Button'
 import { messages } from '@/messages/en'
 import { fetchSession, signInUrl, signOut, type SessionResult } from './session'
@@ -8,7 +8,7 @@ import styles from './SessionControls.module.css'
 type State = SessionResult | { status: 'loading' }
 
 export function SessionControls() {
-  const { pathname, search } = useLocation()
+  const currentPage = useLocation({ select: (location) => location.href })
   const [state, setState] = useState<State>({ status: 'loading' })
   const [signOutFailed, setSignOutFailed] = useState(false)
 
@@ -37,7 +37,7 @@ export function SessionControls() {
     return <p role="alert">{messages.session.error}</p>
   }
   if (state.status === 'signed-out') {
-    return <PrimaryButtonLink href={signInUrl(`${pathname}${search}`)}>{messages.session.signIn}</PrimaryButtonLink>
+    return <PrimaryButtonLink href={signInUrl(currentPage)}>{messages.session.signIn}</PrimaryButtonLink>
   }
   return (
     <div className={styles.session}>

@@ -1,8 +1,8 @@
 import { render, screen, within } from '@testing-library/react'
-import { createMemoryRouter, RouterProvider } from 'react-router'
+import { createMemoryHistory, createRootRoute, createRoute, createRouter, RouterProvider } from '@tanstack/react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axeViolations } from '../../../tests/axe'
-import { projectsLoader } from './projects'
+import { loadProjects } from './projects'
 import { ProjectsPage } from './ProjectsPage'
 
 const project = {
@@ -28,7 +28,9 @@ function jsonResponse(body: unknown, status = 200) {
 
 /** Renders the page with its loader, without the app shell. */
 function renderPage() {
-  const router = createMemoryRouter([{ path: '/', loader: projectsLoader, Component: ProjectsPage, HydrateFallback: () => null }])
+  const rootRoute = createRootRoute()
+  const projectsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/projects', loader: ({ abortController }) => loadProjects(abortController.signal), component: ProjectsPage })
+  const router = createRouter({ routeTree: rootRoute.addChildren([projectsRoute]), history: createMemoryHistory({ initialEntries: ['/projects'] }) })
   return render(<RouterProvider router={router} />)
 }
 

@@ -17,6 +17,6 @@ async function fetchProjects(signal: AbortSignal): Promise<ProjectsResult> {
 }
 
 /** Starts the request without waiting for it, so the page appears at once and shows its own loading state. */
-export function projectsLoader({ request }: { request: Request }) {
-  return { projects: fetchProjects(request.signal) }
+export function loadProjects(signal: AbortSignal) {
+  return { projects: fetchProjects(signal) }
 }

@@ -1,4 +1,4 @@
-import { Outlet, ScrollRestoration } from 'react-router'
+import { Outlet } from '@tanstack/react-router'
 import { PageWidth } from '@/components/PageWidth'
 import { PaperPlanes } from '@/components/PaperPlanes'
 import { SkipLink } from '@/components/SkipLink'
@@ -23,7 +23,6 @@ export function AppShell() {
       </main>
       <AppFooter />
       <RouteAnnouncer />
-      <ScrollRestoration />
     </div>
   )
 }

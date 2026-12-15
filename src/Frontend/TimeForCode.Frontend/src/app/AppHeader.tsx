@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import { Link } from '@tanstack/react-router'
 import logo from '@/assets/logo-lockup-dark.svg'
 import { MenuLink } from '@/components/MenuLink'
 import { PageWidth } from '@/components/PageWidth'

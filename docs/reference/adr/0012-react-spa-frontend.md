@@ -2,7 +2,7 @@
 
 **Date**: 2026-10-06
 **Status**: Proposed
-**Amended**: 2026-11-14 (the browser session lives in the BFF, see [ADR-019](0019-browser-session-in-the-bff.md)); 2026-10-21 (nginx serves the SPA until the BFF arrives, see [Amendment](#amendment-2026-10-21-nginx-first-the-bff-with-sign-in)); 2026-11-08 (the BFF replaces nginx, see [Amendment](#amendment-2026-11-08-the-bff-replaces-nginx))
+**Amended**: 2026-12-15 (TanStack Router, see [Amendment](#amendment-2026-12-15-tanstack-router-instead-of-react-router)); 2026-11-14 (the browser session lives in the BFF, see [ADR-019](0019-browser-session-in-the-bff.md)); 2026-10-21 (nginx serves the SPA until the BFF arrives, see [Amendment](#amendment-2026-10-21-nginx-first-the-bff-with-sign-in)); 2026-11-08 (the BFF replaces nginx, see [Amendment](#amendment-2026-11-08-the-bff-replaces-nginx))
 
 ## Context
 
@@ -73,3 +73,13 @@ Decided in [#182](https://github.com/wouterfennis/TimeForCode/issues/182), split
 ## Amendment (2026-11-14): the BFF holds the session
 
 The BFF no longer turns token cookies into a bearer header. It keeps the tokens server-side behind one opaque `__Host-session` cookie, runs the sign-in with a PKCE-bound one-time code, refreshes tokens itself and exposes `/bff/login`, `/bff/callback`, `/bff/session` and `/bff/logout`. Only the user endpoints of the Authorization API stay reachable through it. Decision and trade-offs: [ADR-019](0019-browser-session-in-the-bff.md).
+
+## Amendment (2026-12-15): TanStack Router instead of React Router
+
+The architecture listed React Router as the default router. While building the app shell (#211) it was replaced by TanStack Router:
+
+- **Type safety**: with the router registered, every link, route id and search parameter is checked by TypeScript. Paging, search and the language filter on the project list (#213) get typed, validated search parameters instead of hand-parsed strings.
+- **Size**: in the same small app, React Router 8.5 adds 33.7 kB gzipped and TanStack Router 1.171 adds 27.5 kB; the first download of the SPA went from 105.7 kB to 100.0 kB.
+- **Same capabilities**: route-level loaders, code splitting per route and scroll restoration.
+
+Routes are defined in code (`src/app/router.tsx`), without TanStack's file-based routing and its Vite plugin, to keep the build unchanged.

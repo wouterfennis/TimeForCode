@@ -14,7 +14,7 @@ This document describes how the new front-end is built and how it talks to the b
 | Language | TypeScript 7, `strict` mode | Type safety against the generated API types; the native compiler keeps the type-check fast |
 | Framework | React | Largest ecosystem for accessible component libraries and testing |
 | Build tool | Vite | Fast dev server, simple configuration |
-| Routing | React Router | Mature, supports route-level data loading |
+| Routing | TanStack Router | Type-checked links, route ids and search parameters; route-level data loading; smaller than React Router ([ADR-012 amendment](../reference/adr/0012-react-spa-frontend.md#amendment-2026-12-15-tanstack-router-instead-of-react-router)) |
 | Server state | TanStack Query | Caching, retries, loading and error states for API calls |
 | Forms | React Hook Form with Zod | Typed validation; map API `ProblemDetails` onto fields |
 | API client | Generated from the OpenAPI snapshots | No hand-written DTOs; see below |
@@ -63,8 +63,8 @@ Choices that differ from the latest versions or the usual defaults, with the rea
 
 ## Routing and app shell
 
-- The route table is `src/app/routes.tsx`. Every page renders inside `AppShell` (skip link, header, `main`, footer, background); only `main` changes on a navigation.
-- **Loading**: the home page is part of the first download. Every other page is its own chunk through `lazy`, while its `loader` stays in the first download, so the code and the data of a page are fetched at the same time. A loader returns its promise without waiting for it, and the page shows its own loading state.
+- The route tree is `src/app/router.tsx` (TanStack Router, routes in code). Registering the router there makes every `Link`, route id and search parameter type-checked. Every page renders inside `AppShell` (skip link, header, `main`, footer, background); only `main` changes on a navigation.
+- **Loading**: the home page is part of the first download. Every other page is its own chunk: its component comes from a `*.lazy.ts` route file (`createLazyRoute`), while its `loader` stays in the first download, so the code and the data of a page are fetched at the same time. A loader returns its promise without waiting for it, and the page shows its own loading state.
 - **A page** uses the `Page` component, which sets the document title and renders the only `h1`.
 - **After a navigation** to another path, `RouteAnnouncer` moves the focus to that `h1` and reads the new title to screen readers. A change of only the query string, such as paging, leaves the focus where it is.
 - Import from `src/` with the `@/` alias, defined once in `tsconfig.app.json`.

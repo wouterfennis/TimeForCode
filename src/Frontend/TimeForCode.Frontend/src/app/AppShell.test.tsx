@@ -28,7 +28,7 @@ async function openProjects() {
 
 describe('AppShell', () => {
   it('shows the logo, the Projects link and the session controls in the header', async () => {
-    renderRoute('/')
+    await renderRoute('/')
 
     const header = within(screen.getByRole('banner'))
     expect(header.getByRole('link', { name: 'TimeForCode' })).toHaveAttribute('href', '/')
@@ -37,7 +37,7 @@ describe('AppShell', () => {
   })
 
   it('shows the page in the main landmark and links to the source code in the footer', async () => {
-    renderRoute('/')
+    await renderRoute('/')
 
     expect(within(screen.getByRole('main')).getByRole('heading', { level: 1 })).toBeInTheDocument()
     expect(within(screen.getByRole('contentinfo')).getByRole('link', { name: 'Source code on GitHub' })).toBeInTheDocument()
@@ -45,7 +45,7 @@ describe('AppShell', () => {
   })
 
   it('starts with a link that skips to the main content', async () => {
-    const { container } = renderRoute('/')
+    const { container } = await renderRoute('/')
 
     const firstFocusable = container.querySelector('a, button, input, select, textarea, [tabindex]')
     expect(firstFocusable).toHaveAccessibleName('Skip to content')
@@ -55,14 +55,14 @@ describe('AppShell', () => {
   })
 
   it('leaves the focus alone when the app is first opened', async () => {
-    renderRoute('/')
+    await renderRoute('/')
     await screen.findByRole('link', { name: 'Sign in' })
 
     expect(document.body).toHaveFocus()
   })
 
   it('moves the focus to the heading of the new page and announces its title', async () => {
-    renderRoute('/')
+    await renderRoute('/')
 
     const heading = await openProjects()
 
@@ -71,7 +71,7 @@ describe('AppShell', () => {
   })
 
   it('gives each page its own document title', async () => {
-    renderRoute('/')
+    await renderRoute('/')
     expect(document.title).toBe('TimeForCode')
 
     await openProjects()
@@ -80,7 +80,7 @@ describe('AppShell', () => {
   })
 
   it('marks the current page in the navigation', async () => {
-    renderRoute('/')
+    await renderRoute('/')
 
     await openProjects()
 
@@ -88,7 +88,7 @@ describe('AppShell', () => {
   })
 
   it('returns to the page the visitor navigated to after signing in', async () => {
-    renderRoute('/')
+    await renderRoute('/')
     await screen.findByRole('link', { name: 'Sign in' })
 
     await openProjects()
@@ -97,7 +97,7 @@ describe('AppShell', () => {
   })
 
   it.each(['/', '/projects'])('has no automated accessibility violations on %s', async (path) => {
-    const { container } = renderRoute(path)
+    const { container } = await renderRoute(path)
     await screen.findByRole('heading', { level: 1 })
     await screen.findByRole('link', { name: 'Sign in' })
 

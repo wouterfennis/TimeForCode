@@ -1,8 +1,7 @@
-import { createBrowserRouter } from 'react-router'
-import { RouterProvider } from 'react-router/dom'
-import { createRoutes } from './routes'
+import { RouterProvider } from '@tanstack/react-router'
+import { createAppRouter } from './router'
 
-const router = createBrowserRouter(createRoutes())
+const router = createAppRouter()
 
 export function App() {
   return <RouterProvider router={router} />
