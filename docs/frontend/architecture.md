@@ -65,6 +65,7 @@ Choices that differ from the latest versions or the usual defaults, with the rea
 
 - The route tree is `src/app/router.tsx` (TanStack Router, routes in code). Registering the router there makes every `Link`, route id and search parameter type-checked. Every page renders inside `AppShell` (skip link, header, `main`, footer, background); only `main` changes on a navigation.
 - **Loading**: the home page is part of the first download. Every other page is its own chunk: its component comes from a `*.lazy.ts` route file (`createLazyRoute`), while its `loader` stays in the first download, so the code and the data of a page are fetched at the same time. A loader returns its promise without waiting for it, and the page shows its own loading state.
+- **Size budget**: React is its own file (`codeSplitting` in `vite.config.ts`); it changes rarely, so browsers keep it cached across releases. `npm run size` (size-limit, `.size-limit.json`) reports the gzipped size of React, of the first load without React (shell, router, home page; budget 100 kB) and of every lazy page, and fails above the budget. CI runs it after the build. A new lazy page adds its own entry to `.size-limit.json`.
 - **A page** uses the `Page` component, which sets the document title and renders the only `h1`.
 - **After a navigation** to another path, `RouteAnnouncer` moves the focus to that `h1` and reads the new title to screen readers. A change of only the query string, such as paging, leaves the focus where it is.
 - Import from `src/` with the `@/` alias, defined once in `tsconfig.app.json`.

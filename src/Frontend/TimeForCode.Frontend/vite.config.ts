@@ -9,6 +9,13 @@ export default defineConfig({
   build: {
     // The BFF's CSP (`default-src 'self'`) blocks `data:` URLs, so never inline assets.
     assetsInlineLimit: 0,
+    rolldownOptions: {
+      output: {
+        // React in its own file: it changes rarely, so browsers keep it cached across releases, and the size budget
+        // (.size-limit.json) can measure the app without it.
+        codeSplitting: { groups: [{ name: 'react', test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/ }] },
+      },
+    },
   },
   server: {
     // Same route as the BFF in the image: /api/donation/v1/Project -> the local Donation API's /api/v1/Project.

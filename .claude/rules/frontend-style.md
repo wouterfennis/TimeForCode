@@ -13,3 +13,7 @@ Put a `/** ... */` doc comment above every hand-written declaration (function, c
 `//` stays allowed inside function bodies, above object properties, as `// TODO...` markers (`// TODO(review): ...`), as tool directives (`@ts-expect-error`, `oxlint-disable-next-line`, `prettier-ignore`, `#region`), and above a declaration when a blank line separates them. Generated `src/api/*.d.ts` files are excluded.
 
 Details: `docs/frontend/architecture.md` ("Comments above declarations"). The C# rule is in `.claude/rules/code-style.md`.
+
+## Pages and bundle size
+
+A new lazy page (`*.lazy.ts` route file) adds an entry with its file pattern to `.size-limit.json`, so `npm run size` and the performance history report its size. The first load without React has a budget of 100 kB gzipped; check `npm run size` after adding a dependency or a component that the home page imports.

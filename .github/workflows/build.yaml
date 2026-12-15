@@ -55,6 +55,10 @@ jobs:
     - name: Build
       run: npm run build
 
+    # Fails when the first load without React exceeds its budget; prints the size of every page (.size-limit.json)
+    - name: Bundle size
+      run: npm run size
+
     # Build only; pushing the image is tracked in #166
     - name: Build Docker image front-end
       uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
