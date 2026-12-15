@@ -83,7 +83,10 @@
         grid-template-columns: repeat(auto-fill, minmax(min(100%, 28rem), 1fr));
         gap: 1rem;
       }
+      /* Chart.js sizes a chart to its parent, so each canvas gets its own card */
       .benchmark-chart {
+        position: relative;
+        min-width: 0;
         padding: 0.5rem;
         border: 1px solid var(--border);
         border-radius: 0.125rem;
@@ -176,9 +179,11 @@
         function renderAllCharts(dataSets) {
 
           function renderGraph(parent, name, dataset) {
+            const card = document.createElement('div');
+            card.className = 'benchmark-chart';
+            parent.appendChild(card);
             const canvas = document.createElement('canvas');
-            canvas.className = 'benchmark-chart';
-            parent.appendChild(canvas);
+            card.appendChild(canvas);
 
             const unit = dataset.length > 0 ? dataset[0].bench.unit : '';
             const budget = budgetOf(name);
@@ -215,7 +220,8 @@
                   {
                     gridLines,
                     scaleLabel: { display: true, labelString: unit },
-                    ticks: { beginAtZero: true },
+                    // Room above a budget line, so it is not cut off at the top edge
+                    ticks: { beginAtZero: true, suggestedMax: budget ? budget.value * 1.1 : undefined },
                   }
                 ],
               },
