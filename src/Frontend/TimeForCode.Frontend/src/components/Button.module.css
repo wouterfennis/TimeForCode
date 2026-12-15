@@ -29,7 +29,7 @@
 }
 
 .primary:is(:hover, :focus-visible) {
-  background: color-mix(in srgb, white 18%, var(--color-primary));
+  background: color-mix(in srgb, var(--color-text) 18%, var(--color-primary));
 }
 
 @media (prefers-reduced-motion: reduce) {

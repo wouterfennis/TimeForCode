@@ -19,7 +19,7 @@ This document describes how the new front-end is built and how it talks to the b
 | Forms | React Hook Form with Zod | Typed validation; map API `ProblemDetails` onto fields |
 | API client | Generated from the OpenAPI snapshots | No hand-written DTOs; see below |
 | Styling | CSS custom properties from [design-system.md](design-system.md), plus CSS Modules | No heavy UI framework; tokens stay the single source of truth |
-| Linting | oxlint with the React, jsx-a11y, TypeScript, import and Vitest rules | Default linter of the Vite React template; accessibility rules built in |
+| Linting | oxlint with the React, jsx-a11y, TypeScript, import and Vitest rules; Stylelint for CSS | oxlint is the default linter of the Vite React template, with accessibility rules built in; Stylelint is the standard CSS linter |
 | Unit and component tests | Vitest, Testing Library, axe | Fast feedback, accessibility checks included |
 | E2E tests | Playwright (planned) | Journeys against the full stack |
 
@@ -80,7 +80,7 @@ Styles are CSS Modules, one `.module.css` per component, on top of the tokens (`
 | A style without its own markup | `composes` from the component's module, or a global helper in `base.css` (keep that list very short) |
 | A second look of one component | A modifier class or prop on that component |
 
-Checks: the review agent flags raw values and repeated declaration blocks (`.claude/rules/frontend-css.md`). Useful by hand: the **CSS Overview** panel in Chrome DevTools lists every colour, font size and media query in use, which shows values that should be tokens.
+Checks: `npm run lint` runs Stylelint (`.stylelintrc.json`: `stylelint-config-standard`, `stylelint-config-css-modules`, camelCase class names in modules). It rejects hex and named colours outside `tokens.css` and `px` outside borders and outlines, and finds duplicate selectors and properties within a file. Repeated blocks across files are left to review: the review agent flags them (`.claude/rules/frontend-css.md`). Useful by hand: the **CSS Overview** panel in Chrome DevTools lists every colour, font size and media query in use, which shows values that should be tokens.
 
 ## Comments above declarations
 

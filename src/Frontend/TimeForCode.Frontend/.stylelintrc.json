@@ -1,0 +1,21 @@
+{
+  "extends": ["stylelint-config-standard", "stylelint-config-css-modules"],
+  "rules": {
+    "color-no-hex": true,
+    "color-named": "never",
+    "unit-disallowed-list": [["px"], { "ignoreProperties": { "px": ["/^border/", "/^outline/"] } }]
+  },
+  "overrides": [
+    {
+      "files": ["**/*.module.css"],
+      "rules": {
+        "selector-class-pattern": ["^[a-z][a-zA-Z0-9]*$", { "message": "Use camelCase class names in CSS Modules, so they read as styles.name" }]
+      }
+    },
+    {
+      "files": ["src/styles/tokens.css"],
+      "rules": { "color-no-hex": null }
+    }
+  ],
+  "ignoreFiles": ["dist/**", "coverage/**"]
+}

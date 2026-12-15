@@ -16,18 +16,21 @@
 .middle {
   --tone: 5%;
   --travel: -35vh;
+
   clip-path: polygon(0 43.4%, 100% 26.6%, 100% 100%, 0 100%);
 }
 
 .near {
   --tone: 7%;
   --travel: -75vh;
+
   clip-path: polygon(0 94%, 45% 70%, 100% 40.6%, 100% 100%, 0 100%);
 }
 
 .far {
   --tone: 4%;
   --travel: -12vh;
+
   clip-path: polygon(0 0, 38% 0, 0 38.5%);
 }
 

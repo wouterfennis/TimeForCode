@@ -17,7 +17,7 @@ Run from this folder:
 | `npm run generate:api` | Regenerate `src/api/{donation,authorization,reporting}.d.ts` from the OpenAPI snapshots (needs network for `npx` the first time) |
 | `npm run check:api` | Regenerate and fail if the committed types differ (CI runs this) |
 | `npm run verify` | Run every check in order: `check:api`, lint, type-check, tests and build |
-| `npm run lint` | Lint with oxlint; warnings fail the check |
+| `npm run lint` | Lint the code with oxlint and the CSS with Stylelint; warnings fail the check |
 | `npm run typecheck` | Type-check with `tsc` in strict mode |
 | `npm test` | Run the Vitest component tests once (`npm run test:watch` to watch) |
 | `npm run test:coverage` | Run the tests with coverage; writes `coverage/lcov.info` for SonarCloud |

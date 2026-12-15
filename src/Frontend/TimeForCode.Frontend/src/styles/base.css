@@ -80,7 +80,9 @@ a {
 /* For text that only screen readers need. */
 .visually-hidden {
   position: absolute;
+  /* stylelint-disable-next-line unit-disallowed-list -- a one-pixel box, the smallest that screen readers still read */
   width: 1px;
+  /* stylelint-disable-next-line unit-disallowed-list -- see width */
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
