@@ -118,6 +118,7 @@ node_modules/
 src/Frontend/**/dist/
 src/Frontend/**/test-results/
 src/Frontend/**/playwright-report/
+src/Frontend/**/.lighthouseci/
 *.tsbuildinfo
 npm-debug.log*
 

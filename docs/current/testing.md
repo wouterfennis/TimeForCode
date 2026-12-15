@@ -414,6 +414,12 @@ Playwright tests in `src/Frontend/TimeForCode.Frontend/e2e/` (`*.e2e.ts`) drive 
 
 The tests open the SPA through the BFF on `http://localhost:8084`; set `E2E_BASE_URL` to test another instance, such as the Vite dev server. Set `PW_CHANNEL=chrome` to use the installed Chrome when Playwright's own browser cannot be installed or started. Every page is checked with axe for WCAG 2.2 AA, colour contrast included, through the `axeViolations` helper in `e2e/accessibility.ts`. A failed test keeps a trace in `test-results/`; open it with `npx playwright show-trace <path>`.
 
+### Lighthouse budgets (front-end)
+
+`npm run test:lighthouse` (Lighthouse CI, `lighthouserc.json`) loads the home page and `/projects` from the running local stack three times each, with Lighthouse's mobile emulation, and fails when the median misses a budget: performance score at least 90, Largest Contentful Paint at most 2.5 s, Total Blocking Time at most 200 ms, Cumulative Layout Shift at most 0.1. It runs on demand, like the E2E tests, against the BFF on port 8084, so compression and caching are measured as visitors get them. The HTML reports land in `.lighthouseci/reports/`. Set `CHROME_PATH` to the installed Chrome when Lighthouse cannot find one.
+
+The JavaScript size budget (`npm run size`) runs in CI; see [architecture](../frontend/architecture.md#routing-and-app-shell).
+
 ### Documentation site build
 
 The `Documentation Site` workflow (`.github/workflows/docs-site.yaml`) runs on pull requests that touch `docs/`. It runs `likec4 validate` on the architecture model in `docs/architecture/likec4/` and builds the Jekyll docs and the model. The pull request run does not deploy; the Pages artifact upload and the deploy happen only on push to `main`.
@@ -435,6 +441,6 @@ Scenario, step and line counts of the Reqnroll projects, and how to regenerate t
 | Area | Gap |
 | --- | --- |
 | Matchmaking | No test coverage (feature not implemented) |
-| Performance | No load or stress tests |
+| Performance | No load or stress tests; page speed is measured by the on-demand Lighthouse budgets |
 | Security | No automated penetration tests or DAST coverage |
 | E2E | The browser suite covers only the app shell so far; each Phase 1 page adds its own scenarios |
