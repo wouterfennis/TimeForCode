@@ -8,6 +8,7 @@
   color-scheme: dark;
 
   /* Colour */
+  --color-surface-sunken: #07090d;
   --color-bg: #0e1117;
   --color-surface: #1a212d;
   --color-surface-raised: #242c3b;

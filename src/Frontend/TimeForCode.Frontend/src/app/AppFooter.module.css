@@ -1,6 +1,6 @@
 .footer {
   border-top: 1px solid color-mix(in srgb, var(--color-border) 50%, transparent);
-  background: color-mix(in srgb, var(--color-surface) 35%, transparent);
+  background: color-mix(in srgb, var(--color-surface-sunken) 80%, transparent);
   font-size: var(--text-sm);
 }
 
