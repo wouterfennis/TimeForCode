@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test'
 
 /**
- * Browser tests against a running local stack (`scripts/start-local.ps1`, seeded with `tools/TimeForCode.Seeder`).
+ * Browser tests against a running local stack (`scripts/start-local.ps1`). The tests bring no data and never call the seeder.
  * They run on demand with `npm run test:e2e`, never in the pull-request workflow (docs/current/testing.md).
  */
 export default defineConfig({

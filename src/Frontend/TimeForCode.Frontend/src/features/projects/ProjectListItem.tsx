@@ -1,5 +1,6 @@
 import type { ProjectSummary } from './projects'
 
+/** One project in the list. */
 export function ProjectListItem({ project }: Readonly<{ project: ProjectSummary }>) {
   return (
     <li>

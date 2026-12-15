@@ -4,6 +4,7 @@ import { App } from '@/app/App'
 import '@/styles/tokens.css'
 import '@/styles/base.css'
 
+/** The element index.html provides for the app. */
 const root = document.getElementById('root')
 if (!root) {
   throw new Error('The #root element is missing from index.html.')

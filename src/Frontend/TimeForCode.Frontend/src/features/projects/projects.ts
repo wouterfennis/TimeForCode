@@ -1,8 +1,10 @@
 import type { components } from '@/api/donation'
 import { donationClient } from '@/api/donationClient'
 
+/** A project as the list shows it, from the Donation API. */
 export type ProjectSummary = components['schemas']['ProjectSummaryResponse']
 
+/** The first page of projects, or that loading it failed. */
 export type ProjectsResult = { status: 'error' } | { status: 'loaded'; projects: ProjectSummary[]; totalCount: number }
 
 /** Requests the first page of active projects. A failure is a result, so the page can show it in place of the list. */

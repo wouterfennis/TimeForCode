@@ -4,8 +4,10 @@ import { loadProjects } from '@/features/projects/projects'
 import { messages } from '@/messages/en'
 import { AppShell } from './AppShell'
 
+/** Every page renders inside the app shell. */
 const rootRoute = createRootRoute({ component: AppShell })
 
+/** Home is part of the first load, so it is not lazy. */
 const homeRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: HomePage })
 
 /**
@@ -19,6 +21,7 @@ const projectsRoute = createRoute({
   pendingComponent: () => <output>{messages.pageLoading}</output>,
 }).lazy(async () => (await import('@/features/projects/projectsRoute.lazy')).Route)
 
+/** All routes of the app. */
 const routeTree = rootRoute.addChildren([homeRoute, projectsRoute])
 
 /** The app's router. Tests pass a memory history; the app uses the browser's. */

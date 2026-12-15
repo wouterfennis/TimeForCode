@@ -11,9 +11,12 @@
 import { readFileSync } from 'node:fs'
 import { scores, timings } from './benchmark-metrics.mjs'
 
+/** The size-limit entries; only those with a `limit` get a line. */
 const sizeLimits = JSON.parse(readFileSync('.size-limit.json', 'utf8'))
+/** The Lighthouse assertions that `npm run test:lighthouse` checks. */
 const { assertions } = JSON.parse(readFileSync('lighthouserc.json', 'utf8')).ci.assert
 
+/** Budget per chart name, filled below. */
 const budgets = {}
 
 for (const { name, limit } of sizeLimits) {

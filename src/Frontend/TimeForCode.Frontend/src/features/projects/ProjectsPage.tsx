@@ -4,8 +4,10 @@ import { Page } from '@/components/Page'
 import { messages } from '@/messages/en'
 import { ProjectList } from './ProjectList'
 
+/** The route this page belongs to, for its typed loader data. */
 const route = getRouteApi('/projects')
 
+/** The public project list, at /projects. */
 export function ProjectsPage() {
   const { projects } = route.useLoaderData()
 

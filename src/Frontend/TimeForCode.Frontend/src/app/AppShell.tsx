@@ -7,6 +7,7 @@ import { AppHeader } from './AppHeader'
 import styles from './AppShell.module.css'
 import { RouteAnnouncer } from './RouteAnnouncer'
 
+/** The id the skip link points at. */
 const mainId = 'main'
 
 /** The frame around every page. Only `main` changes on a navigation. */

@@ -5,8 +5,10 @@ import { messages } from '@/messages/en'
 import { fetchSession, signInUrl, signOut, type SessionResult } from './session'
 import styles from './SessionControls.module.css'
 
+/** The session as last read, or still loading. */
 type State = SessionResult | { status: 'loading' }
 
+/** Sign-in button for visitors; the user's name and a sign-out button once signed in. */
 export function SessionControls() {
   const currentPage = useLocation({ select: (location) => location.href })
   const [state, setState] = useState<State>({ status: 'loading' })

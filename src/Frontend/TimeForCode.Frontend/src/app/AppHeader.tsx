@@ -6,6 +6,7 @@ import { SessionControls } from '@/features/auth/SessionControls'
 import { messages } from '@/messages/en'
 import styles from './AppHeader.module.css'
 
+/** The sticky page header: logo (home link), main navigation and the session controls. */
 export function AppHeader() {
   return (
     <header className={styles.header}>
