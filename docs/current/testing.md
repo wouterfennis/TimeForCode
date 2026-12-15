@@ -409,7 +409,7 @@ The React SPA (`src/Frontend/TimeForCode.Frontend`) is tested with Vitest, Testi
 Playwright tests in `src/Frontend/TimeForCode.Frontend/e2e/` (`*.e2e.ts`) drive a real browser against a running local stack. They run on demand only, never in the pull-request workflow, and Vitest does not pick them up.
 
 1. Start the stack: `.\scripts\start-local.ps1`. Add `-ResetData` when the stack has been seeded before, because the seeder is not idempotent.
-2. Fill it with demo data: `dotnet run --project tools/TimeForCode.Seeder` (see [Seeding the Local Stack](#seeding-the-local-stack)).
+2. Only for tests that read data (none yet; the shell smoke tests need none): fill it with demo data, `dotnet run --project tools/TimeForCode.Seeder` (see [Seeding the Local Stack](#seeding-the-local-stack)). The tests never call the seeder themselves.
 3. From `src/Frontend/TimeForCode.Frontend`, once after installing: `npx playwright install chromium`. Then run `npm run test:e2e`.
 
 The tests open the SPA through the BFF on `http://localhost:8084`; set `E2E_BASE_URL` to test another instance, such as the Vite dev server. Set `PW_CHANNEL=chrome` to use the installed Chrome when Playwright's own browser cannot be installed or started. Every page is checked with axe for WCAG 2.2 AA, colour contrast included, through the `axeViolations` helper in `e2e/accessibility.ts`. A failed test keeps a trace in `test-results/`; open it with `npx playwright show-trace <path>`.
