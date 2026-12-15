@@ -5,6 +5,7 @@ export const messages = {
   pageLoading: 'Loading the page…',
   navigation: {
     label: 'Primary',
+    menu: 'Menu',
     skipToContent: 'Skip to content',
   },
   footer: {

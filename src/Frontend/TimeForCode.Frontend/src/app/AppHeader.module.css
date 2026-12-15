@@ -8,15 +8,63 @@
 
 .content {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2) var(--space-5);
+  gap: var(--space-5);
   min-height: var(--space-8);
   padding-block: var(--space-2);
+}
+
+.logo {
+  display: flex;
+}
+
+/* Wide screens show everything in the header; the menu button is for phones only. */
+.menuButton {
+  display: none;
+}
+
+.menu {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-5);
 }
 
 .nav {
   display: flex;
   flex: 1;
   gap: var(--space-4);
+}
+
+/* Phones: the menu drops down below the header when the button opens it. */
+@media (width < 40em) {
+  .content {
+    justify-content: space-between;
+  }
+
+  .menuButton {
+    display: block;
+  }
+
+  .menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-bg);
+  }
+
+  .menu[data-open='true'] {
+    display: flex;
+  }
+
+  .nav {
+    flex-direction: column;
+    gap: var(--space-2);
+  }
 }

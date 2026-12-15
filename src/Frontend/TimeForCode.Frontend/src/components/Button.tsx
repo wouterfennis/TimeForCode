@@ -1,10 +1,10 @@
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import styles from './Button.module.css'
 
-/** A button for an action on the page. */
-export function Button({ onClick, children }: Readonly<{ onClick: () => void; children: ReactNode }>) {
+/** A button for an action on the page; other button attributes (such as `aria-expanded` or a `ref`) pass through. */
+export function Button({ children, ...props }: Readonly<Omit<ComponentProps<'button'>, 'type' | 'className'>>) {
   return (
-    <button type="button" className={styles.button} onClick={onClick}>
+    <button type="button" className={styles.button} {...props}>
       {children}
     </button>
   )

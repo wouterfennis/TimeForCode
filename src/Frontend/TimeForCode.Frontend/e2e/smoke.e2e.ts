@@ -29,3 +29,39 @@ for (const width of [320, 1280]) {
     expect(scrollPadding).toBeGreaterThanOrEqual(header)
   })
 }
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 320, height: 740 } })
+
+  test('the header fits on one line, with the logo mark and a menu button', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.getByRole('button', { name: 'Menu' })).toBeVisible()
+
+    expect((await page.getByRole('banner').boundingBox())!.height).toBeLessThanOrEqual(72)
+    expect((await page.getByRole('link', { name: 'TimeForCode' }).boundingBox())!.width).toBeLessThanOrEqual(40)
+    await expect(page.getByRole('link', { name: 'Projects' })).toBeHidden()
+  })
+
+  test('the menu opens with the navigation and the sign-in, closes after navigating, and meets WCAG 2.2 AA', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Menu' }).click()
+
+    await expect(page.getByRole('link', { name: 'Projects' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible()
+    expect(await axeViolations(page)).toEqual([])
+
+    await page.getByRole('link', { name: 'Projects' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Projects' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Menu' })).toHaveAttribute('aria-expanded', 'false')
+    await expect(page.getByRole('link', { name: 'Projects' })).toBeHidden()
+  })
+})
+
+test('on a desktop, the navigation and sign-in show in the header, without a menu button', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/')
+
+  await expect(page.getByRole('link', { name: 'Projects' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden()
+})

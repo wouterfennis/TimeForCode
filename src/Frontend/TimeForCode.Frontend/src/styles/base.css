@@ -5,15 +5,9 @@
   box-sizing: border-box;
 }
 
-/* Keeps a focused or linked-to element below the sticky header (WCAG 2.2 focus not obscured). Narrow screens wrap the header onto two lines. */
+/* Keeps a focused or linked-to element below the sticky header (WCAG 2.2 focus not obscured). */
 html {
-  scroll-padding-top: calc(var(--space-8) * 2);
-}
-
-@media (width >= 40em) {
-  html {
-    scroll-padding-top: calc(var(--space-8) + var(--space-2));
-  }
+  scroll-padding-top: calc(var(--space-8) + var(--space-2));
 }
 
 body {
