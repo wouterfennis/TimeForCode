@@ -22,10 +22,8 @@ for (const width of [320, 1280]) {
     await page.goto('/')
     await expect(page.getByRole('banner')).toBeVisible()
 
-    const { header, scrollPadding } = await page.evaluate(() => ({
-      header: document.querySelector('header')!.getBoundingClientRect().height,
-      scrollPadding: Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop),
-    }))
+    const header = (await page.getByRole('banner').boundingBox())!.height
+    const scrollPadding = Number.parseFloat(await page.locator('html').evaluate((html) => html.ownerDocument.defaultView!.getComputedStyle(html).scrollPaddingTop))
 
     // Browsers keep a focused element below the scroll padding, so the padding must cover the header.
     expect(scrollPadding).toBeGreaterThanOrEqual(header)
