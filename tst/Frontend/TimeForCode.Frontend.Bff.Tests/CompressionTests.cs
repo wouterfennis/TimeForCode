@@ -1,4 +1,5 @@
 using AwesomeAssertions;
+using System.Net;
 using System.Net.Http.Headers;
 
 namespace TimeForCode.Frontend.Bff.Tests
@@ -27,27 +28,44 @@ namespace TimeForCode.Frontend.Bff.Tests
 
         [TestMethod]
         [DataRow("/assets/app.js")]
+        [DataRow("/assets/app.css")]
+        [DataRow("/assets/logo.svg")]
         [DataRow("/")]
         public async Task Get_SpaFile_IsCompressedForABrowserThatAcceptsIt(string path)
         {
-            var response = await GetAcceptingCompressionAsync(path);
+            HttpResponseMessage response = await GetAsync(path, acceptCompression: true);
 
             response.Content.Headers.ContentEncoding.Should().ContainSingle().Which.Should().BeOneOf("br", "gzip");
         }
 
         [TestMethod]
-        public async Task Get_ApiResponse_IsNeverCompressed()
+        public async Task Get_SpaFile_IsSentUncompressedToABrowserThatDoesNotAcceptIt()
         {
-            var response = await GetAcceptingCompressionAsync("/api/donation/v1/Project");
+            HttpResponseMessage response = await GetAsync("/assets/app.js", acceptCompression: false);
 
             response.Content.Headers.ContentEncoding.Should().BeEmpty();
         }
 
-        private async Task<HttpResponseMessage> GetAcceptingCompressionAsync(string path)
+        [TestMethod]
+        public async Task Get_ApiResponse_IsNeverCompressed()
         {
-            using var request = new HttpRequestMessage(HttpMethod.Get, path);
-            request.Headers.AcceptEncoding.Add(new StringWithQualityHeaderValue("br"));
-            request.Headers.AcceptEncoding.Add(new StringWithQualityHeaderValue("gzip"));
+            HttpResponseMessage response = await GetAsync("/api/donation/v1/Project", acceptCompression: true);
+
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+            response.Content.Headers.ContentType!.MediaType.Should().Be("application/json");
+            response.Content.Headers.ContentEncoding.Should().BeEmpty();
+            (await response.Content.ReadAsStringAsync(TestContext.CancellationToken)).Should().Be("{\"projects\":[]}");
+        }
+
+        private async Task<HttpResponseMessage> GetAsync(string path, bool acceptCompression)
+        {
+            using HttpRequestMessage request = new(HttpMethod.Get, path);
+            if (acceptCompression)
+            {
+                request.Headers.AcceptEncoding.Add(new StringWithQualityHeaderValue("br"));
+                request.Headers.AcceptEncoding.Add(new StringWithQualityHeaderValue("gzip"));
+            }
+
             return await _browser.SendAsync(request, TestContext.CancellationToken);
         }
     }
