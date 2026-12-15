@@ -31,7 +31,7 @@ export function AppHeader() {
           </picture>
         </Link>
         <div className={styles.menuButton}>
-          <Button ref={buttonRef} aria-expanded={open} aria-controls={menuId} onClick={toggle}>
+          <Button variant="quiet" ref={buttonRef} aria-expanded={open} aria-controls={menuId} onClick={toggle}>
             {open ? <CloseIcon /> : <MenuIcon />}
             {messages.navigation.menu}
           </Button>

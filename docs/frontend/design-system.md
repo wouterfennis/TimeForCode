@@ -28,7 +28,7 @@ Picked on the [moodboard](mockups/v2/moodboard.html) and applied in the [v2 mock
 | Tags | Tinted in the project colour, each tag a hue step further along | Readable (at least 8:1) and visibly part of their project |
 | Tile hover and focus | Primary: lifts 0.5rem, grows 4%, brightens (200 ms). Secondary: one light sweep over the image | Clear feedback, the same for mouse and keyboard; text stays in place |
 | Spotlight (home hero) | The focused project's image slides in from the side you move towards and settles slowly; overlay and side-panel layouts both available | The console feel, kept calm |
-| Other interactive elements | Buttons rise slightly and brighten, menu links grow an underline, text links tighten their underline (all 200 ms) | Consistent primary motion |
+| Other interactive elements | Buttons brighten (they do not move), menu links grow an underline, text links tighten their underline (all 200 ms) | Consistent primary motion |
 | Card content | Only fields the API returns: name, description, language, stars, open issues, GitHub link; image from GitHub's Open Graph image, then the owner avatar | No invented data in Phase 1 |
 | Loading | Skeletons with the same layout as the loaded page | Nothing jumps when content arrives |
 

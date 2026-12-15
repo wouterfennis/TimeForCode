@@ -65,3 +65,12 @@ test('on a desktop, the navigation and sign-in show in the header, without a men
   await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden()
 })
+
+test('between phone and desktop widths, the header keeps its links next to the logo mark', async ({ page }) => {
+  await page.setViewportSize({ width: 560, height: 800 })
+  await page.goto('/')
+
+  await expect(page.getByRole('link', { name: 'Projects' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden()
+  expect((await page.getByRole('link', { name: 'TimeForCode' }).boundingBox())!.width).toBeLessThanOrEqual(40)
+})

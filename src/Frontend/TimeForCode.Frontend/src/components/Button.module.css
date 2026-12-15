@@ -13,14 +13,23 @@
   cursor: pointer;
   transition:
     background var(--motion-primary) var(--ease-primary),
-    border-color var(--motion-primary) var(--ease-primary),
-    transform var(--motion-primary) var(--ease-primary);
+    border-color var(--motion-primary) var(--ease-primary);
 }
 
 .button:is(:hover, :focus-visible) {
   border-color: var(--color-primary);
   background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface-raised));
-  transform: translateY(-0.125rem);
+}
+
+.quiet {
+  border-color: transparent;
+  background: transparent;
+}
+
+/* No border on hover either; a light fill shows hover, focus and an open menu. */
+.quiet:is(:hover, :focus-visible, [aria-expanded='true']) {
+  border-color: transparent;
+  background: var(--color-surface-raised);
 }
 
 .primary {
@@ -31,10 +40,4 @@
 
 .primary:is(:hover, :focus-visible) {
   background: color-mix(in srgb, var(--color-text) 18%, var(--color-primary));
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .button:is(:hover, :focus-visible) {
-    transform: none;
-  }
 }
