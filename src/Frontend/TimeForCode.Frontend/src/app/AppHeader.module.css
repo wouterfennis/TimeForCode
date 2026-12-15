@@ -6,8 +6,10 @@
   background: var(--color-bg);
 }
 
+/* The positioned parent of the header's menus, so they open just below the header. */
 .content {
   display: flex;
+  position: relative;
   align-items: center;
   gap: var(--space-5);
   min-height: var(--space-8);
@@ -18,73 +20,42 @@
   display: flex;
 }
 
-/* Wide screens show everything in the header; the menu button is for phones only. */
-.menuButton {
-  display: none;
-}
-
-.menu {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: var(--space-5);
-}
-
 .nav {
   display: flex;
   flex: 1;
   gap: var(--space-4);
 }
 
-/* Phones: the menu opens below the header from its button. Between 32em and 40em the header still fits, with the logo mark (AppHeader.tsx). */
+/* Wide screens show the navigation in the header; the menu button is for phones only. */
+.menuButton {
+  display: none;
+}
+
+.menu {
+  inset-inline: var(--space-4);
+}
+
+.menuNav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Phones: the navigation moves into the menu; the session controls stay in the header. */
 @media (width < 32em) {
   .content {
-    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .nav {
+    display: none;
+  }
+
+  .logo {
+    margin-inline-end: auto;
   }
 
   .menuButton {
     display: block;
-  }
-
-  /* A lighter card below the header: it drops in and fades on opening, and back on closing. */
-  .menu {
-    --menu-duration: calc(var(--motion-primary) * 1.5);
-
-    display: none;
-    position: absolute;
-    top: calc(100% + var(--space-2));
-    inset-inline: var(--space-4);
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--space-4);
-    padding: var(--space-4);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-card);
-    background: var(--color-surface);
-    opacity: 0;
-    transform: translateY(-0.75rem) scale(0.98);
-    transform-origin: top center;
-    transition:
-      opacity var(--menu-duration) var(--ease-primary),
-      transform var(--menu-duration) var(--ease-primary),
-      display var(--menu-duration) allow-discrete;
-  }
-
-  .menu[data-open='true'] {
-    display: flex;
-    opacity: 1;
-    transform: none;
-  }
-
-  @starting-style {
-    .menu[data-open='true'] {
-      opacity: 0;
-      transform: translateY(-0.75rem) scale(0.98);
-    }
-  }
-
-  .nav {
-    flex-direction: column;
-    gap: var(--space-2);
   }
 }

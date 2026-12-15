@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderRoute } from '../../tests/renderRoute'
 
@@ -25,13 +25,18 @@ function menuButton() {
   return screen.getByRole('button', { name: 'Menu', hidden: true })
 }
 
+/** The Projects link inside the menu (the header has its own for wide screens). */
+function projectsInMenu() {
+  const menu = document.getElementById(menuButton().getAttribute('aria-controls') ?? '')!
+  return within(menu).getByRole('link', { name: 'Projects', hidden: true })
+}
+
 describe('AppHeader menu (phones)', () => {
-  it('opens and closes the menu that holds the navigation and the session controls', async () => {
+  it('opens and closes the menu that holds the navigation', async () => {
     await renderRoute('/')
 
     expect(menuButton()).toHaveAttribute('aria-expanded', 'false')
-    const menu = document.getElementById(menuButton().getAttribute('aria-controls') ?? '')
-    expect(menu).toContainElement(screen.getByRole('link', { name: 'Projects', hidden: true }))
+    expect(projectsInMenu()).toHaveAttribute('href', '/projects')
 
     fireEvent.click(menuButton())
     expect(menuButton()).toHaveAttribute('aria-expanded', 'true')
@@ -54,7 +59,7 @@ describe('AppHeader menu (phones)', () => {
     await renderRoute('/')
     fireEvent.click(menuButton())
 
-    fireEvent.click(screen.getByRole('link', { name: 'Projects', hidden: true }))
+    fireEvent.click(projectsInMenu())
     await screen.findByRole('heading', { level: 1, name: 'Projects' })
 
     expect(menuButton()).toHaveAttribute('aria-expanded', 'false')

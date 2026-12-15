@@ -42,12 +42,12 @@ test.describe('on a phone', () => {
     await expect(page.getByRole('link', { name: 'Projects' })).toBeHidden()
   })
 
-  test('the menu opens with the navigation and the sign-in, closes after navigating, and meets WCAG 2.2 AA', async ({ page }) => {
+  test('the sign-in stays in the header; the menu opens with the navigation, closes after navigating, and meets WCAG 2.2 AA', async ({ page }) => {
     await page.goto('/')
+    await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible()
     await page.getByRole('button', { name: 'Menu' }).click()
 
     await expect(page.getByRole('link', { name: 'Projects' })).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible()
     expect(await axeViolations(page)).toEqual([])
 
     await page.getByRole('link', { name: 'Projects' }).click()
@@ -74,3 +74,22 @@ test('between phone and desktop widths, the header keeps its links next to the l
   await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden()
   expect((await page.getByRole('link', { name: 'TimeForCode' }).boundingBox())!.width).toBeLessThanOrEqual(40)
 })
+
+for (const width of [320, 1280]) {
+  test(`at ${width} px wide, a signed-in user gets an account menu with their name and the sign-out`, async ({ page }) => {
+    await page.route('**/bff/session', (route) =>
+      route.fulfill({ json: { isSignedIn: true, isNewUser: false, isAdmin: false, userId: 'u1', login: 'octocat-developer', avatarUrl: null } }),
+    )
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('/')
+
+    const account = page.getByRole('button', { name: 'Account' })
+    await expect(account).toBeVisible()
+    expect((await page.getByRole('banner').boundingBox())!.height).toBeLessThanOrEqual(72)
+
+    await account.click()
+    await expect(page.getByText('Signed in as octocat-developer')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible()
+    expect(await axeViolations(page)).toEqual([])
+  })
+}

@@ -1,0 +1,11 @@
+/* Below the header, at the right edge of the page column (the header's content is the positioned parent). */
+.menu {
+  inset-inline-end: var(--space-4);
+  min-width: 14rem;
+  max-width: calc(100% - 2 * var(--space-4));
+}
+
+.name {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

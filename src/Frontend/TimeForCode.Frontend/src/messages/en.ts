@@ -19,6 +19,7 @@ export const messages = {
     loading: 'Checking your sign-in…',
     error: 'Your sign-in could not be checked. Try again later.',
     signIn: 'Sign in',
+    account: 'Account',
     signOut: 'Sign out',
     signOutFailed: 'You could not be signed out. Try again.',
     signedInAs: (name: string) => `Signed in as ${name}`,

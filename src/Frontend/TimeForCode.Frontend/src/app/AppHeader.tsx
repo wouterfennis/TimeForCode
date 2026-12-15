@@ -2,24 +2,25 @@ import { Link } from '@tanstack/react-router'
 import lockup from '@/assets/logo-lockup-dark.svg'
 import mark from '@/assets/logo-mark-dark.svg'
 import { Button } from '@/components/Button'
+import { Dropdown } from '@/components/Dropdown'
 import { CloseIcon } from '@/components/icons/CloseIcon'
 import { MenuIcon } from '@/components/icons/MenuIcon'
-import { MenuLink } from '@/components/MenuLink'
 import { PageWidth } from '@/components/PageWidth'
 import { SessionControls } from '@/features/auth/SessionControls'
+import { useDisclosure } from '@/hooks/useDisclosure'
 import { messages } from '@/messages/en'
 import styles from './AppHeader.module.css'
-import { useSiteMenu } from './useSiteMenu'
+import { PrimaryLinks } from './PrimaryLinks'
 
 /** The id that ties the menu button to the menu it opens. */
 const menuId = 'site-menu'
 
 /**
  * The sticky page header: the logo (home link), the main navigation and the session controls.
- * On phones the logo shrinks to the mark, and navigation and session controls move into a menu behind a button.
+ * Below 40em the logo shrinks to the mark; below 32em the navigation moves into a menu behind a button.
  */
 export function AppHeader() {
-  const { open, toggle, buttonRef } = useSiteMenu()
+  const { open, toggle, buttonRef, rootRef } = useDisclosure()
 
   return (
     <header className={styles.header}>
@@ -30,18 +31,22 @@ export function AppHeader() {
             <img src={mark} alt={messages.title} width={28} height={28} />
           </picture>
         </Link>
-        <div className={styles.menuButton}>
+        <nav aria-label={messages.navigation.label} className={styles.nav}>
+          <PrimaryLinks />
+        </nav>
+        <div ref={rootRef} className={styles.menuButton}>
           <Button variant="quiet" ref={buttonRef} aria-expanded={open} aria-controls={menuId} onClick={toggle}>
             {open ? <CloseIcon /> : <MenuIcon />}
             {messages.navigation.menu}
           </Button>
+          <Dropdown id={menuId} open={open} className={styles.menu}>
+            <nav aria-label={messages.navigation.label} className={styles.menuNav}>
+              <PrimaryLinks />
+            </nav>
+          </Dropdown>
         </div>
-        <div id={menuId} className={styles.menu} data-open={open}>
-          <nav aria-label={messages.navigation.label} className={styles.nav}>
-            <MenuLink to="/projects">{messages.projects.title}</MenuLink>
-          </nav>
-          <SessionControls />
-        </div>
+        {/* Last, so the account sits at the far right, above its menu. */}
+        <SessionControls />
       </PageWidth>
     </header>
   )
