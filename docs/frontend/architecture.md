@@ -21,7 +21,7 @@ This document describes how the new front-end is built and how it talks to the b
 | Styling | CSS custom properties from [design-system.md](design-system.md), plus CSS Modules | No heavy UI framework; tokens stay the single source of truth |
 | Linting | oxlint with the React, jsx-a11y, TypeScript, import and Vitest rules; Stylelint for CSS | oxlint is the default linter of the Vite React template, with accessibility rules built in; Stylelint is the standard CSS linter |
 | Unit and component tests | Vitest, Testing Library, axe | Fast feedback, accessibility checks included |
-| E2E tests | Playwright (planned) | Journeys against the full stack |
+| E2E tests | Playwright, with axe through `@axe-core/playwright` | Journeys against the full stack; colour contrast needs a real browser |
 
 Treat the choices as defaults. Replacing one is fine if the reason is recorded in the ADR.
 
@@ -195,7 +195,7 @@ Login starts with a browser navigation to `/bff/login?returnUrl=<path>`. The BFF
 | --- | --- | --- |
 | Unit | Vitest | Helpers, mapping of API errors to form errors |
 | Component | Testing Library, axe | Components and pages with a mocked API layer |
-| E2E | Playwright (planned) | Journeys against the full stack; keep `data-testid` values |
+| E2E | Playwright, axe | Journeys against the full stack (`npm run test:e2e`, see [testing](../current/testing.md#browser-e2e-tests-front-end)); keep `data-testid` values |
 
 Follow [testing-strategy](../current/testing.md) and ADR-008: E2E tests stay out of CI and run on demand.
 

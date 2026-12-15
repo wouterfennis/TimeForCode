@@ -21,6 +21,7 @@ Run from this folder:
 | `npm run typecheck` | Type-check with `tsc` in strict mode |
 | `npm test` | Run the Vitest component tests once (`npm run test:watch` to watch) |
 | `npm run test:coverage` | Run the tests with coverage; writes `coverage/lcov.info` for SonarCloud |
+| `npm run test:e2e` | Run the Playwright browser tests against the running local stack (see [Browser E2E tests](../../../docs/current/testing.md#browser-e2e-tests-front-end)) |
 | `npm run build` | Type-check and build to `dist/` |
 
 The pull request workflow runs `npm ci --ignore-scripts`, lint, type-check, `test:coverage` and build.

@@ -404,6 +404,16 @@ The Reporting Specifications reuse the live sign-in through the shared `TimeForC
 
 The React SPA (`src/Frontend/TimeForCode.Frontend`) is tested with Vitest, Testing Library and axe (accessibility assertions) in a jsdom environment. Run from that directory: `npm run lint`, `npm run typecheck`, `npm run test:coverage` and `npm run build`, or `npm run verify` for `check:api`, lint, typecheck, tests and build in one go. Components that call the API are tested against a stubbed `fetch` (loading, empty and error states of the project list). `npm run check:api` regenerates `src/api/donation.d.ts` from the Donation OpenAPI snapshot and fails when the committed copy differs. Coverage is written as `coverage/lcov.info` (v8 provider); `src/main.tsx` and the test files are excluded.
 
+### Browser E2E tests (front-end)
+
+Playwright tests in `src/Frontend/TimeForCode.Frontend/e2e/` (`*.e2e.ts`) drive a real browser against a running local stack. They run on demand only, never in the pull-request workflow, and Vitest does not pick them up.
+
+1. Start the stack: `.\scripts\start-local.ps1`. Add `-ResetData` when the stack has been seeded before, because the seeder is not idempotent.
+2. Fill it with demo data: `dotnet run --project tools/TimeForCode.Seeder` (see [Seeding the Local Stack](#seeding-the-local-stack)).
+3. From `src/Frontend/TimeForCode.Frontend`, once after installing: `npx playwright install chromium`. Then run `npm run test:e2e`.
+
+The tests open the SPA through the BFF on `http://localhost:8084`; set `E2E_BASE_URL` to test another instance, such as the Vite dev server. Set `PW_CHANNEL=chrome` to use the installed Chrome when Playwright's own browser cannot be installed or started. Every page is checked with axe for WCAG 2.2 AA, colour contrast included, through the `axeViolations` helper in `e2e/accessibility.ts`. A failed test keeps a trace in `test-results/`; open it with `npx playwright show-trace <path>`.
+
 ### Documentation site build
 
 The `Documentation Site` workflow (`.github/workflows/docs-site.yaml`) runs on pull requests that touch `docs/`. It runs `likec4 validate` on the architecture model in `docs/architecture/likec4/` and builds the Jekyll docs and the model. The pull request run does not deploy; the Pages artifact upload and the deploy happen only on push to `main`.
@@ -427,4 +437,4 @@ Scenario, step and line counts of the Reqnroll projects, and how to regenerate t
 | Matchmaking | No test coverage (feature not implemented) |
 | Performance | No load or stress tests |
 | Security | No automated penetration tests or DAST coverage |
-| E2E | No browser-level E2E tests; the React SPA is covered by Vitest only |
+| E2E | The browser suite covers only the app shell so far; each Phase 1 page adds its own scenarios |
