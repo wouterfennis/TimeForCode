@@ -18,6 +18,8 @@ export const messages = {
     intro: 'Find a project worth supporting and help it with your time.',
     browse: 'Browse projects',
     featured: 'Featured projects',
+    recent: 'Recently added',
+    popular: 'Popular on GitHub',
     greeting: (name: string) => `Hello, ${name}`,
     welcome: 'Welcome to TimeForCode! Your account is ready.',
     howItWorks: {
@@ -44,6 +46,8 @@ export const messages = {
     signedInAs: (name: string) => `Signed in as ${name}`,
   },
   projects: {
+    previousIn: (title: string) => `Previous in ${title}`,
+    nextIn: (title: string) => `Next in ${title}`,
     title: 'Projects',
     loading: 'Loading projects…',
     empty: 'There are no active projects yet.',

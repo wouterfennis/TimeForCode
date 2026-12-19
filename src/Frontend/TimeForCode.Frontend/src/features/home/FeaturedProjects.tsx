@@ -1,8 +1,8 @@
 import { use } from 'react'
 import { Section } from '@/components/Section'
+import { ProjectGrid } from '@/features/projects/ProjectGrid'
 import { messages } from '@/messages/en'
 import { FeaturedProjectItem } from './FeaturedProjectItem'
-import styles from './FeaturedProjects.module.css'
 import type { FeaturedProject } from './homeData'
 
 /** The projects, and what to do when the pointer or the focus reaches one of them. */
@@ -15,11 +15,11 @@ export function FeaturedProjects({ featured, onAttention }: FeaturedProjectsProp
 
   return (
     <Section title={messages.home.featured}>
-      <ul aria-label={messages.home.featured} className={styles.list}>
+      <ProjectGrid label={messages.home.featured}>
         {projects.map((item, index) => (
           <FeaturedProjectItem key={item.project.id} {...item} onAttention={() => onAttention(index)} />
         ))}
-      </ul>
+      </ProjectGrid>
     </Section>
   )
 }

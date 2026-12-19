@@ -14,7 +14,7 @@ Keep these `data-testid` values; the E2E tests rely on them: `project-list`, `pr
 
 **Purpose**: explain the product in one screen and route each persona to their next step.
 **Personas**: all (see [Personas and Journeys](../target/personas-and-journeys.md)).
-**Data**: session status (`GET /bff/session`) for the greeting and the welcome message; the first three active projects (`GET /api/v1/project`), the hours logged per project (`GET /api/v1/reporting/project/{id}/public-summary`) and the platform totals (`GET /api/v1/reporting/statistics`).
+**Data**: session status (`GET /bff/session`) for the greeting and the welcome message; the thirty newest active projects (`GET /api/v1/project`), the hours logged per featured project (`GET /api/v1/reporting/project/{id}/public-summary`) and the platform totals (`GET /api/v1/reporting/statistics`).
 
 ```text
 +--------------------------------------------------------------+
@@ -25,14 +25,20 @@ Keep these `data-testid` values; the E2E tests rely on them: `project-list`, `pr
 |                                                              |
 |  Featured projects (up to 3 cards)                           |
 +--------------------------------------------------------------+
+|  Recently added (up to 8 cards, scrolls sideways)     [<][>] |
++--------------------------------------------------------------+
 |  How it works:  1 Find   2 Pledge   3 Track                  |
++--------------------------------------------------------------+
+|  Popular on GitHub (up to 8 cards, scrolls sideways)  [<][>] |
 +--------------------------------------------------------------+
 |  Our impact so far:  hours logged   organizations supported  |
 +--------------------------------------------------------------+
 ```
 
 - The spotlight shows the image of the featured project that has the pointer or the keyboard focus.
-- The featured projects are left out when there are none, and the totals while nobody has logged hours. When the Reporting API fails, the page shows without its numbers.
+- Rows of projects take turns with the other sections. "Recently added" holds the newest projects after the featured ones; "Popular on GitHub" holds the ones with the most stars among the rest of the thirty. No project shows twice.
+- A row scrolls sideways by touch, trackpad, keyboard focus or its two buttons; the buttons are hidden when all cards fit. Cards in a row show no hours, because each would need its own request. Their images load when they come near the visible part of the page.
+- The featured projects and the rows are left out when they are empty, and the totals while nobody has logged hours. When the Reporting API fails, the page shows without its numbers.
 - A card links to GitHub in a new tab until the project detail page exists. "List your project" and the links to Profile and the admin sign-in are added together with their pages.
 
 - Signed-in variant: greeting with the user name. Sign out is in the account menu of the header.
