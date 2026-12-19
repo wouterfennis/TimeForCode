@@ -35,7 +35,7 @@ Keep these `data-testid` values; the E2E tests rely on them: `project-list`, `pr
 +--------------------------------------------------------------+
 ```
 
-- The spotlight shows the image of the featured project that has the pointer or the keyboard focus.
+- The spotlight shows the image of the featured project that has the pointer or the keyboard focus. The featured projects are always on one line; on phones and tablets that line scrolls sideways and the spotlight follows the card in view.
 - Rows of projects take turns with the other sections. "Recently added" holds the newest projects after the featured ones; "Popular on GitHub" holds the ones with the most stars among the rest of the thirty. No project shows twice.
 - A row scrolls sideways by touch, trackpad, keyboard focus or its two buttons; the buttons are hidden when all cards fit. Cards in a row show no hours, because each would need its own request. Their images load when they come near the visible part of the page.
 - The featured projects and the rows are left out when they are empty, and the totals while nobody has logged hours. When the Reporting API fails, the page shows without its numbers.

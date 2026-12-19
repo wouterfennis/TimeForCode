@@ -21,12 +21,19 @@
 .controls {
   position: relative;
   display: flex;
-  gap: var(--space-2);
-  margin-block: calc(-1 * var(--space-2));
+  margin: calc(-1 * var(--space-2));
+  margin-left: 0;
 }
 
 .controls[data-all-visible='true'] {
   visibility: hidden;
+}
+
+/* Square, so the heading beside them fits on one line on a phone. */
+.controls > button {
+  justify-content: center;
+  width: 2.75rem;
+  padding: 0;
 }
 
 .controls > [aria-disabled='true'] {

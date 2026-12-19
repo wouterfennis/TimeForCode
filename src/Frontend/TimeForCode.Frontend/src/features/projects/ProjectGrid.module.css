@@ -1,8 +1,20 @@
+/* Always one line. One card at a time until all three fit, so the card in view is clear. */
 .grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
-  gap: var(--space-5);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  composes: row from './ProjectRow.module.css';
+  grid-auto-columns: 85%;
+}
+
+@media (width >= 48em) {
+  .grid {
+    grid-auto-columns: 60%;
+  }
+}
+
+@media (width >= 64em) {
+  .grid {
+    grid-auto-columns: calc((100% - 2 * var(--space-5)) / 3);
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
 }

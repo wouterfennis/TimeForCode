@@ -17,6 +17,12 @@
   font-size: var(--text-lg);
 }
 
+@media (width >= 48em) {
+  .content {
+    padding: var(--space-6);
+  }
+}
+
 @media (width >= 60em) {
   .content {
     padding: var(--space-7) var(--space-6) var(--space-6);
