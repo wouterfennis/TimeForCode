@@ -1,11 +1,12 @@
-import { Page } from '@/components/Page'
-import { messages } from '@/messages/en'
+import { getRouteApi } from '@tanstack/react-router'
+import { Hero } from './Hero'
 
-/** The home page; a placeholder until #216. */
+/** The route this page belongs to, for its typed loader data. */
+const route = getRouteApi('/')
+
+/** The home page: what the platform is for, and a few projects to start with. */
 export function HomePage() {
-  return (
-    <Page heading={messages.home.heading}>
-      <p>{messages.home.intro}</p>
-    </Page>
-  )
+  const { featured } = route.useLoaderData()
+
+  return <Hero featured={featured} />
 }

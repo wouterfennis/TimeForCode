@@ -1,0 +1,47 @@
+.spotlight {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  pointer-events: none;
+}
+
+/* Secondary motion: the new image slides in and settles slowly. */
+.image {
+  position: absolute;
+  inset: 0;
+  background-position: center top;
+  background-size: cover;
+  opacity: 0;
+  transition:
+    opacity var(--motion-secondary) var(--ease-secondary),
+    transform var(--motion-secondary) var(--ease-secondary);
+}
+
+.image[data-position='before'] {
+  transform: translateX(-8%);
+}
+
+.image[data-position='after'] {
+  transform: translateX(8%);
+}
+
+.image[data-position='current'] {
+  opacity: 1;
+}
+
+/* Keeps the text readable over any image: an even shade on small screens, a dark side panel on wide ones. */
+.spotlight::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--color-bg) 85%, transparent);
+}
+
+@media (width >= 60em) {
+  .spotlight::after {
+    background:
+      linear-gradient(to right, var(--color-bg) 35%, transparent 85%),
+      linear-gradient(to top, var(--color-bg) 30%, transparent 75%);
+  }
+}

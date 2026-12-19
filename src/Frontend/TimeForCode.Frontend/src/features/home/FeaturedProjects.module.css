@@ -1,0 +1,17 @@
+.section {
+  margin-top: var(--space-6);
+}
+
+/* Room for the first row of cards to lift, focus ring included, without touching the heading. */
+.heading {
+  margin-bottom: var(--space-5);
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
