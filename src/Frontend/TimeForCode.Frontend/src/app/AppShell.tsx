@@ -2,6 +2,7 @@ import { Outlet, useRouterState } from '@tanstack/react-router'
 import { PageWidth } from '@/components/PageWidth'
 import { PaperPlanes } from '@/components/PaperPlanes'
 import { SkipLink } from '@/components/SkipLink'
+import { SessionProvider } from '@/features/auth/SessionProvider'
 import { AppFooter } from './AppFooter'
 import { AppHeader } from './AppHeader'
 import styles from './AppShell.module.css'
@@ -16,17 +17,19 @@ export function AppShell() {
   const page = useRouterState({ select: (state) => state.matches.at(-1)?.pathname })
 
   return (
-    <div className={styles.shell}>
-      <SkipLink targetId={mainId} />
-      <PaperPlanes />
-      <AppHeader />
-      <main id={mainId} tabIndex={-1} className={styles.main}>
-        <PageWidth key={page} className={styles.page}>
-          <Outlet />
-        </PageWidth>
-      </main>
-      <AppFooter />
-      <RouteAnnouncer />
-    </div>
+    <SessionProvider>
+      <div className={styles.shell}>
+        <SkipLink targetId={mainId} />
+        <PaperPlanes />
+        <AppHeader />
+        <main id={mainId} tabIndex={-1} className={styles.main}>
+          <PageWidth key={page} className={styles.page}>
+            <Outlet />
+          </PageWidth>
+        </main>
+        <AppFooter />
+        <RouteAnnouncer />
+      </div>
+    </SessionProvider>
   )
 }

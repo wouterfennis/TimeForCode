@@ -1,5 +1,6 @@
 import { fetchProjectImpact, type ProjectImpact } from '@/features/projects/projectImpact'
 import { fetchProjects, type ProjectSummary } from '@/features/projects/projects'
+import { fetchPlatformTotals } from './platformTotals'
 
 /** How many projects the home page shows. */
 export const featuredCount = 3
@@ -19,5 +20,5 @@ async function fetchFeaturedProjects(): Promise<FeaturedProject[]> {
  * who returns, so leaving the page does not cancel the requests.
  */
 export function loadHome() {
-  return { featured: fetchFeaturedProjects() }
+  return { featured: fetchFeaturedProjects(), totals: fetchPlatformTotals() }
 }

@@ -4,7 +4,7 @@ import { Dropdown } from '@/components/Dropdown'
 import { ChevronDownIcon } from '@/components/icons/ChevronDownIcon'
 import { useDisclosure } from '@/hooks/useDisclosure'
 import { messages } from '@/messages/en'
-import type { SessionInfo } from './session'
+import { displayName, type SessionInfo } from './session'
 import styles from './AccountMenu.module.css'
 
 /** The id that ties the account button to its menu. */
@@ -17,7 +17,7 @@ export function AccountMenu({
   onSignOut,
 }: Readonly<{ session: SessionInfo; signOutFailed: boolean; onSignOut: () => void }>) {
   const { open, toggle, buttonRef, rootRef } = useDisclosure()
-  const name = session.login ?? session.userId
+  const name = displayName(session)
 
   return (
     <div ref={rootRef}>
@@ -28,7 +28,6 @@ export function AccountMenu({
       </Button>
       <Dropdown id={menuId} open={open} className={styles.menu}>
         <p className={styles.name}>{messages.session.signedInAs(name)}</p>
-        {session.isNewUser && <output>{messages.session.welcome}</output>}
         <Button variant="quiet" onClick={onSignOut}>
           {messages.session.signOut}
         </Button>

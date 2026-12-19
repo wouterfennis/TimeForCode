@@ -14,15 +14,35 @@ const projects = (count: number) =>
     ownerAvatarUrl: 'https://avatars.githubusercontent.com/u/1',
   }))
 
+/** A signed-in session as the BFF returns it. */
+const signedIn = (isNewUser = false) => Response.json({ isSignedIn: true, isNewUser, userId: 'u1', login: 'octocat' })
+
+const signedOut = () => new Response(null, { status: 401 })
+
 const impact = { hoursReceived: 20, hoursLogged: 5, progressPercentage: 25, donorCount: 1, contributorCount: 1 }
 
+/** The answers a test can replace. */
+type Answers = {
+  projectList?: () => Response | Promise<Response>
+  summary?: () => Response
+  statistics?: () => Response
+  session?: () => Response
+}
+
 /** Answers the API calls of the home page; returns the mock, so a test can see what was requested. */
-function stubApi({ projectList = () => listOf(3), summary = () => Response.json(impact) }: { projectList?: () => Response | Promise<Response>; summary?: () => Response } = {}) {
+function stubApi({
+  projectList = () => listOf(3),
+  summary = () => Response.json(impact),
+  statistics = () => Response.json({ totalHoursLogged: 20, organizationsSupported: 2 }),
+  session = signedOut,
+}: Answers = {}) {
   const fetchMock = vi.fn<(input: RequestInfo | URL) => Promise<Response>>((input) => {
     const { pathname } = new URL(input instanceof Request ? input.url : String(input), window.location.origin)
     if (pathname === '/api/donation/v1/Project') return Promise.resolve(projectList())
     if (pathname.endsWith('/public-summary')) return Promise.resolve(summary())
-    return Promise.resolve(new Response(null, { status: 401 }))
+    if (pathname === '/api/reporting/v1/reporting/statistics') return Promise.resolve(statistics())
+    if (pathname === '/bff/session') return Promise.resolve(session())
+    return Promise.resolve(new Response(null, { status: 204 }))
   })
   vi.stubGlobal('fetch', fetchMock)
   return fetchMock
@@ -38,6 +58,7 @@ const featured = () => screen.findByRole('list', { name: 'Featured projects' })
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  sessionStorage.clear()
 })
 
 describe('HomePage', () => {
@@ -118,11 +139,14 @@ describe('HomePage', () => {
     expect(await featured()).toBeInTheDocument()
   })
 
-  it('offers to browse the projects', async () => {
+  it('The user learns what the platform is for', async () => {
     stubApi()
 
     await renderRoute('/')
 
+    expect(screen.getByRole('heading', { level: 1, name: 'Donate developer time to open source' })).toBeInTheDocument()
+    const steps = within(screen.getByRole('list', { name: 'How it works' })).getAllByRole('heading', { level: 3 })
+    expect(steps.map((step) => step.textContent)).toEqual(['Find', 'Pledge', 'Track'])
     expect(within(screen.getByRole('main')).getByRole('link', { name: 'Browse projects' })).toHaveAttribute('href', '/projects')
   })
 
@@ -146,16 +170,90 @@ describe('HomePage', () => {
 
     await renderRoute('/')
 
-    expect(within(await featured()).getAllByRole('article')).toHaveLength(3)
-    await waitFor(() => expect(fetchMock.mock.calls.length).toBeGreaterThanOrEqual(4))
-    expect(screen.queryByText(/hours? logged/)).not.toBeInTheDocument()
+    const cards = within(await featured())
+    expect(cards.getAllByRole('article')).toHaveLength(3)
+    const summaries = () => fetchMock.mock.calls.filter(([input]) => input instanceof Request && input.url.endsWith('/public-summary'))
+    await waitFor(() => expect(summaries()).toHaveLength(3))
+    expect(cards.queryByText(/hours? logged/)).not.toBeInTheDocument()
   })
 
-  it('has no automated accessibility violations', async () => {
+  it('The user sees the impact of the platform', async () => {
     stubApi()
-    const { container } = await renderRoute('/')
-    await screen.findAllByText('5 hours logged')
 
-    expect(await axeViolations(container)).toEqual([])
+    await renderRoute('/')
+
+    const totals = within(await screen.findByRole('list', { name: 'Our impact so far' })).getAllByRole('listitem')
+    expect(totals.map((total) => total.textContent)).toEqual(['20 hours logged', '2 organizations supported'])
+  })
+
+  it.each([
+    ['nobody has logged hours yet', () => Response.json({ totalHoursLogged: 0, organizationsSupported: 0 })],
+    ['the totals cannot be loaded', () => new Response(null, { status: 502 })],
+  ])('shows no impact when %s', async (_, statistics) => {
+    stubApi({ statistics })
+
+    await renderRoute('/')
+    await featured()
+
+    expect(screen.queryByRole('heading', { name: 'Our impact so far' })).not.toBeInTheDocument()
+  })
+
+  it('The signed-in user is greeted by name, until they sign out', async () => {
+    let session = () => signedIn()
+    stubApi({ session: () => session() })
+    await renderRoute('/')
+    expect(await within(screen.getByRole('main')).findByText('Hello, octocat')).toBeInTheDocument()
+
+    session = signedOut
+    fireEvent.click(screen.getByRole('button', { name: 'Account' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
+
+    await waitFor(() => expect(screen.queryByText('Hello, octocat')).not.toBeInTheDocument())
+  })
+
+  it('The new user dismisses the welcome message', async () => {
+    stubApi({ session: () => signedIn(true) })
+    await renderRoute('/')
+    const dismiss = await screen.findByRole('button', { name: 'Dismiss' })
+    expect(screen.getAllByText(/^Welcome/)).toHaveLength(1)
+    expect(screen.getByRole('status')).toHaveTextContent('Welcome to TimeForCode! Your account is ready.')
+
+    fireEvent.click(dismiss)
+
+    expect(screen.queryByRole('button', { name: 'Dismiss' })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
+  })
+
+  it('welcomes a new user only once', async () => {
+    stubApi({ session: () => signedIn(true) })
+    const { router } = await renderRoute('/')
+    await screen.findByRole('button', { name: 'Dismiss' })
+
+    await act(() => router.navigate({ to: '/projects' }))
+    await act(() => router.navigate({ to: '/' }))
+
+    expect(screen.getByText('Hello, octocat')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Dismiss' })).not.toBeInTheDocument()
+  })
+
+  it('does not welcome a user who signed in before', async () => {
+    stubApi({ session: () => signedIn() })
+
+    await renderRoute('/')
+    await screen.findByText('Hello, octocat')
+
+    expect(screen.queryByRole('button', { name: 'Dismiss' })).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['a visitor', signedOut],
+    ['a new user', () => signedIn(true)],
+  ])('has no automated accessibility violations for %s', async (_, session) => {
+    stubApi({ session })
+    await renderRoute('/')
+    await screen.findAllByText('5 hours logged')
+    await screen.findByRole('list', { name: 'Our impact so far' })
+
+    expect(await axeViolations(document.body)).toEqual([])
   })
 })

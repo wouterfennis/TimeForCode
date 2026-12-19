@@ -14,23 +14,29 @@ Keep these `data-testid` values; the E2E tests rely on them: `project-list`, `pr
 
 **Purpose**: explain the product in one screen and route each persona to their next step.
 **Personas**: all (see [Personas and Journeys](../target/personas-and-journeys.md)).
-**Data**: session status (`GET /bff/session`) to decide between signed-in and anonymous variants.
+**Data**: session status (`GET /bff/session`) for the greeting and the welcome message; the first three active projects (`GET /api/v1/project`), the hours logged per project (`GET /api/v1/reporting/project/{id}/public-summary`) and the platform totals (`GET /api/v1/reporting/statistics`).
 
 ```text
 +--------------------------------------------------------------+
 | [Logo] TimeForCode        Projects      [Sign in with GitHub]|
 +--------------------------------------------------------------+
-|  Donate developer time to open source.                       |
-|  [Browse projects]   [List your project]                     |
+|  Donate developer time to open source.          (spotlight)  |
+|  [Browse projects]                                           |
 |                                                              |
+|  Featured projects (up to 3 cards)                           |
++--------------------------------------------------------------+
 |  How it works:  1 Find   2 Pledge   3 Track                  |
 +--------------------------------------------------------------+
-|  Featured projects (3 cards)                                 |
+|  Our impact so far:  hours logged   organizations supported  |
 +--------------------------------------------------------------+
 ```
 
-- Signed-in variant: greeting with the user name, and links to Profile and Sign out.
-- A new user (first login) sees a one-time welcome message linking to the profile. The signal is `isNewUser` in the response of `GET /bff/session`; it is `true` for five minutes after the first sign-in (see [authentication flow](../authentication/authentication_flow_design.md#the-first-login-signal)).
+- The spotlight shows the image of the featured project that has the pointer or the keyboard focus.
+- The featured projects are left out when there are none, and the totals while nobody has logged hours. When the Reporting API fails, the page shows without its numbers.
+- A card links to GitHub in a new tab until the project detail page exists. "List your project" and the links to Profile and the admin sign-in are added together with their pages.
+
+- Signed-in variant: greeting with the user name. Sign out is in the account menu of the header.
+- A new user (first login) sees a one-time welcome message that can be dismissed; it links to the profile once that page exists. The signal is `isNewUser` in the response of `GET /bff/session`; it is `true` for five minutes after the first sign-in (see [authentication flow](../authentication/authentication_flow_design.md#the-first-login-signal)).
 - The admin passkey sign-in is intentionally low-key (footer or a separate link), not a primary call to action.
 
 ## Project list — `/projects`

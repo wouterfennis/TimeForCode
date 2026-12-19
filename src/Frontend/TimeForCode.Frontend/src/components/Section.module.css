@@ -1,0 +1,8 @@
+.section {
+  margin-top: var(--space-6);
+}
+
+/* Room for a first row of cards to lift, focus ring included, without touching the heading. */
+.heading {
+  margin-bottom: var(--space-5);
+}

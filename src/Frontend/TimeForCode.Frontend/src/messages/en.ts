@@ -3,6 +3,7 @@ export const messages = {
   title: 'TimeForCode',
   pageTitle: (page: string) => `${page} – TimeForCode`,
   pageLoading: 'Loading the page…',
+  dismiss: 'Dismiss',
   opensInNewTab: '(opens in a new tab)',
   navigation: {
     label: 'Primary',
@@ -17,6 +18,21 @@ export const messages = {
     intro: 'Find a project worth supporting and help it with your time.',
     browse: 'Browse projects',
     featured: 'Featured projects',
+    greeting: (name: string) => `Hello, ${name}`,
+    welcome: 'Welcome to TimeForCode! Your account is ready.',
+    howItWorks: {
+      title: 'How it works',
+      steps: [
+        { name: 'Find', text: 'Browse open source projects that can use a hand.' },
+        { name: 'Pledge', text: 'Pledge developer hours to a project, as an organization or on your own. No money changes hands.' },
+        { name: 'Track', text: 'Log the hours as you work, so everyone can see how far the pledge has come.' },
+      ],
+    },
+    impact: {
+      title: 'Our impact so far',
+      hours: (count: number) => (count === 1 ? 'hour logged' : 'hours logged'),
+      organizations: (count: number) => (count === 1 ? 'organization supported' : 'organizations supported'),
+    },
   },
   session: {
     loading: 'Checking your sign-in…',
@@ -26,7 +42,6 @@ export const messages = {
     signOut: 'Sign out',
     signOutFailed: 'You could not be signed out. Try again.',
     signedInAs: (name: string) => `Signed in as ${name}`,
-    welcome: 'Welcome! Your profile has been created.',
   },
   projects: {
     title: 'Projects',
