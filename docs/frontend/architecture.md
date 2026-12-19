@@ -14,14 +14,14 @@ This document describes how the new front-end is built and how it talks to the b
 | Language | TypeScript 7, `strict` mode | Type safety against the generated API types; the native compiler keeps the type-check fast |
 | Framework | React | Largest ecosystem for accessible component libraries and testing |
 | Build tool | Vite | Fast dev server, simple configuration |
-| Routing | React Router | Mature, supports route-level data loading |
+| Routing | TanStack Router | Type-checked links, route ids and search parameters; route-level data loading; smaller than React Router ([ADR-012 amendment](../reference/adr/0012-react-spa-frontend.md#amendment-2026-12-15-tanstack-router-instead-of-react-router)) |
 | Server state | TanStack Query | Caching, retries, loading and error states for API calls |
 | Forms | React Hook Form with Zod | Typed validation; map API `ProblemDetails` onto fields |
 | API client | Generated from the OpenAPI snapshots | No hand-written DTOs; see below |
 | Styling | CSS custom properties from [design-system.md](design-system.md), plus CSS Modules | No heavy UI framework; tokens stay the single source of truth |
-| Linting | oxlint with the React, jsx-a11y, TypeScript, import and Vitest rules | Default linter of the Vite React template; accessibility rules built in |
+| Linting | oxlint with the React, jsx-a11y, TypeScript, import and Vitest rules; Stylelint for CSS | oxlint is the default linter of the Vite React template, with accessibility rules built in; Stylelint is the standard CSS linter |
 | Unit and component tests | Vitest, Testing Library, axe | Fast feedback, accessibility checks included |
-| E2E tests | Playwright (planned) | Journeys against the full stack |
+| E2E tests | Playwright, with axe through `@axe-core/playwright` | Journeys against the full stack; colour contrast needs a real browser |
 
 Treat the choices as defaults. Replacing one is fine if the reason is recorded in the ADR.
 
@@ -60,6 +60,28 @@ Choices that differ from the latest versions or the usual defaults, with the rea
 | --- | --- | --- |
 | Latest jsdom (30) | jsdom 29 | jsdom 30 needs Node 24.15 or later; 29 supports every Node 24 release |
 | ESLint | oxlint | The Vite React template ships oxlint; it has the React, hooks and jsx-a11y rules built in, while the ESLint jsx-a11y plugin does not support ESLint 10 yet |
+
+## Routing and app shell
+
+- The route tree is `src/app/router.tsx` (TanStack Router, routes in code). Registering the router there makes every `Link`, route id and search parameter type-checked. Every page renders inside `AppShell` (skip link, header, `main`, footer, background); only `main` changes on a navigation. Below 40em the header shows the logo mark; below 32em the navigation moves into a menu behind a button. A signed-in user gets an account button (their initial) that opens a menu with their name and the sign-out (`AccountMenu`). Both menus are a `Dropdown` opened through `useDisclosure`, which closes it on Escape (focus back on the button), on a click outside and after every navigation. New main pages go into `PrimaryLinks`.
+- **Loading**: the home page is part of the first download. Every other page is its own chunk: its component comes from a `*.lazy.ts` route file (`createLazyRoute`), while its `loader` stays in the first download, so the code and the data of a page are fetched at the same time. A loader returns its promise without waiting for it, and the page shows its own loading state.
+- **Size budget**: React is its own file (`codeSplitting` in `vite.config.ts`); it changes rarely, so browsers keep it cached across releases. `npm run size` (size-limit, `.size-limit.json`) reports the gzipped size of React, of the first load without React (shell, router, home page; budget 100 kB) and of every lazy page, and fails above the budget. CI runs it after the build. A new lazy page adds its own entry to `.size-limit.json`. The sizes and Lighthouse numbers of every `main` build are charted at `/performance/` on the docs site; a pull request shows them next to main's in its job summary (see [testing](../current/testing.md#performance-history-front-end)).
+- **A page** uses the `Page` component, which sets the document title and renders the only `h1`.
+- **After a navigation** to another path, `RouteAnnouncer` moves the focus to that `h1` and reads the new title to screen readers. A change of only the query string, such as paging, leaves the focus where it is.
+- Import from `src/` with the `@/` alias, defined once in `tsconfig.app.json`.
+
+## Styling and reuse
+
+Styles are CSS Modules, one `.module.css` per component, on top of the tokens (`src/styles/tokens.css`) and the element defaults (`src/styles/base.css`). Reuse comes before new CSS:
+
+| Need | Use |
+| --- | --- |
+| A colour, size, spacing or duration | A token; add one when a raw value appears twice |
+| The same look in two places | A small component in `src/components/` with its own module, used from both |
+| A style without its own markup | `composes` from the component's module, or a global helper in `base.css` (keep that list very short) |
+| A second look of one component | A modifier class or prop on that component |
+
+Checks: `npm run lint` runs Stylelint (`.stylelintrc.json`: `stylelint-config-standard`, `stylelint-config-css-modules`, camelCase class names in modules). It rejects hex and named colours outside `tokens.css` and `px` outside borders and outlines, and finds duplicate selectors and properties within a file. Repeated blocks across files are left to review: the review agent flags them (`.claude/rules/frontend-css.md`). Useful by hand: the **CSS Overview** panel in Chrome DevTools lists every colour, font size and media query in use, which shows values that should be tokens.
 
 ## Comments above declarations
 
@@ -163,6 +185,7 @@ Login starts with a browser navigation to `/bff/login?returnUrl=<path>`. The BFF
 - The browser only talks to the front-end origin, so the APIs need no CORS. YARP sends `X-Forwarded-For`, `-Host` and `-Proto` for when an API reads them.
 - The CSRF check (`X-Requested-With` on every write) relies on that: it is only safe while the APIs allow no cross-origin requests. Enabling CORS on an API, for example for a second front-end, means revisiting the check first.
 - The BFF drops any `Authorization` and `Cookie` header the browser sends; the bearer token comes only from the server-side session. An `/api/...` path without a proxy route returns 404, not the SPA.
+- The BFF compresses the SPA's own files (HTML, scripts, styles, SVG) with Brotli or gzip (`SpaCompression.cs`), which shrinks the JavaScript to about a third. API answers and the session status stay uncompressed: they can hold personal data, and compressing secrets next to attacker-influenced text over HTTPS enables BREACH-style attacks.
 - Every forwarded API response carries `Cache-Control: no-store`, because the answers depend on the signed-in user and must not be kept by a browser or a shared cache. The price is that public data, such as the project list, is fetched again on every request.
 - The front-end build, lint, type-check, and unit tests run in the `frontend` job of the pull request and main-branch workflows (`.github/workflows/`). The same job builds the front-end image from `Dockerfile.frontend`; it is not pushed until the front-end has a deployment. A failing check fails the job; on `main` it also blocks Release Please.
 - `scripts/smoke-test.ps1` (section 5) checks the running front-end in the local stack: the SPA at `/` and on a deep link, a built asset, the 404 for a missing asset, the security headers on each of those responses, the routes `/api/donation/v1/Project` and `/api/auth/v1/user` (anonymous 401), and that a write without the CSRF header is refused. Section 3 signs in through the BFF (login, callback, session status, a forwarded call, silent refresh, sign-out) and proves that no token appears in any cookie, header or body.
@@ -174,7 +197,7 @@ Login starts with a browser navigation to `/bff/login?returnUrl=<path>`. The BFF
 | --- | --- | --- |
 | Unit | Vitest | Helpers, mapping of API errors to form errors |
 | Component | Testing Library, axe | Components and pages with a mocked API layer |
-| E2E | Playwright (planned) | Journeys against the full stack; keep `data-testid` values |
+| E2E | Playwright, axe | Journeys against the full stack (`npm run test:e2e`, see [testing](../current/testing.md#browser-e2e-tests-front-end)); keep `data-testid` values |
 
 Follow [testing-strategy](../current/testing.md) and ADR-008: E2E tests stay out of CI and run on demand.
 

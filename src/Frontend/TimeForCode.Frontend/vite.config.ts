@@ -4,9 +4,18 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   plugins: [react()],
+  // The `@/` alias comes from `paths` in tsconfig.app.json, so it is defined once.
+  resolve: { tsconfigPaths: true },
   build: {
     // The BFF's CSP (`default-src 'self'`) blocks `data:` URLs, so never inline assets.
     assetsInlineLimit: 0,
+    rolldownOptions: {
+      output: {
+        // React in its own file: it changes rarely, so browsers keep it cached across releases, and the size budget
+        // (.size-limit.json) can measure the app without it.
+        codeSplitting: { groups: [{ name: 'react', test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/ }] },
+      },
+    },
   },
   server: {
     // Same route as the BFF in the image: /api/donation/v1/Project -> the local Donation API's /api/v1/Project.
@@ -22,6 +31,8 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    // Vitest replaces CSS with an empty file by default; the token tests read the real values.
+    css: true,
     setupFiles: ['./tests/setup.ts'],
     coverage: {
       provider: 'v8',

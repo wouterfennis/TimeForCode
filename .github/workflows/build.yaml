@@ -55,6 +55,10 @@ jobs:
     - name: Build
       run: npm run build
 
+    # Fails when the first load without React exceeds its budget; prints the size of every page (.size-limit.json)
+    - name: Bundle size
+      run: npm run size
+
     # Build only; pushing the image is tracked in #166
     - name: Build Docker image front-end
       uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
@@ -62,6 +66,86 @@ jobs:
         context: .
         file: ./Dockerfile.frontend
         tags: timeforcode-frontend:${{ github.sha }}
+
+  performance:
+    name: Performance measurements
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    # One run at a time writes to the performance-data branch
+    concurrency:
+      group: performance-data
+      cancel-in-progress: false
+
+    defaults:
+      run:
+        working-directory: src/Frontend/TimeForCode.Frontend
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+    - name: Setup Node.js
+      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      with:
+        node-version-file: src/Frontend/TimeForCode.Frontend/.nvmrc
+        cache: npm
+        cache-dependency-path: src/Frontend/TimeForCode.Frontend/package-lock.json
+
+    - name: Install dependencies
+      run: npm ci --ignore-scripts
+
+    - name: Build
+      run: npm run build
+
+    # Bundle sizes plus Lighthouse (mobile, 3 runs) on the built files, written to .benchmark/
+    - name: Measure
+      run: npm run benchmark
+
+    # github-action-benchmark needs the data branch to exist before its first run
+    - name: Create the performance-data branch
+      run: |
+        if ! git ls-remote --exit-code --heads origin performance-data; then
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --orphan performance-data
+          git commit --allow-empty -m "Performance history (written by CI)"
+          git push origin performance-data
+          git switch -
+        fi
+
+    - name: Store Bundle size (gzip)
+      uses: benchmark-action/github-action-benchmark@4322e5726e6334590d251fc4f92bec0efafc45dc # v1.22.2
+      with:
+        name: Bundle size (gzip)
+        tool: customSmallerIsBetter
+        output-file-path: src/Frontend/TimeForCode.Frontend/.benchmark/bundle-size.json
+        gh-pages-branch: performance-data
+        benchmark-data-dir-path: performance
+        github-token: ${{ secrets.GITHUB_TOKEN }}
+        auto-push: true
+
+    - name: Store Lighthouse timings (lower is better)
+      uses: benchmark-action/github-action-benchmark@4322e5726e6334590d251fc4f92bec0efafc45dc # v1.22.2
+      with:
+        name: Lighthouse timings (lower is better)
+        tool: customSmallerIsBetter
+        output-file-path: src/Frontend/TimeForCode.Frontend/.benchmark/lighthouse-timings.json
+        gh-pages-branch: performance-data
+        benchmark-data-dir-path: performance
+        github-token: ${{ secrets.GITHUB_TOKEN }}
+        auto-push: true
+
+    - name: Store Lighthouse scores (higher is better)
+      uses: benchmark-action/github-action-benchmark@4322e5726e6334590d251fc4f92bec0efafc45dc # v1.22.2
+      with:
+        name: Lighthouse scores (higher is better)
+        tool: customBiggerIsBetter
+        output-file-path: src/Frontend/TimeForCode.Frontend/.benchmark/lighthouse-scores.json
+        gh-pages-branch: performance-data
+        benchmark-data-dir-path: performance
+        github-token: ${{ secrets.GITHUB_TOKEN }}
+        auto-push: true
 
   build:
     name: Build and analyze
@@ -116,7 +200,7 @@ jobs:
       env:
         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
       run: |
-          dotnet dotnet-sonarscanner begin /k:"wouterfennis_TimeForCode" /o:"wouterfennis" /d:sonar.token="$SONAR_TOKEN" /d:sonar.cs.vstest.reportsPaths=**/TestResults/**/*.trx /d:sonar.cs.vscoveragexml.reportsPaths=**/TestResults/**/*.xml /d:sonar.log.level=WARN /d:sonar.scanner.scanAll=true /d:sonar.exclusions="docs/**,.claude/**,scripts/**,**/*.verified.txt,src/Frontend/TimeForCode.Frontend/src/api/*.d.ts,**/obj/**" /d:sonar.coverage.exclusions="tst/**,src/Frontend/**/*.test.tsx,src/Frontend/TimeForCode.Frontend/tests/**,src/Frontend/TimeForCode.Frontend/src/main.tsx,src/Frontend/TimeForCode.Frontend/vite.config.ts,src/Frontend/TimeForCode.Frontend/lint/**" /d:sonar.javascript.lcov.reportPaths=src/Frontend/TimeForCode.Frontend/coverage/lcov.info
+          dotnet dotnet-sonarscanner begin /k:"wouterfennis_TimeForCode" /o:"wouterfennis" /d:sonar.token="$SONAR_TOKEN" /d:sonar.cs.vstest.reportsPaths=**/TestResults/**/*.trx /d:sonar.cs.vscoveragexml.reportsPaths=**/TestResults/**/*.xml /d:sonar.log.level=WARN /d:sonar.scanner.scanAll=true /d:sonar.exclusions="docs/**,.claude/**,scripts/**,**/*.verified.txt,src/Frontend/TimeForCode.Frontend/src/api/*.d.ts,**/obj/**" /d:sonar.coverage.exclusions="tst/**,src/Frontend/**/*.test.tsx,src/Frontend/TimeForCode.Frontend/tests/**,src/Frontend/TimeForCode.Frontend/src/main.tsx,src/Frontend/TimeForCode.Frontend/vite.config.ts,src/Frontend/TimeForCode.Frontend/lint/**,src/Frontend/TimeForCode.Frontend/e2e/**,src/Frontend/TimeForCode.Frontend/scripts/**,src/Frontend/TimeForCode.Frontend/playwright.config.ts" /d:sonar.javascript.lcov.reportPaths=src/Frontend/TimeForCode.Frontend/coverage/lcov.info
 
     - name: Build
       run: |

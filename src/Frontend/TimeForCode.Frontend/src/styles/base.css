@@ -1,0 +1,95 @@
+/* Reset and base styles for the whole app. Component styles live in CSS Modules next to the component. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Keeps a focused or linked-to element below the sticky header (WCAG 2.2 focus not obscured). */
+html {
+  scroll-padding-top: calc(var(--space-8) + var(--space-2));
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  line-height: var(--leading-body);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0 0 var(--space-3);
+}
+
+h1,
+h2,
+h3 {
+  line-height: var(--leading-heading);
+}
+
+h1 {
+  font-size: var(--text-2xl);
+}
+
+h2 {
+  font-size: var(--text-xl);
+}
+
+h3 {
+  font-size: var(--text-lg);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: var(--color-primary);
+}
+
+:focus-visible {
+  outline: 0.1875rem solid var(--color-primary);
+  outline-offset: 0.125rem;
+}
+
+/* Headings and the main area receive focus from script or the skip link; they are not controls, so they get no ring. */
+[tabindex='-1']:focus-visible {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* For text that only screen readers need. */
+.visually-hidden {
+  position: absolute;
+  /* stylelint-disable-next-line unit-disallowed-list -- a one-pixel box, the smallest that screen readers still read */
+  width: 1px;
+  /* stylelint-disable-next-line unit-disallowed-list -- see width */
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

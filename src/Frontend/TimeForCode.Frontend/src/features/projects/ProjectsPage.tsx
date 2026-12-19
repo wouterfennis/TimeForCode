@@ -1,28 +1,21 @@
-import { messages } from '../../messages/en'
-import { ProjectListItem } from './ProjectListItem'
-import { useProjects } from './useProjects'
+import { getRouteApi } from '@tanstack/react-router'
+import { Suspense } from 'react'
+import { Page } from '@/components/Page'
+import { messages } from '@/messages/en'
+import { ProjectList } from './ProjectList'
 
+/** The route this page belongs to, for its typed loader data. */
+const route = getRouteApi('/projects')
+
+/** The public project list, at /projects. */
 export function ProjectsPage() {
-  const state = useProjects()
+  const { projects } = route.useLoaderData()
 
-  if (state.status === 'loading') {
-    return <output>{messages.projects.loading}</output>
-  }
-  if (state.status === 'error') {
-    return <p role="alert">{messages.projects.error}</p>
-  }
-  if (state.projects.length === 0) {
-    return <p>{messages.projects.empty}</p>
-  }
-  const isPartial = state.totalCount > state.projects.length
   return (
-    <>
-      <ul aria-label={messages.projects.listLabel}>
-        {state.projects.map((project) => (
-          <ProjectListItem key={project.id} project={project} />
-        ))}
-      </ul>
-      {isPartial ? <p>{messages.projects.partial(state.projects.length, state.totalCount)}</p> : null}
-    </>
+    <Page title={messages.projects.title}>
+      <Suspense fallback={<output>{messages.projects.loading}</output>}>
+        <ProjectList projects={projects} />
+      </Suspense>
+    </Page>
   )
 }

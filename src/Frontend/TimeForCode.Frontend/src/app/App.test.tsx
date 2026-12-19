@@ -1,39 +1,18 @@
 import { render, screen } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { axeViolations } from '../../tests/axe'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { App } from './App'
 
 beforeEach(() => {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn((input: RequestInfo | URL) => {
-      const url = input instanceof Request ? input.url : String(input)
-      return Promise.resolve(
-        url.includes('/bff/session')
-          ? new Response(null, { status: 401 })
-          : Response.json({ projects: [], totalCount: 0, pageNumber: 1, pageSize: 20 }),
-      )
-    }),
-  )
+  vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response(null, { status: 401 }))))
 })
 
 afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-describe('App', () => {
-  it('shows the title and the project list in the main landmark', async () => {
-    render(<App />)
+it('starts on the home page inside the app shell', async () => {
+  render(<App />)
 
-    const main = screen.getByRole('main')
-    expect(main).toContainElement(screen.getByRole('heading', { level: 1, name: 'TimeForCode' }))
-    expect(main).toContainElement(await screen.findByText('There are no active projects yet.'))
-  })
-
-  it('has no automated accessibility violations', async () => {
-    const { container } = render(<App />)
-    await screen.findByText('There are no active projects yet.')
-
-    expect(await axeViolations(container)).toEqual([])
-  })
+  expect(await screen.findByRole('heading', { level: 1, name: 'Donate developer time to open source' })).toBeInTheDocument()
+  expect(screen.getByRole('banner')).toBeInTheDocument()
 })

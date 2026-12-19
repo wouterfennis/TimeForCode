@@ -116,6 +116,10 @@ $RECYCLE.BIN/
 # Front-end (Node) dependencies and build output
 node_modules/
 src/Frontend/**/dist/
+src/Frontend/**/test-results/
+src/Frontend/**/playwright-report/
+src/Frontend/**/.lighthouseci/
+src/Frontend/**/.benchmark/
 *.tsbuildinfo
 npm-debug.log*
 

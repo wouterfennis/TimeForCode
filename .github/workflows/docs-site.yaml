@@ -1,7 +1,8 @@
 name: Documentation Site
 
 # Publishes docs/ (Jekyll) at the site root and the LikeC4 architecture
-# model at /architecture-model/ to GitHub Pages.
+# model at /architecture-model/ to GitHub Pages, plus the front-end
+# performance history (bundle size, Lighthouse) at /performance/.
 
 on:
   pull_request:
@@ -10,12 +11,26 @@ on:
     paths:
       - 'docs/**'
       - '.github/workflows/docs-site.yaml'
+      - 'src/Frontend/TimeForCode.Frontend/.size-limit.json'
+      - 'src/Frontend/TimeForCode.Frontend/lighthouserc.json'
+      - 'src/Frontend/TimeForCode.Frontend/scripts/benchmark-*.mjs'
   push:
     branches:
       - main
     paths:
       - 'docs/**'
       - '.github/workflows/docs-site.yaml'
+      - 'src/Frontend/TimeForCode.Frontend/.size-limit.json'
+      - 'src/Frontend/TimeForCode.Frontend/lighthouserc.json'
+      - 'src/Frontend/TimeForCode.Frontend/scripts/benchmark-*.mjs'
+  # Republishes the performance history after main's CI stored new numbers
+  workflow_run:
+    workflows:
+      - Continuous Integration Stable
+    types:
+      - completed
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -29,6 +44,8 @@ jobs:
   build:
     name: Validate and build site
     runs-on: ubuntu-latest
+    # After main's CI, republish only when that run succeeded
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
 
     steps:
     - name: Checkout code
@@ -67,6 +84,15 @@ jobs:
       run: |
         sudo chown -R "$USER" _site
         cp -r docs/architecture/likec4/dist _site/architecture-model
+
+    # The chart page is docs/performance/index.html; its data comes from the performance-data branch
+    # (written by main's CI) and its budget lines from the files that enforce them
+    - name: Add performance history to site
+      run: |
+        if git fetch --depth=1 origin performance-data; then
+          git archive FETCH_HEAD performance/data.js | tar -x -C _site
+        fi
+        (cd src/Frontend/TimeForCode.Frontend && node scripts/benchmark-budgets.mjs) > _site/performance/budgets.js
 
     - name: Upload Pages artifact
       if: github.event_name != 'pull_request'

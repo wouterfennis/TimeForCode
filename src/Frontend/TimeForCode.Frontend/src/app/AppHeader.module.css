@@ -1,0 +1,61 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+/* The positioned parent of the header's menus, so they open just below the header. */
+.content {
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: var(--space-5);
+  min-height: var(--space-8);
+  padding-block: var(--space-2);
+}
+
+.logo {
+  display: flex;
+}
+
+.nav {
+  display: flex;
+  flex: 1;
+  gap: var(--space-4);
+}
+
+/* Wide screens show the navigation in the header; the menu button is for phones only. */
+.menuButton {
+  display: none;
+}
+
+.menu {
+  inset-inline: var(--space-4);
+}
+
+.menuNav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Phones: the navigation moves into the menu; the session controls stay in the header. */
+@media (width < 32em) {
+  .content {
+    gap: var(--space-2);
+  }
+
+  .nav {
+    display: none;
+  }
+
+  .logo {
+    margin-inline-end: auto;
+  }
+
+  .menuButton {
+    display: block;
+  }
+}

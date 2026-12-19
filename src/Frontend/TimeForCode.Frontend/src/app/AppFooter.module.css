@@ -1,0 +1,16 @@
+.footer {
+  border-top: 1px solid color-mix(in srgb, var(--color-border) 50%, transparent);
+
+  /* The page background with a touch of surface, 68% opaque */
+  background: color-mix(in srgb, color-mix(in srgb, var(--color-surface) 25%, var(--color-bg)) 68%, transparent);
+  backdrop-filter: blur(0.1rem);
+  font-size: var(--text-sm);
+}
+
+.content {
+  padding-block: var(--space-5);
+}
+
+.content a {
+  color: var(--color-text-muted);
+}

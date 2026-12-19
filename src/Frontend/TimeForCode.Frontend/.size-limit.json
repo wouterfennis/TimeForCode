@@ -1,0 +1,18 @@
+[
+  {
+    "name": "React (cached between releases)",
+    "path": "dist/assets/react-*.js",
+    "gzip": true
+  },
+  {
+    "name": "First load without React (shell, router, home page)",
+    "path": ["dist/assets/index-*.js", "dist/assets/rolldown-runtime-*.js", "dist/assets/index-*.css"],
+    "gzip": true,
+    "limit": "100 kB"
+  },
+  {
+    "name": "Projects page",
+    "path": "dist/assets/projectsRoute.lazy-*.js",
+    "gzip": true
+  }
+]

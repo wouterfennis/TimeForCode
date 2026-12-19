@@ -96,10 +96,14 @@ This document provides an explicit, feature-level view of what is implemented, p
 
 | Capability | Status | Notes |
 | --- | --- | --- |
-| SPA scaffold (Vite, React, TypeScript) | ⚠️ | One page: the project list |
-| Public project list | ⚠️ | Unstyled first page of active projects with loading, empty and error states, read through the BFF at `/api/donation/*`; no search, paging controls or detail page |
+| SPA scaffold (Vite, React, TypeScript) | ✅ | Design tokens (dark first, rem sizes, contrast-tested), base styles with focus ring and reduced motion, CSS Modules through the `@/` alias, Stylelint |
+| App shell and routing | ✅ | Header (logo, Projects link, sign-in or an account menu; on phones the logo mark and a menu button), footer, skip link, paper-plane background with scroll parallax; TanStack Router with type-checked routes, every page but home lazy-loaded with its data in parallel; focus moves to the new page heading and the title is announced after navigation. Home is a placeholder until #216 |
+| Public project list | ⚠️ | At `/projects`: unstyled first page of active projects with loading, empty and error states, read through the BFF at `/api/donation/*`; no search, paging controls or detail page |
 | Generated API types | ✅ | `src/api/donation.d.ts`, `authorization.d.ts` and `reporting.d.ts` are generated from the OpenAPI snapshots and committed; CI fails when it is stale |
-| Front-end quality gates in CI | ✅ | npm audit (high and critical), API types check, lint (oxlint), typecheck, Vitest with axe, coverage to SonarCloud and build run in the `frontend` job |
+| Front-end quality gates in CI | ✅ | npm audit (high and critical), API types check, lint (oxlint), typecheck, Vitest with axe, coverage to SonarCloud and build run in the `frontend` job, plus a bundle-size budget (100 kB gzip for the first load without React, size per page reported) |
+| Browser E2E tests | ✅ | Playwright against the local stack, on demand only: shell smoke tests with axe colour-contrast checks |
+| Performance budgets and history | ✅ | On demand: Lighthouse (mobile) budgets against the local stack. In CI: bundle sizes and Lighthouse charted per `main` build at `/performance/` on the docs site, compared in each pull request's job summary (first CI run still to come) |
+| Compressed SPA files | ✅ | The BFF sends the SPA's HTML, JS, CSS and SVG with Brotli or gzip; API answers are never compressed |
 | Dependency vulnerability gate | ✅ | NuGet audit runs on every restore (transitive packages included); a high or critical advisory (NU1903/NU1904) fails the build locally and in CI. Moderate advisories stay warnings. The required `Dependency review` PR check blocks a PR that adds a NuGet, npm or Actions dependency with a high or critical advisory |
 | GitHub security features | ✅ | CodeQL default setup (C#, JS/TS, Actions; high alerts block merges), Dependabot alerts and security updates, secret scanning with push protection, private vulnerability reporting |
 | Login, project and donation screens | ❌ | Not implemented |

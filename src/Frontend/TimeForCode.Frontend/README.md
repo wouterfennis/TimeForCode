@@ -17,10 +17,14 @@ Run from this folder:
 | `npm run generate:api` | Regenerate `src/api/{donation,authorization,reporting}.d.ts` from the OpenAPI snapshots (needs network for `npx` the first time) |
 | `npm run check:api` | Regenerate and fail if the committed types differ (CI runs this) |
 | `npm run verify` | Run every check in order: `check:api`, lint, type-check, tests and build |
-| `npm run lint` | Lint with oxlint; warnings fail the check |
+| `npm run lint` | Lint the code with oxlint and the CSS with Stylelint; warnings fail the check |
 | `npm run typecheck` | Type-check with `tsc` in strict mode |
 | `npm test` | Run the Vitest component tests once (`npm run test:watch` to watch) |
 | `npm run test:coverage` | Run the tests with coverage; writes `coverage/lcov.info` for SonarCloud |
+| `npm run size` | Build first; reports the gzipped size of React, the first load and each page, and fails above the 100 kB budget (`.size-limit.json`) |
+| `npm run test:lighthouse` | Check the Lighthouse budgets (speed on a phone) against the running local stack (see [Lighthouse budgets](../../../docs/current/testing.md#lighthouse-budgets-front-end)) |
+| `npm run benchmark` | Measure bundle sizes and Lighthouse on the built `dist/` (run `npm run build` first) and write the numbers CI charts to `.benchmark/` (see [Performance history](../../../docs/current/testing.md#performance-history-front-end)) |
+| `npm run test:e2e` | Run the Playwright browser tests against the running local stack (see [Browser E2E tests](../../../docs/current/testing.md#browser-e2e-tests-front-end)) |
 | `npm run build` | Type-check and build to `dist/` |
 
 The pull request workflow runs `npm ci --ignore-scripts`, lint, type-check, `test:coverage` and build.

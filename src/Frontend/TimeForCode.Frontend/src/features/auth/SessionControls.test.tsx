@@ -1,6 +1,7 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axeViolations } from '../../../tests/axe'
+import { renderWithRouter } from '../../../tests/renderRoute'
 import { SessionControls } from './SessionControls'
 
 afterEach(() => {
@@ -15,29 +16,61 @@ function stubFetch(handler: (url: string, init?: RequestInit) => Response) {
 
 const signedIn = (isNewUser = false) => Response.json({ isSignedIn: true, isNewUser, userId: 'u1', login: 'octocat' })
 
+/** Opens the account menu, once the session has loaded. */
+async function openAccountMenu() {
+  fireEvent.click(await screen.findByRole('button', { name: 'Account' }))
+}
+
 describe('SessionControls', () => {
   it('offers to sign in when nobody is signed in', async () => {
     stubFetch(() => new Response(null, { status: 401 }))
 
-    render(<SessionControls />)
+    renderWithRouter(<SessionControls />)
 
     const link = await screen.findByRole('link', { name: 'Sign in' })
     expect(link.getAttribute('href')).toMatch(/^\/bff\/login\?returnUrl=/)
   })
 
-  it('shows who is signed in and offers to sign out', async () => {
+  it('shows the signed-in user as an account button with their initial', async () => {
     stubFetch(() => signedIn())
 
-    render(<SessionControls />)
+    renderWithRouter(<SessionControls />)
 
-    expect(await screen.findByText('Signed in as octocat')).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Sign out' })).toBeTruthy()
+    const account = await screen.findByRole('button', { name: 'Account' })
+    expect(account).toHaveAttribute('aria-expanded', 'false')
+    expect(account).toHaveTextContent('O')
+    expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull()
+  })
+
+  it('opens an account menu that shows who is signed in and offers to sign out', async () => {
+    stubFetch(() => signedIn())
+    renderWithRouter(<SessionControls />)
+
+    await openAccountMenu()
+
+    expect(screen.getByRole('button', { name: 'Account' })).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByText('Signed in as octocat')).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Sign out' })).toBeVisible()
+  })
+
+  it('closes the account menu on Escape, with the focus back on its button, and on a click elsewhere', async () => {
+    stubFetch(() => signedIn())
+    renderWithRouter(<SessionControls />)
+    await openAccountMenu()
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.getByRole('button', { name: 'Account' })).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByRole('button', { name: 'Account' })).toHaveFocus()
+
+    await openAccountMenu()
+    fireEvent.pointerDown(document.body)
+    expect(screen.getByRole('button', { name: 'Account' })).toHaveAttribute('aria-expanded', 'false')
   })
 
   it('welcomes a user on their first sign-in', async () => {
     stubFetch(() => signedIn(true))
 
-    render(<SessionControls />)
+    renderWithRouter(<SessionControls />)
 
     expect(await screen.findByText('Welcome! Your profile has been created.')).toBeTruthy()
   })
@@ -51,9 +84,10 @@ describe('SessionControls', () => {
       }
       return isSignedIn ? signedIn() : new Response(null, { status: 401 })
     })
-    render(<SessionControls />)
+    renderWithRouter(<SessionControls />)
+    await openAccountMenu()
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Sign out' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
 
     expect(await screen.findByRole('link', { name: 'Sign in' })).toBeTruthy()
     expect(fetchMock).toHaveBeenCalledWith('/bff/logout', expect.objectContaining({ method: 'POST' }))
@@ -62,15 +96,15 @@ describe('SessionControls', () => {
   it('tells the user when the session cannot be checked', async () => {
     stubFetch(() => new Response(null, { status: 500 }))
 
-    render(<SessionControls />)
+    renderWithRouter(<SessionControls />)
 
     expect(await screen.findByRole('alert')).toBeTruthy()
   })
 
   it('has no automated accessibility violations', async () => {
     stubFetch(() => signedIn(true))
-    const { container } = render(<SessionControls />)
-    await screen.findByText('Signed in as octocat')
+    const { container } = renderWithRouter(<SessionControls />)
+    await openAccountMenu()
 
     expect(await axeViolations(container)).toEqual([])
   })

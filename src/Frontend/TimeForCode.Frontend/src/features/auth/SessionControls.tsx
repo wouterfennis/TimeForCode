@@ -1,10 +1,16 @@
 import { useEffect, useState } from 'react'
-import { messages } from '../../messages/en'
+import { useLocation } from '@tanstack/react-router'
+import { PrimaryButtonLink } from '@/components/Button'
+import { messages } from '@/messages/en'
 import { fetchSession, signInUrl, signOut, type SessionResult } from './session'
+import { AccountMenu } from './AccountMenu'
 
+/** The session as last read, or still loading. */
 type State = SessionResult | { status: 'loading' }
 
+/** Sign-in button for visitors; the account menu (name and sign-out) once signed in. */
 export function SessionControls() {
+  const currentPage = useLocation({ select: (location) => location.href })
   const [state, setState] = useState<State>({ status: 'loading' })
   const [signOutFailed, setSignOutFailed] = useState(false)
 
@@ -33,16 +39,7 @@ export function SessionControls() {
     return <p role="alert">{messages.session.error}</p>
   }
   if (state.status === 'signed-out') {
-    return <a href={signInUrl(`${window.location.pathname}${window.location.search}`)}>{messages.session.signIn}</a>
+    return <PrimaryButtonLink href={signInUrl(currentPage)}>{messages.session.signIn}</PrimaryButtonLink>
   }
-  return (
-    <div>
-      <p>{messages.session.signedInAs(state.session.login ?? state.session.userId)}</p>
-      {state.session.isNewUser ? <output>{messages.session.welcome}</output> : null}
-      <button type="button" onClick={handleSignOut}>
-        {messages.session.signOut}
-      </button>
-      {signOutFailed ? <p role="alert">{messages.session.signOutFailed}</p> : null}
-    </div>
-  )
+  return <AccountMenu session={state.session} signOutFailed={signOutFailed} onSignOut={() => void handleSignOut()} />
 }

@@ -1,13 +1,10 @@
-import { SessionControls } from '../features/auth/SessionControls'
-import { ProjectsPage } from '../features/projects/ProjectsPage'
-import { messages } from '../messages/en'
+import { RouterProvider } from '@tanstack/react-router'
+import { createAppRouter } from './router'
 
+/** The one router of the app, created once when the module loads. */
+const router = createAppRouter()
+
+/** The app: the router renders the shell and the page for the current address. */
 export function App() {
-  return (
-    <main>
-      <h1>{messages.title}</h1>
-      <SessionControls />
-      <ProjectsPage />
-    </main>
-  )
+  return <RouterProvider router={router} />
 }

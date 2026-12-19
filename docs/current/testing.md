@@ -404,6 +404,30 @@ The Reporting Specifications reuse the live sign-in through the shared `TimeForC
 
 The React SPA (`src/Frontend/TimeForCode.Frontend`) is tested with Vitest, Testing Library and axe (accessibility assertions) in a jsdom environment. Run from that directory: `npm run lint`, `npm run typecheck`, `npm run test:coverage` and `npm run build`, or `npm run verify` for `check:api`, lint, typecheck, tests and build in one go. Components that call the API are tested against a stubbed `fetch` (loading, empty and error states of the project list). `npm run check:api` regenerates `src/api/donation.d.ts` from the Donation OpenAPI snapshot and fails when the committed copy differs. Coverage is written as `coverage/lcov.info` (v8 provider); `src/main.tsx` and the test files are excluded.
 
+### Browser E2E tests (front-end)
+
+Playwright tests in `src/Frontend/TimeForCode.Frontend/e2e/` (`*.e2e.ts`) drive a real browser against a running local stack. They run on demand only, never in the pull-request workflow, and Vitest does not pick them up.
+
+1. Start the stack: `.\scripts\start-local.ps1`. Add `-ResetData` when the stack has been seeded before, because the seeder is not idempotent.
+2. Only for tests that read data (none yet; the shell smoke tests need none): fill it with demo data, `dotnet run --project tools/TimeForCode.Seeder` (see [Seeding the Local Stack](#seeding-the-local-stack)). The tests never call the seeder themselves.
+3. From `src/Frontend/TimeForCode.Frontend`, once after installing: `npx playwright install chromium`. Then run `npm run test:e2e`.
+
+The tests open the SPA through the BFF on `http://localhost:8084`; set `E2E_BASE_URL` to test another instance, such as the Vite dev server. Set `PW_CHANNEL=chrome` to use the installed Chrome when Playwright's own browser cannot be installed or started. Every page is checked with axe for WCAG 2.2 AA, colour contrast included, through the `axeViolations` helper in `e2e/accessibility.ts`. A failed test keeps a trace in `test-results/`; open it with `npx playwright show-trace <path>`.
+
+### Lighthouse budgets (front-end)
+
+`npm run test:lighthouse` (Lighthouse CI, `lighthouserc.json`) loads the home page and `/projects` from the running local stack three times each, with Lighthouse's mobile emulation, and fails when the median misses a budget: performance score at least 90, Largest Contentful Paint at most 2.5 s, Total Blocking Time at most 200 ms, Cumulative Layout Shift at most 0.1. It runs on demand, like the E2E tests, against the BFF on port 8084, so compression and caching are measured as visitors get them. The HTML reports land in `.lighthouseci/reports/`. Set `CHROME_PATH` to the installed Chrome when Lighthouse cannot find one.
+
+The JavaScript size budget (`npm run size`) runs in CI; see [architecture](../frontend/architecture.md#routing-and-app-shell).
+
+### Performance history (front-end)
+
+The `performance` job ("Performance measurements") in `build.yaml` and `pullRequest.yaml` builds the SPA and runs `npm run benchmark`: Lighthouse (mobile, three runs) on `/` and `/projects`, served from `dist/` by Lighthouse CI's own static server, and size-limit. `scripts/benchmark-data.mjs` turns the results into three sets for [github-action-benchmark](https://github.com/benchmark-action/github-action-benchmark): bundle sizes (kB gzip), Lighthouse timings (LCP, TBT, CLS) and Lighthouse scores (performance, accessibility, best practices).
+
+- On `main` the job appends the numbers to the `performance-data` branch (it creates that branch on its first run). The `Documentation Site` workflow runs after main's CI and publishes the charts at `/performance/` on the GitHub Pages site. The page is `docs/performance/index.html`, the action's default page with dark colours and a dashed line per budget: a limit (red) on lower-is-better charts, a goal (green) on higher-is-better ones. `scripts/benchmark-budgets.mjs` reads those budgets from `.size-limit.json` and `lighthouserc.json`, so the lines follow the checks.
+- On a pull request the job compares its numbers with main's latest and writes the table to the run's job summary. It stores nothing and fails on nothing; the size budget (`npm run size`) is the only gate.
+- These Lighthouse numbers come from a shared CI machine and a static server without the BFF (no API, no security headers), so they show trends, not what visitors get. The on-demand budgets above measure the real stack.
+
 ### Documentation site build
 
 The `Documentation Site` workflow (`.github/workflows/docs-site.yaml`) runs on pull requests that touch `docs/`. It runs `likec4 validate` on the architecture model in `docs/architecture/likec4/` and builds the Jekyll docs and the model. The pull request run does not deploy; the Pages artifact upload and the deploy happen only on push to `main`.
@@ -425,6 +449,6 @@ Scenario, step and line counts of the Reqnroll projects, and how to regenerate t
 | Area | Gap |
 | --- | --- |
 | Matchmaking | No test coverage (feature not implemented) |
-| Performance | No load or stress tests |
+| Performance | No load or stress tests; page speed is measured by the on-demand Lighthouse budgets and tracked over time on `main` |
 | Security | No automated penetration tests or DAST coverage |
-| E2E | No browser-level E2E tests; the React SPA is covered by Vitest only |
+| E2E | The browser suite covers only the app shell so far; each Phase 1 page adds its own scenarios |
