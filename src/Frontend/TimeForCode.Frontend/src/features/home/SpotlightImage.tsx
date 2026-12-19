@@ -1,3 +1,4 @@
+import { Image } from '@/components/Image'
 import { projectImageUrl } from '@/features/projects/projectImageUrl'
 import type { ProjectSummary } from '@/features/projects/projects'
 import styles from './Spotlight.module.css'
@@ -10,5 +11,9 @@ function positionOf(offset: number): 'before' | 'current' | 'after' {
 
 /** One image of the spotlight; `offset` is its distance to the project that has the attention. */
 export function SpotlightImage({ project, offset }: Readonly<{ project: ProjectSummary; offset: number }>) {
-  return <div className={styles.image} data-position={positionOf(offset)} style={{ backgroundImage: `url("${projectImageUrl(project)}")` }} />
+  return (
+    <div className={styles.layer} data-position={positionOf(offset)}>
+      <Image src={projectImageUrl(project)} alt="" className={styles.image} />
+    </div>
+  )
 }

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Image } from '@/components/Image'
 import { projectImageUrl } from './projectImageUrl'
 import type { ProjectSummary } from './projects'
 import styles from './ProjectImage.module.css'
@@ -15,7 +16,7 @@ export function ProjectImage({ project, loading }: Readonly<{ project: ProjectSu
   return (
     <div className={styles.frame}>
       {Boolean(source) && (
-        <img
+        <Image
           key={source}
           src={source}
           alt=""

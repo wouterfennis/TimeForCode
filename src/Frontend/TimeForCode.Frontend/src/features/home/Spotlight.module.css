@@ -7,26 +7,31 @@
 }
 
 /* Secondary motion: the new image slides in and settles slowly. */
-.image {
+.layer {
   position: absolute;
   inset: 0;
-  background-position: center top;
-  background-size: cover;
   opacity: 0;
   transition:
     opacity var(--motion-secondary) var(--ease-secondary),
     transform var(--motion-secondary) var(--ease-secondary);
 }
 
-.image[data-position='before'] {
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.layer[data-position='before'] {
   transform: translateX(-8%);
 }
 
-.image[data-position='after'] {
+.layer[data-position='after'] {
   transform: translateX(8%);
 }
 
-.image[data-position='current'] {
+.layer[data-position='current'] {
   opacity: 1;
 }
 

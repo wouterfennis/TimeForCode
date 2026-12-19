@@ -32,7 +32,7 @@ function stubApi({ projectList = () => listOf(3), summary = () => Response.json(
 const listOf = (count: number) => Response.json({ projects: projects(count).slice(0, 3), totalCount: count, pageNumber: 1, pageSize: 3 })
 
 /** The image the spotlight shows now. */
-const spotlightImage = () => screen.getByTestId('spotlight').querySelector<HTMLElement>('[data-position="current"]')!.style.backgroundImage
+const spotlightImage = () => screen.getByTestId('spotlight').querySelector('[data-position="current"] img')!.getAttribute('src')
 
 const featured = () => screen.findByRole('list', { name: 'Featured projects' })
 
