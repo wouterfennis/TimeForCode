@@ -6,7 +6,6 @@ import { messages } from '@/messages/en'
 import { Hero } from './Hero'
 import { HowItWorks } from './HowItWorks'
 import { PlatformImpact } from './PlatformImpact'
-import { WelcomeMessage } from './WelcomeMessage'
 
 /** The route this page belongs to, for its typed loader data. */
 const route = getRouteApi('/')
@@ -29,7 +28,6 @@ export function HomePage() {
       <Suspense>
         <PlatformImpact totals={totals} />
       </Suspense>
-      <WelcomeMessage />
     </>
   )
 }

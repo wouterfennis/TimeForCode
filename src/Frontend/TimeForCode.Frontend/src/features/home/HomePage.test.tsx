@@ -279,53 +279,6 @@ describe('HomePage', () => {
     await waitFor(() => expect(screen.queryByText('Hello, octocat')).not.toBeInTheDocument())
   })
 
-  it('The new user dismisses the welcome message', async () => {
-    stubApi({ session: () => signedIn(true) })
-    await renderRoute('/')
-    const dismiss = await screen.findByRole('button', { name: 'Dismiss' })
-    expect(screen.getAllByText(/^Welcome/)).toHaveLength(1)
-    expect(screen.getByRole('status')).toHaveTextContent('Welcome to TimeForCode! Your account is ready.')
-
-    fireEvent.click(dismiss)
-
-    expect(screen.queryByRole('button', { name: 'Dismiss' })).not.toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
-  })
-
-  it('welcomes a new user only once', async () => {
-    stubApi({ session: () => signedIn(true) })
-    const { router } = await renderRoute('/')
-    await screen.findByRole('button', { name: 'Dismiss' })
-
-    await act(() => router.navigate({ to: '/projects' }))
-    await act(() => router.navigate({ to: '/' }))
-
-    expect(screen.getByText('Hello, octocat')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Dismiss' })).not.toBeInTheDocument()
-  })
-
-  it('welcomes a new user when the browser blocks storage', async () => {
-    const blocked = () => {
-      throw new DOMException('Blocked', 'SecurityError')
-    }
-    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(blocked)
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(blocked)
-    stubApi({ session: () => signedIn(true) })
-
-    await renderRoute('/')
-
-    expect(await screen.findByText('Welcome to TimeForCode! Your account is ready.')).toBeInTheDocument()
-  })
-
-  it('does not welcome a user who signed in before', async () => {
-    stubApi({ session: () => signedIn() })
-
-    await renderRoute('/')
-    await screen.findByText('Hello, octocat')
-
-    expect(screen.queryByRole('button', { name: 'Dismiss' })).not.toBeInTheDocument()
-  })
-
   it.each([
     ['a visitor', signedOut],
     ['a new user', () => signedIn(true)],

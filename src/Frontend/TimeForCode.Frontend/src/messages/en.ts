@@ -21,7 +21,6 @@ export const messages = {
     recent: 'Recently added',
     popular: 'Popular on GitHub',
     greeting: (name: string) => `Hello, ${name}`,
-    welcome: 'Welcome to TimeForCode! Your account is ready.',
     howItWorks: {
       title: 'How it works',
       steps: [
@@ -43,6 +42,7 @@ export const messages = {
     account: 'Account',
     signOut: 'Sign out',
     signOutFailed: 'You could not be signed out. Try again.',
+    welcome: 'Welcome to TimeForCode! Your account is ready.',
     signedInAs: (name: string) => `Signed in as ${name}`,
   },
   projects: {

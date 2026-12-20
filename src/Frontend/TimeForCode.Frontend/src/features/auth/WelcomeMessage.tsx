@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Toast } from '@/components/Toast'
-import { useSession } from '@/features/auth/sessionContext'
 import { messages } from '@/messages/en'
+import { useSession } from './sessionContext'
 import { rememberWelcomeShown, wasWelcomeShown } from './welcomeShown'
 
-/** Welcomes a user once, after their first sign-in. */
+/** Welcomes a user once, after their first sign-in, on whichever page they land. */
 export function WelcomeMessage() {
   const { state } = useSession()
   const isNewUser = state.status === 'signed-in' && state.session.isNewUser
@@ -24,7 +24,7 @@ export function WelcomeMessage() {
 
   return (
     <Toast open={open} onDismiss={dismiss}>
-      {messages.home.welcome}
+      {messages.session.welcome}
     </Toast>
   )
 }
