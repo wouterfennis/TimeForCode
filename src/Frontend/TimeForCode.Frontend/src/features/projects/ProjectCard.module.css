@@ -1,0 +1,125 @@
+.card {
+  --tint: var(--language-colour, var(--color-border));
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--tint) 22%, transparent), transparent 70%) var(--color-surface);
+  transition:
+    transform var(--motion-primary) var(--ease-primary),
+    box-shadow var(--motion-primary) var(--ease-primary),
+    background-color var(--motion-primary) var(--ease-primary);
+}
+
+/* Film grain, behind the text. */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url('../../assets/grain.svg');
+  mix-blend-mode: overlay;
+  opacity: 0.22;
+}
+
+/* Primary motion: the card answers at once, the same for mouse and keyboard. */
+.card:is(:hover, :focus-within) {
+  z-index: 1;
+  transform: translateY(-0.5rem) scale(1.04);
+  background-color: var(--color-surface-raised);
+  box-shadow: var(--shadow-raised);
+}
+
+.card:has(:focus-visible) {
+  outline: 0.1875rem solid var(--color-primary);
+  outline-offset: 0.125rem;
+}
+
+.media {
+  position: relative;
+  overflow: hidden;
+  transition: filter var(--motion-primary) var(--ease-primary);
+}
+
+.card:is(:hover, :focus-within) .media {
+  filter: brightness(1.15) saturate(1.1);
+}
+
+/* Secondary motion: one band of light sweeps over the image; it does not sweep back. */
+.media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 18%) 50%, transparent 65%);
+}
+
+.card:is(:hover, :focus-within) .media::after {
+  transform: translateX(100%);
+  transition: transform var(--motion-secondary) var(--ease-secondary);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.name {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.link {
+  min-width: 0;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+/* The link covers the card; the card shows the focus ring. */
+.link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.link:focus-visible {
+  outline: none;
+}
+
+.card:is(:hover, :focus-within) .link {
+  color: var(--color-primary);
+}
+
+.description {
+  flex: 1;
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.language::before {
+  content: '';
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--tint);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card:is(:hover, :focus-within) {
+    transform: none;
+  }
+
+  .media::after {
+    display: none;
+  }
+}

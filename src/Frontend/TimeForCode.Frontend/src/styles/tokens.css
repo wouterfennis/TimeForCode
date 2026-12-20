@@ -50,6 +50,9 @@
   --leading-body: 1.5;
   --leading-heading: 1.25;
 
+  /* Under what floats above the page: a lifted card, a message. */
+  --shadow-raised: 0 0.75rem 1.5rem rgb(0 0 0 / 45%);
+
   /* Primary motion answers input directly; secondary motion follows it and settles slowly, without blocking input. */
   --motion-primary: 200ms;
   --motion-secondary: 1600ms;

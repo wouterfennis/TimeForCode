@@ -3,6 +3,7 @@ export const messages = {
   title: 'TimeForCode',
   pageTitle: (page: string) => `${page} – TimeForCode`,
   pageLoading: 'Loading the page…',
+  opensInNewTab: '(opens in a new tab)',
   navigation: {
     label: 'Primary',
     menu: 'Menu',
@@ -32,5 +33,8 @@ export const messages = {
     error: 'The projects could not be loaded. Try again later.',
     // The API returns one page (20 by default); paging controls come later.
     partial: (shown: number, total: number) => `Showing ${shown} of ${total} active projects.`,
+    facts: 'Repository facts',
+    stars: (count: string) => `${count} ${count === '1' ? 'star' : 'stars'}`,
+    openIssues: (count: string) => `${count} open ${count === '1' ? 'issue' : 'issues'}`,
   },
 } as const
