@@ -1,7 +1,10 @@
 import type { ReactNode } from 'react'
 import styles from './Facts.module.css'
 
-type FactsProps = Readonly<{ label: string; children: ReactNode }>
+interface FactsProps {
+  readonly label: string
+  readonly children: ReactNode
+}
 
 export const Facts = ({ label, children }: FactsProps) => {
   return (

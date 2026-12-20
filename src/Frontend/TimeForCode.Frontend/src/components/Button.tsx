@@ -36,7 +36,10 @@ export const PrimaryButtonLink = ({ href, children }: PrimaryButtonLinkProps) =>
   )
 }
 
-type PrimaryPageLinkProps = Readonly<{ to: LinkProps['to']; children: ReactNode }>
+interface PrimaryPageLinkProps {
+  readonly to: LinkProps['to']
+  readonly children: ReactNode
+}
 
 export const PrimaryPageLink = ({ to, children }: PrimaryPageLinkProps) => {
   return (

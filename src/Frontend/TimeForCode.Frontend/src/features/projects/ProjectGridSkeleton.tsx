@@ -1,7 +1,9 @@
 import { ProjectCardSkeleton } from './ProjectCardSkeleton'
 import styles from './ProjectRow.module.css'
 
-type ProjectGridSkeletonProps = Readonly<{ count: number }>
+interface ProjectGridSkeletonProps {
+  readonly count: number
+}
 
 /** A `ProjectGrid` while its projects load: `count` placeholder cards. The page announces the loading itself, once. */
 export const ProjectGridSkeleton = ({ count }: ProjectGridSkeletonProps) => {

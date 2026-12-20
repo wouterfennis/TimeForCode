@@ -6,16 +6,17 @@ import { messages } from '@/messages/en'
 import { formatCount } from '@/utils/numbers'
 import { languageColour } from './languageColours'
 import styles from './ProjectCard.module.css'
-import { type ImageLoading, ProjectImage } from './ProjectImage'
+import { ProjectImage } from './ProjectImage'
 import type { ProjectSummary } from './projects'
+import type { ImageLoading } from './projects.types'
 
-type ProjectCardProps = Readonly<{
-  project: ProjectSummary
-  imageLoading?: ImageLoading
+interface ProjectCardProps {
+  readonly project: ProjectSummary
+  readonly imageLoading?: ImageLoading
   /** Called when the pointer or the keyboard focus reaches the card. */
-  onAttention?: () => void
-  children?: ReactNode
-}>
+  readonly onAttention?: () => void
+  readonly children?: ReactNode
+}
 
 /** A project at a glance. Its only link covers the whole card and leads to GitHub until the detail page exists (#215). */
 export const ProjectCard = ({ project, imageLoading = 'lazy', onAttention, children }: ProjectCardProps) => {

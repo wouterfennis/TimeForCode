@@ -2,11 +2,13 @@ import { useState } from 'react'
 import { Image } from '@/components/Image'
 import { projectImageUrl } from './projectImageUrl'
 import type { ProjectSummary } from './projects'
+import type { ImageLoading } from './projects.types'
 import styles from './ProjectImage.module.css'
 
-export type ImageLoading = 'eager' | 'lazy'
-
-type ProjectImageProps = Readonly<{ project: ProjectSummary; loading: ImageLoading }>
+interface ProjectImageProps {
+  readonly project: ProjectSummary
+  readonly loading: ImageLoading
+}
 
 /** The project's picture: GitHub's generated image (until #252), else the owner's avatar, else a plain tile. Decorative. */
 export const ProjectImage = ({ project, loading }: ProjectImageProps) => {

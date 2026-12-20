@@ -3,7 +3,10 @@ import type { FeaturedProject } from './homeData'
 import { SpotlightImage } from './SpotlightImage'
 import styles from './Spotlight.module.css'
 
-type SpotlightProps = Readonly<{ featured: Promise<FeaturedProject[]>; current: number }>
+interface SpotlightProps {
+  readonly featured: Promise<FeaturedProject[]>
+  readonly current: number
+}
 
 /** The image of the featured project that has the attention, behind the hero. Decorative. */
 export const Spotlight = ({ featured, current }: SpotlightProps) => {
