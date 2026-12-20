@@ -111,7 +111,7 @@ A **BFF** (backend for frontend) is a small server that exists only to serve one
 
 1. Serve the built SPA static files, with a fallback to `index.html` for client routes, and set the security headers.
 2. Run the sign-in, hold the session and sign out: `/bff/login`, `/bff/callback`, `/bff/session`, `/bff/logout`. The browser holds one opaque `__Host-session` cookie; the access and refresh token are kept server-side in MongoDB and refreshed by the BFF.
-3. Reverse-proxy `/api/donation/*` to the Donation API and `/api/auth/v1/user*` to the Authorization API with [YARP](https://github.com/dotnet/yarp), adding `Authorization: Bearer` from the session. The browser `Cookie` and `Authorization` headers are dropped and the `Set-Cookie` headers of the APIs removed. Every other `/api/auth/` path is `404`.
+3. Reverse-proxy `/api/donation/*` to the Donation API, `/api/reporting/*` to the Reporting API and `/api/auth/v1/user*` to the Authorization API with [YARP](https://github.com/dotnet/yarp), adding `Authorization: Bearer` from the session. The browser `Cookie` and `Authorization` headers are dropped and the `Set-Cookie` headers of the APIs removed. Every other `/api/auth/` path is `404`.
 4. Optionally render meta tags for public pages (see below).
 
 ```mermaid
@@ -120,9 +120,11 @@ graph LR
     BFF["BFF\n(ASP.NET host, sessions in MongoDB)"]
     AuthAPI["Authorization API"]
     DonationAPI["Donation API"]
+    ReportingAPI["Reporting API"]
 
     Browser -->|same-origin /api/* and /bff/*, one opaque cookie| BFF
     BFF -->|bearer token of the session| DonationAPI
+    BFF -->|bearer token of the session| ReportingAPI
     BFF -->|bearer token; code exchange and refresh| AuthAPI
 ```
 
@@ -132,6 +134,7 @@ The browser only ever talks to one origin, so the CORS configuration of the APIs
 | --- | --- | --- |
 | `/api/auth/v1/user*` | Authorization API `/api/v1/user*` | `auth` |
 | `/api/donation/*` | Donation API `/api/*` | `donation` |
+| `/api/reporting/*` | Reporting API `/api/*` | `reporting` |
 | `/bff/*` | handled by the BFF | none |
 
 For example, `/api/donation/v1/Project` goes to the Donation API `/api/v1/Project`. The routes and their destinations are in the BFF `appsettings.json` (`ReverseProxy`); `docker-compose.yaml` sets the destinations with `ReverseProxy__Clusters__<route>__Destinations__api__Address`. Forwarded responses get `Cache-Control: no-store`, and the absolute `Location` of an API (`http://donation-api:8080/api/v1/Project/42`) is rewritten to the route (`/api/donation/v1/Project/42`); other locations, such as the SPA, stay as they are.
@@ -207,7 +210,7 @@ Follow [testing-strategy](../current/testing.md) and ADR-008: E2E tests stay out
 - Never render API-provided HTML. React escapes by default; do not use `dangerouslySetInnerHTML`.
 - External links use `rel="noopener noreferrer"`.
 - Security headers on every response, forwarded API responses and errors included, set by the BFF (`BrowserSecurityHeaders.cs`):
-  - `Content-Security-Policy` that allows only the SPA's own origin and no framing: `default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`. No inline scripts or styles and no `data:` URLs; React's `style` prop is allowed because it sets styles from script. Allowing another source (for example GitHub avatars) is a deliberate change to `src/Frontend/TimeForCode.Frontend.Bff/BrowserSecurityHeaders.cs`, its tests and the smoke test's check.
+  - `Content-Security-Policy` that allows only the SPA's own origin, plus project images and owner avatars from GitHub, and no framing: `default-src 'self'; img-src 'self' https://opengraph.githubassets.com https://avatars.githubusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`. No inline scripts or styles and no `data:` URLs; React's `style` prop is allowed because it sets styles from script. Allowing another source is a deliberate change to `src/Frontend/TimeForCode.Frontend.Bff/BrowserSecurityHeaders.cs`, its tests and the smoke test's check.
   - `X-Content-Type-Options: nosniff`.
   - `Referrer-Policy: strict-origin-when-cross-origin`.
 - Dependencies are pinned, and Dependabot or the existing dependency-update skill keeps them current.

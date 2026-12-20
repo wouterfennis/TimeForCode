@@ -25,13 +25,13 @@ namespace TimeForCode.Frontend.Bff.Tests
         }
 
         [TestMethod]
-        [DataRow("/", "Content-Security-Policy", "default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'")]
+        [DataRow("/", "Content-Security-Policy", "default-src 'self'; img-src 'self' https://opengraph.githubassets.com https://avatars.githubusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'")]
         [DataRow("/", "X-Content-Type-Options", "nosniff")]
         [DataRow("/", "Referrer-Policy", "strict-origin-when-cross-origin")]
-        [DataRow("/assets/missing.js", "Content-Security-Policy", "default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'")]
+        [DataRow("/assets/missing.js", "Content-Security-Policy", "default-src 'self'; img-src 'self' https://opengraph.githubassets.com https://avatars.githubusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'")]
         [DataRow("/assets/missing.js", "X-Content-Type-Options", "nosniff")]
         [DataRow("/assets/missing.js", "Referrer-Policy", "strict-origin-when-cross-origin")]
-        [DataRow("/api/donation/v1/Project", "Content-Security-Policy", "default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'")]
+        [DataRow("/api/donation/v1/Project", "Content-Security-Policy", "default-src 'self'; img-src 'self' https://opengraph.githubassets.com https://avatars.githubusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'")]
         [DataRow("/api/donation/v1/Project", "X-Content-Type-Options", "nosniff")]
         [DataRow("/api/donation/v1/Project", "Referrer-Policy", "strict-origin-when-cross-origin")]
         public async Task Get_AnyResponse_CarriesSecurityHeader(string path, string header, string value)

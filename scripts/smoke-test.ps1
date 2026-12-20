@@ -121,9 +121,10 @@ function Test-SpaPage([string[]] $response) {
 }
 
 function Test-SameOriginCsp([string] $policy) {
-    # Same origin only: default-src 'self', no framing, and no source other than 'self' or 'none'
+    # Same origin only: default-src 'self', no framing, and no source other than 'self' or 'none', except images from GitHub
+    $images     = "img-src 'self' https://opengraph.githubassets.com https://avatars.githubusercontent.com"
     $directives = @($policy -split ';' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
-    $sources    = @($directives | ForEach-Object { $_ -split '\s+' | Select-Object -Skip 1 })
+    $sources    = @($directives | Where-Object { $_ -ne $images } | ForEach-Object { $_ -split '\s+' | Select-Object -Skip 1 })
     return ($directives -contains "default-src 'self'") -and
            ($directives -contains "frame-ancestors 'none'") -and
            -not ($sources | Where-Object { $_ -notin "'self'", "'none'" })
@@ -521,6 +522,10 @@ if ((Get-StatusCode $rootPage) -eq 0) {
     $sAuthAnon = [int](curl -s -o NUL -w "%{http_code}" "$FrontendBaseUrl/api/auth/v1/user" 2>&1)
     if ($sAuthAnon -eq 401) { Write-Pass "Front-end forwards /api/auth/ to the Authorization API (anonymous GET /api/auth/v1/user -> 401)" }
     else                    { Write-Fail "Front-end Authorization API route" "Status=$sAuthAnon (expected 401)" }
+
+    $sStatistics = [int](curl -s -o NUL -w "%{http_code}" "$FrontendBaseUrl/api/reporting/v1/reporting/statistics" 2>&1)
+    if ($sStatistics -eq 200) { Write-Pass "Front-end forwards /api/reporting/ to the Reporting API (GET /api/reporting/v1/reporting/statistics -> 200)" }
+    else                      { Write-Fail "Front-end Reporting API route" "Status=$sStatistics (expected 200)" }
 
     $sWrite = [int](curl -s -o NUL -w "%{http_code}" -X POST "$FrontendBaseUrl/api/donation/v1/Project" 2>&1)
     if ($sWrite -eq 403) { Write-Pass "Front-end refuses a write without the CSRF header X-Requested-With (POST -> 403)" }
