@@ -5,7 +5,10 @@ import { ProjectRowControls } from './ProjectRowControls'
 import { ProjectRowItem } from './ProjectRowItem'
 import type { ProjectSummary } from './projects'
 
-type ProjectRowProps = Readonly<{ title: string; projects: Promise<ProjectSummary[]> }>
+interface ProjectRowProps {
+  readonly title: string
+  readonly projects: Promise<ProjectSummary[]>
+}
 
 /** A shelf of projects under its own heading, on one line that scrolls sideways; nothing at all when there are none. */
 export const ProjectRow = ({ title, projects }: ProjectRowProps) => {

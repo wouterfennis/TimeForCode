@@ -1,7 +1,10 @@
 import { Panel } from '@/components/Panel'
 import styles from './Stat.module.css'
 
-type StatProps = Readonly<{ value: string; label: string }>
+interface StatProps {
+  readonly value: string
+  readonly label: string
+}
 
 export const Stat = ({ value, label }: StatProps) => {
   return (

@@ -1,7 +1,10 @@
 import { Panel } from '@/components/Panel'
 import styles from './Step.module.css'
 
-type StepProps = Readonly<{ name: string; text: string }>
+interface StepProps {
+  readonly name: string
+  readonly text: string
+}
 
 export const Step = ({ name, text }: StepProps) => {
   return (

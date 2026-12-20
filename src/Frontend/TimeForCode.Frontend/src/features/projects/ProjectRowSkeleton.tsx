@@ -5,7 +5,9 @@ import styles from './ProjectRow.module.css'
 /** As many placeholder cards as fit next to each other on the widest page. */
 const placeholderCount = 4
 
-type ProjectRowSkeletonProps = Readonly<{ title: string }>
+interface ProjectRowSkeletonProps {
+  readonly title: string
+}
 
 /** A `ProjectRow` while its projects load. The page announces the loading itself, once. */
 export const ProjectRowSkeleton = ({ title }: ProjectRowSkeletonProps) => {

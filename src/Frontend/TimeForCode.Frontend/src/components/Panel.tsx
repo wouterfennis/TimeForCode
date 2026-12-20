@@ -1,6 +1,10 @@
-import type { PropsWithChildren } from 'react'
+import type { ReactNode } from 'react'
 import styles from './Panel.module.css'
 
-export const Panel = ({ children }: Readonly<PropsWithChildren>) => {
+interface PanelProps {
+  readonly children: ReactNode
+}
+
+export const Panel = ({ children }: PanelProps) => {
   return <li className={styles.panel}>{children}</li>
 }

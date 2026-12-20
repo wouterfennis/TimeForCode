@@ -6,7 +6,9 @@ import { formatCount } from '@/utils/numbers'
 import type { PlatformTotals } from './platformTotals'
 import { Stat } from './Stat'
 
-type PlatformImpactProps = Readonly<{ totals: Promise<PlatformTotals | undefined> }>
+interface PlatformImpactProps {
+  readonly totals: Promise<PlatformTotals | undefined>
+}
 
 /** The totals of the platform; nothing at all when there are none to show. */
 export const PlatformImpact = ({ totals }: PlatformImpactProps) => {
