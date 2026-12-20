@@ -5,6 +5,6 @@ import { createAppRouter } from './router'
 const router = createAppRouter()
 
 /** The app: the router renders the shell and the page for the current address. */
-export function App() {
+export const App = () => {
   return <RouterProvider router={router} />
 }
