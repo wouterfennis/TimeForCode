@@ -1,6 +1,8 @@
 import type { ProjectSummary } from './projects'
 
-type ProjectListItemProps = Readonly<{ project: ProjectSummary }>
+interface ProjectListItemProps {
+  readonly project: ProjectSummary
+}
 
 /** One project in the list. */
 export const ProjectListItem = ({ project }: ProjectListItemProps) => {

@@ -1,8 +1,12 @@
-import type { PropsWithChildren } from 'react'
+import type { ReactNode } from 'react'
 import styles from './Icon.module.css'
 
+interface IconProps {
+  readonly children: ReactNode
+}
+
 /** The frame every icon shares: a 24-unit square drawn in the text colour at the size of the text. Hidden from screen readers; the control it sits in names it. */
-export const Icon = ({ children }: Readonly<PropsWithChildren>) => {
+export const Icon = ({ children }: IconProps) => {
   return (
     <svg
       className={styles.icon}
