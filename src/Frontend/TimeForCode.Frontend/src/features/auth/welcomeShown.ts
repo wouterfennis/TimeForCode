@@ -1,9 +1,9 @@
-/** Remembers for this browser tab that the welcome was shown: the session calls a user new for several minutes. */
-const shownKey = 'welcome-shown'
+import { authSettings } from './auth.settings'
 
+/** Remembers for this browser tab that the welcome was shown: the session calls a user new for several minutes. */
 export const wasWelcomeShown = () => {
   try {
-    return sessionStorage.getItem(shownKey) !== null
+    return sessionStorage.getItem(authSettings.welcomeShownKey) !== null
   } catch {
     return false
   }
@@ -11,7 +11,7 @@ export const wasWelcomeShown = () => {
 
 export const rememberWelcomeShown = () => {
   try {
-    sessionStorage.setItem(shownKey, 'true')
+    sessionStorage.setItem(authSettings.welcomeShownKey, 'true')
   } catch {
     // Storage is blocked: the welcome can then show again after a reload.
   }
