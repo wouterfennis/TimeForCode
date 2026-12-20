@@ -1,5 +1,6 @@
 import { fetchProjectImpact, type ProjectImpact } from '@/features/projects/projectImpact'
 import { fetchProjects, type ProjectSummary } from '@/features/projects/projects'
+import { fetchPlatformTotals } from './platformTotals'
 import { popularProjects } from './popularProjects'
 
 /** How many projects the spotlight shows. */
@@ -39,5 +40,6 @@ export function loadHome() {
     featured: projects.then((all) => all.slice(0, featuredCount).map((project) => ({ project, impact: fetchProjectImpact(project.id) }))),
     recent: projects.then((all) => all.slice(featuredCount, recentEnd)),
     popular: projects.then((all) => popularProjects(all.slice(recentEnd), rowCount)),
+    totals: fetchPlatformTotals(),
   }
 }

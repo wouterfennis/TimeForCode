@@ -1,0 +1,6 @@
+.value {
+  display: block;
+  font-size: var(--text-2xl);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-heading);
+}
