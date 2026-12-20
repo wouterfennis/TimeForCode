@@ -18,7 +18,9 @@ const project = {
 
 const projectImage = 'https://opengraph.githubassets.com/1/acme/widgets'
 
-const renderCard = (changes: Partial<Record<keyof typeof project, unknown>> = {}) => {
+type ProjectChanges = Partial<Record<keyof typeof project, unknown>>
+
+const renderCard = (changes: ProjectChanges = {}) => {
   return render(<ProjectCard project={{ ...project, ...changes } as typeof project} />)
 }
 

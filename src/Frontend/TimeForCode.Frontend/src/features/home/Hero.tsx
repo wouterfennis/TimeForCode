@@ -10,7 +10,9 @@ import styles from './Hero.module.css'
 import { type FeaturedProject, featuredCount } from './homeData'
 import { Spotlight } from './Spotlight'
 
-export const Hero = ({ featured }: Readonly<{ featured: Promise<FeaturedProject[]> }>) => {
+type HeroProps = Readonly<{ featured: Promise<FeaturedProject[]> }>
+
+export const Hero = ({ featured }: HeroProps) => {
   const [current, setCurrent] = useState(0)
 
   return (

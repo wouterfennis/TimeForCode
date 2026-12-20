@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
 import styles from './Section.module.css'
 
-export const Section = ({ title, controls, children }: Readonly<{ title: string; controls?: ReactNode; children: ReactNode }>) => {
+type SectionProps = Readonly<{ title: string; controls?: ReactNode; children: ReactNode }>
+
+export const Section = ({ title, controls, children }: SectionProps) => {
   return (
     <section className={styles.section}>
       <div className={styles.header}>

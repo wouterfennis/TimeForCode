@@ -1,9 +1,9 @@
-import { type ReactNode, useEffect, useMemo, useState } from 'react'
+import { type PropsWithChildren, useEffect, useMemo, useState } from 'react'
 import { fetchSession, signOut } from './session'
 import { SessionContext, type SessionState } from './sessionContext'
 
 /** Reads the session once and shares it, so the header and the pages always agree on who is signed in. */
-export const SessionProvider = ({ children }: Readonly<{ children: ReactNode }>) => {
+export const SessionProvider = ({ children }: Readonly<PropsWithChildren>) => {
   const [state, setState] = useState<SessionState>({ status: 'loading' })
   const [signOutFailed, setSignOutFailed] = useState(false)
 

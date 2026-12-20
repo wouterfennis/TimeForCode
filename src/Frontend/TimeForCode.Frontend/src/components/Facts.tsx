@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
 import styles from './Facts.module.css'
 
-export const Facts = ({ label, children }: Readonly<{ label: string; children: ReactNode }>) => {
+type FactsProps = Readonly<{ label: string; children: ReactNode }>
+
+export const Facts = ({ label, children }: FactsProps) => {
   return (
     <ul aria-label={label} className={styles.facts}>
       {children}

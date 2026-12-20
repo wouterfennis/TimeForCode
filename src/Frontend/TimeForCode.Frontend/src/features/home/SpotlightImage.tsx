@@ -9,8 +9,10 @@ const positionOf = (offset: number): 'before' | 'current' | 'after' => {
   return offset < 0 ? 'before' : 'after'
 }
 
+type SpotlightImageProps = Readonly<{ project: ProjectSummary; offset: number }>
+
 /** One image of the spotlight; `offset` is its distance to the project that has the attention. */
-export const SpotlightImage = ({ project, offset }: Readonly<{ project: ProjectSummary; offset: number }>) => {
+export const SpotlightImage = ({ project, offset }: SpotlightImageProps) => {
   return (
     <div className={styles.layer} data-position={positionOf(offset)}>
       <Image src={projectImageUrl(project)} alt="" className={styles.image} />
