@@ -3,7 +3,7 @@ import { fetchSession, signOut } from './session'
 import { SessionContext, type SessionState } from './sessionContext'
 
 /** Reads the session once and shares it, so the header and the pages always agree on who is signed in. */
-export function SessionProvider({ children }: Readonly<{ children: ReactNode }>) {
+export const SessionProvider = ({ children }: Readonly<{ children: ReactNode }>) => {
   const [state, setState] = useState<SessionState>({ status: 'loading' })
   const [signOutFailed, setSignOutFailed] = useState(false)
 
@@ -16,7 +16,7 @@ export function SessionProvider({ children }: Readonly<{ children: ReactNode }>)
   }, [])
 
   const value = useMemo(() => {
-    async function handleSignOut() {
+    const handleSignOut = async () => {
       try {
         await signOut()
         setSignOutFailed(false)

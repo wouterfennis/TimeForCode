@@ -8,7 +8,7 @@ paths:
 
 ## Comments above declarations
 
-Put a `/** ... */` doc comment above every hand-written declaration (function, class, type, interface, exported or module-level const, class and interface members). A plain `//` comment directly above a declaration does not show in editor tooltips and **fails `npm run lint`** (rule `timeforcode/doc-comment-above-declaration`, `lint/declaration-comments-plugin.js`).
+Comment a declaration only when its name and types do not say enough: why it is there, what happens on a failure or without data, a limit. Never repeat the name. Such a comment is a `/** ... */` doc comment; a plain `//` comment directly above a declaration does not show in editor tooltips and **fails `npm run lint`** (rule `timeforcode/doc-comment-above-declaration`, `lint/declaration-comments-plugin.js`).
 
 `//` stays allowed inside function bodies, above object properties, as `// TODO...` markers (`// TODO(review): ...`), as tool directives (`@ts-expect-error`, `oxlint-disable-next-line`, `prettier-ignore`, `#region`), and above a declaration when a blank line separates them. Generated `src/api/*.d.ts` files are excluded.
 
