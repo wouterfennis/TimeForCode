@@ -7,7 +7,7 @@ import type { PlatformTotals } from './platformTotals'
 import { Stat } from './Stat'
 
 /** The totals of the platform; nothing at all when there are none to show. */
-export function PlatformImpact({ totals }: Readonly<{ totals: Promise<PlatformTotals | undefined> }>) {
+export const PlatformImpact = ({ totals }: Readonly<{ totals: Promise<PlatformTotals | undefined> }>) => {
   const loaded = use(totals)
   if (!loaded) return null
   const { title, hours, organizations } = messages.home.impact

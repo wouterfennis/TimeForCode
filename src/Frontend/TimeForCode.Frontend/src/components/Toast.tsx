@@ -5,7 +5,7 @@ import { Button } from './Button'
 import styles from './Toast.module.css'
 
 /** A short message in the corner of the screen, read out when it appears, until the user dismisses it. */
-export function Toast({ open, onDismiss, children }: Readonly<{ open: boolean; onDismiss: () => void; children: ReactNode }>) {
+export const Toast = ({ open, onDismiss, children }: Readonly<{ open: boolean; onDismiss: () => void; children: ReactNode }>) => {
   // Always on the page: screen readers only announce what changes inside a region they already know.
   return createPortal(
     <output className={styles.region}>

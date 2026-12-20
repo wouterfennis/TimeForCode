@@ -13,7 +13,6 @@ const projects = (count: number) =>
     ownerAvatarUrl: 'https://avatars.githubusercontent.com/u/1',
   }))
 
-/** A signed-in session as the BFF returns it. */
 const signedIn = (isNewUser = false) => Response.json({ isSignedIn: true, isNewUser, userId: 'u1', login: 'octocat' })
 
 const signedOut = () => new Response(null, { status: 401 })

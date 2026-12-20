@@ -3,8 +3,7 @@ import { Section } from '@/components/Section'
 import { messages } from '@/messages/en'
 import { Step } from './Step'
 
-/** The steps from finding a project to seeing the result. */
-export function HowItWorks() {
+export const HowItWorks = () => {
   const { title, steps } = messages.home.howItWorks
 
   return (

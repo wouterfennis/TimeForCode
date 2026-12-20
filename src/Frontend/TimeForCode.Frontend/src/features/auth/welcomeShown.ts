@@ -1,8 +1,7 @@
 /** Remembers for this browser tab that the welcome was shown: the session calls a user new for several minutes. */
 const shownKey = 'welcome-shown'
 
-/** Whether this tab showed the welcome before; not, when the browser blocks storage. */
-export function wasWelcomeShown() {
+export const wasWelcomeShown = () => {
   try {
     return sessionStorage.getItem(shownKey) !== null
   } catch {
@@ -10,8 +9,7 @@ export function wasWelcomeShown() {
   }
 }
 
-/** Remembers that this tab showed the welcome, if the browser allows it. */
-export function rememberWelcomeShown() {
+export const rememberWelcomeShown = () => {
   try {
     sessionStorage.setItem(shownKey, 'true')
   } catch {

@@ -5,7 +5,6 @@ import { popularProjects } from './popularProjects'
 
 export const featuredCount = 3
 
-/** How many projects a row below the spotlight holds at most. */
 const rowCount = 8
 
 /** How many projects the page asks for: enough to choose the popular ones from. */

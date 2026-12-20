@@ -2,8 +2,7 @@ import { act, fireEvent, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderRoute } from '../../../tests/renderRoute'
 
-/** Answers every API call for a signed-in user. */
-function stubSession(isNewUser: boolean) {
+const stubSession = (isNewUser: boolean) => {
   vi.stubGlobal(
     'fetch',
     vi.fn((input: RequestInfo | URL) => {

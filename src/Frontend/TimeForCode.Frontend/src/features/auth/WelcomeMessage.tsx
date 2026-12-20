@@ -5,7 +5,7 @@ import { useSession } from './sessionContext'
 import { rememberWelcomeShown, wasWelcomeShown } from './welcomeShown'
 
 /** Welcomes a user once, after their first sign-in, on whichever page they land. */
-export function WelcomeMessage() {
+export const WelcomeMessage = () => {
   const { state } = useSession()
   const isNewUser = state.status === 'signed-in' && state.session.isNewUser
   const [shownBefore] = useState(wasWelcomeShown)
@@ -16,7 +16,7 @@ export function WelcomeMessage() {
     if (open) rememberWelcomeShown()
   }, [open])
 
-  function dismiss() {
+  const dismiss = () => {
     setDismissed(true)
     // The button disappears; the heading takes the focus, so keyboard users stay on the page.
     document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true })

@@ -6,7 +6,7 @@ import styles from './ProjectRow.module.css'
 const placeholderCount = 4
 
 /** A `ProjectRow` while its projects load. The page announces the loading itself, once. */
-export function ProjectRowSkeleton({ title }: Readonly<{ title: string }>) {
+export const ProjectRowSkeleton = ({ title }: Readonly<{ title: string }>) => {
   return (
     <Section title={title}>
       <div className={styles.row}>

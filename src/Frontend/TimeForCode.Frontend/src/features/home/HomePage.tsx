@@ -9,7 +9,7 @@ import { PlatformImpact } from './PlatformImpact'
 
 const route = getRouteApi('/')
 
-export function HomePage() {
+export const HomePage = () => {
   const { featured, recent, popular, totals } = route.useLoaderData()
 
   return (

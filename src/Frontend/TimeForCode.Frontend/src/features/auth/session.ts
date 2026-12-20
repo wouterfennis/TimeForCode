@@ -15,7 +15,7 @@ export type SessionResult =
   | { status: 'error' }
 
 /** What to call the user: their GitHub login, or their id when there is none. */
-export function displayName({ login, userId }: SessionInfo): string {
+export const displayName = ({ login, userId }: SessionInfo): string => {
   return login ?? userId
 }
 
