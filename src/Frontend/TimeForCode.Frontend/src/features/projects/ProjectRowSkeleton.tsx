@@ -5,8 +5,10 @@ import styles from './ProjectRow.module.css'
 /** As many placeholder cards as fit next to each other on the widest page. */
 const placeholderCount = 4
 
+type ProjectRowSkeletonProps = Readonly<{ title: string }>
+
 /** A `ProjectRow` while its projects load. The page announces the loading itself, once. */
-export const ProjectRowSkeleton = ({ title }: Readonly<{ title: string }>) => {
+export const ProjectRowSkeleton = ({ title }: ProjectRowSkeletonProps) => {
   return (
     <Section title={title}>
       <div className={styles.row}>

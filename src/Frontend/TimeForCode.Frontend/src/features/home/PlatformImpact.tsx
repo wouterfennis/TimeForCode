@@ -6,8 +6,10 @@ import { formatCount } from '@/utils/numbers'
 import type { PlatformTotals } from './platformTotals'
 import { Stat } from './Stat'
 
+type PlatformImpactProps = Readonly<{ totals: Promise<PlatformTotals | undefined> }>
+
 /** The totals of the platform; nothing at all when there are none to show. */
-export const PlatformImpact = ({ totals }: Readonly<{ totals: Promise<PlatformTotals | undefined> }>) => {
+export const PlatformImpact = ({ totals }: PlatformImpactProps) => {
   const loaded = use(totals)
   if (!loaded) return null
   const { title, hours, organizations } = messages.home.impact
