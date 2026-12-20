@@ -57,6 +57,7 @@ const spotlightImage = () => screen.getByTestId('spotlight').querySelector('[dat
 const featured = () => screen.findByRole('list', { name: 'Featured projects' })
 
 afterEach(() => {
+  vi.restoreAllMocks()
   vi.unstubAllGlobals()
   sessionStorage.clear()
 })
@@ -156,6 +157,18 @@ describe('HomePage', () => {
     expect(screen.getByRole('list', { name: 'Featured projects' })).toBeInTheDocument()
     expect(screen.queryByTestId('card-skeleton')).not.toBeInTheDocument()
     expect(featuredRequests()).toBe(1)
+  })
+
+  it('loads the projects again when the visitor returns after a failure', async () => {
+    const answers = [new Response(null, { status: 500 }), listOf(3)]
+    stubApi({ projectList: () => answers.shift() ?? listOf(3) })
+    const { router } = await renderRoute('/')
+    await waitFor(() => expect(screen.queryByTestId('card-skeleton')).not.toBeInTheDocument())
+
+    await act(() => router.navigate({ to: '/projects' }))
+    await act(() => router.navigate({ to: '/' }))
+
+    expect(await featured()).toBeInTheDocument()
   })
 
   it('still loads the projects when the visitor left before they arrived', async () => {
@@ -266,6 +279,19 @@ describe('HomePage', () => {
 
     expect(screen.getByText('Hello, octocat')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Dismiss' })).not.toBeInTheDocument()
+  })
+
+  it('welcomes a new user when the browser blocks storage', async () => {
+    const blocked = () => {
+      throw new DOMException('Blocked', 'SecurityError')
+    }
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(blocked)
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(blocked)
+    stubApi({ session: () => signedIn(true) })
+
+    await renderRoute('/')
+
+    expect(await screen.findByText('Welcome to TimeForCode! Your account is ready.')).toBeInTheDocument()
   })
 
   it('does not welcome a user who signed in before', async () => {

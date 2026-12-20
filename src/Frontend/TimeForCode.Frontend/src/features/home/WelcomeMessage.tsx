@@ -2,20 +2,18 @@ import { useEffect, useState } from 'react'
 import { Toast } from '@/components/Toast'
 import { useSession } from '@/features/auth/sessionContext'
 import { messages } from '@/messages/en'
-
-/** Remembers for this browser tab that the welcome was shown: the session calls a user new for several minutes. */
-const shownKey = 'welcome-shown'
+import { rememberWelcomeShown, wasWelcomeShown } from './welcomeShown'
 
 /** Welcomes a user once, after their first sign-in. */
 export function WelcomeMessage() {
   const { state } = useSession()
   const isNewUser = state.status === 'signed-in' && state.session.isNewUser
-  const [shownBefore] = useState(() => sessionStorage.getItem(shownKey) !== null)
+  const [shownBefore] = useState(wasWelcomeShown)
   const [dismissed, setDismissed] = useState(false)
   const open = isNewUser && !shownBefore && !dismissed
 
   useEffect(() => {
-    if (open) sessionStorage.setItem(shownKey, 'true')
+    if (open) rememberWelcomeShown()
   }, [open])
 
   function dismiss() {

@@ -103,6 +103,9 @@ test('on a desktop, the featured projects fit next to each other and need no but
 })
 
 test('on any screen, the featured projects stay on one line', async ({ page }) => {
+  await page.route('**/api/donation/v1/Project?*', (route) =>
+    route.fulfill({ json: { projects: manyProjects, totalCount: 12, pageNumber: 1, pageSize: 30 } }),
+  )
   await page.goto('/')
   const cards = page.getByRole('list', { name: 'Featured projects' }).getByRole('article')
   await expect(cards.first()).toBeVisible()

@@ -15,9 +15,16 @@ const requestedCount = 30
 /** A project on the home page, with the time it has received still loading. */
 export type FeaturedProject = { project: ProjectSummary; impact: Promise<ProjectImpact | undefined> }
 
+/** Whether the projects could not be loaded the last time. */
+let projectsFailed = false
+
+/** Asks the router to load the page again after a failure, instead of keeping an empty page for a visitor who returns. */
+export const shouldReloadHome = () => projectsFailed || undefined
+
 /** The newest active projects; none when they cannot be loaded. */
 async function fetchHomeProjects(): Promise<ProjectSummary[]> {
   const result = await fetchProjects({ pageSize: requestedCount })
+  projectsFailed = result.status === 'error'
   return result.status === 'error' ? [] : result.projects
 }
 

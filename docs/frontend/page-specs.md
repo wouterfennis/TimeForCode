@@ -40,10 +40,9 @@ Keep these `data-testid` values; the E2E tests rely on them: `project-list`, `pr
 - A row scrolls sideways by touch, trackpad, keyboard focus or its two buttons; the buttons are hidden when all cards fit. Cards in a row show no hours, because each would need its own request. Their images load when they come near the visible part of the page.
 - The featured projects and the rows are left out when they are empty, and the totals while nobody has logged hours. When the Reporting API fails, the page shows without its numbers.
 - A card links to GitHub in a new tab until the project detail page exists. "List your project" and the links to Profile and the admin sign-in are added together with their pages.
-
 - Signed-in variant: greeting with the user name. Sign out is in the account menu of the header.
 - A new user (first login) sees a one-time welcome message that can be dismissed; it links to the profile once that page exists. The signal is `isNewUser` in the response of `GET /bff/session`; it is `true` for five minutes after the first sign-in (see [authentication flow](../authentication/authentication_flow_design.md#the-first-login-signal)).
-- The admin passkey sign-in is intentionally low-key (footer or a separate link), not a primary call to action.
+- Once it exists, the admin passkey sign-in is intentionally low-key (footer or a separate link), not a primary call to action.
 
 ## Project list — `/projects`
 

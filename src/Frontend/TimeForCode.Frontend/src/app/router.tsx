@@ -1,5 +1,5 @@
 import { createRootRoute, createRoute, createRouter, type RouterHistory } from '@tanstack/react-router'
-import { loadHome } from '@/features/home/homeData'
+import { loadHome, shouldReloadHome } from '@/features/home/homeData'
 import { HomePage } from '@/features/home/HomePage'
 import { loadProjects } from '@/features/projects/projects'
 import { messages } from '@/messages/en'
@@ -16,6 +16,7 @@ const homeRoute = createRoute({
   loader: loadHome,
   // A visitor who returns within five minutes sees the same projects at once, without loading them again.
   staleTime: 5 * 60 * 1000,
+  shouldReload: shouldReloadHome,
   component: HomePage,
 })
 

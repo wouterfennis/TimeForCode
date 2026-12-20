@@ -21,6 +21,7 @@ The host at `http://localhost:8084` (locally) serves the SPA and the browser-fac
 | `POST` | `/bff/admin/authentication/options` | ✅ | `200` with `{ ceremonyId, optionsJson }` for `navigator.credentials.get`; `400` when no passkey is registered |
 | `POST` | `/bff/admin/authentication` | ✅ | Body `{ credentialJson, ceremonyId }`; opens the admin session like the registration; `400` without a reason |
 | `*` | `/api/donation/{**rest}` | ✅ | Forwarded to the Donation API as `/api/{rest}` with the session bearer token; no `Cookie` header and no `Set-Cookie` pass |
+| `*` | `/api/reporting/{**rest}` | ✅ | Forwarded to the Reporting API as `/api/{rest}`, in the same way |
 | `*` | `/api/auth/v1/user{**rest}` | ✅ | Forwarded to the Authorization API user endpoints; every other `/api/auth/...` path is `404` |
 
 ---
