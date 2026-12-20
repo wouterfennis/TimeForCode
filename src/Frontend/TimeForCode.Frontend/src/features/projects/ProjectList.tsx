@@ -3,7 +3,9 @@ import { messages } from '@/messages/en'
 import { ProjectListItem } from './ProjectListItem'
 import type { ProjectsResult } from './projects'
 
-type ProjectListProps = Readonly<{ projects: Promise<ProjectsResult> }>
+interface ProjectListProps {
+  readonly projects: Promise<ProjectsResult>
+}
 
 /** The project list, or its empty or error state, once the projects have loaded. */
 export const ProjectList = ({ projects }: ProjectListProps) => {

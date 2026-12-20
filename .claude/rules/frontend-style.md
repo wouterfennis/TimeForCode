@@ -14,6 +14,21 @@ Comment a declaration only when its name and types do not say enough: why it is 
 
 Details: `docs/frontend/architecture.md` ("Comments above declarations"). The C# rule is in `.claude/rules/code-style.md`.
 
+## Functions
+
+Write functions as `const name = () => {}`, components, hooks and nested functions included. Older `function` declarations change when their code is next edited.
+
+## Types
+
+- **Component props**: an `interface XProps` with `readonly` members, in the component's own file. Never an inline type.
+- **A union such as `'eager' | 'lazy'`**: a named type. In the file itself when only that file uses it, in `<feature>.types.ts` when several files do.
+- **Values also needed at run time** (to loop over or to compare by name): an `as const` object with a type derived from it. An `enum` does not compile here (`erasableSyntaxOnly`).
+- **Other types**: name a type that is used more than once, has several fields or nests generics. Leave a simple one-off type inline, and write none where TypeScript infers it.
+
+## Settings
+
+Values that may change (addresses, API routes, storage keys, counts) go in a `<name>.settings.ts` next to the code that uses them. Texts go in `src/messages/en.ts`. A detail that explains one piece of code stays a constant beside it.
+
 ## Pages and bundle size
 
 A new lazy page (`*.lazy.ts` route file) adds an entry with its file pattern to `.size-limit.json`, so `npm run size` and the performance history report its size. The first load without React has a budget of 100 kB gzipped; check `npm run size` after adding a dependency or a component that the home page imports.

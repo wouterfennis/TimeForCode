@@ -7,7 +7,10 @@ import { messages } from '@/messages/en'
 import { FeaturedProjectItem } from './FeaturedProjectItem'
 import type { FeaturedProject } from './homeData'
 
-type FeaturedProjectsProps = Readonly<{ featured: Promise<FeaturedProject[]>; onAttention: (index: number) => void }>
+interface FeaturedProjectsProps {
+  readonly featured: Promise<FeaturedProject[]>
+  readonly onAttention: (index: number) => void
+}
 
 /** Shows nothing without projects. A card gets the attention from the pointer, the focus, or by being the only one in view. */
 export const FeaturedProjects = ({ featured, onAttention }: FeaturedProjectsProps) => {

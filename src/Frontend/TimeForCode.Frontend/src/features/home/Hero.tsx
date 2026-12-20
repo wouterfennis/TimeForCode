@@ -11,7 +11,9 @@ import { homeSettings } from './home.settings'
 import type { FeaturedProject } from './homeData'
 import { Spotlight } from './Spotlight'
 
-type HeroProps = Readonly<{ featured: Promise<FeaturedProject[]> }>
+interface HeroProps {
+  readonly featured: Promise<FeaturedProject[]>
+}
 
 export const Hero = ({ featured }: HeroProps) => {
   const [current, setCurrent] = useState(0)

@@ -1,6 +1,8 @@
 import styles from './Avatar.module.css'
 
-type AvatarProps = Readonly<{ name: string }>
+interface AvatarProps {
+  readonly name: string
+}
 
 /**
  * A user's picture: for now the first letter of their name, because the BFF's content security policy does not

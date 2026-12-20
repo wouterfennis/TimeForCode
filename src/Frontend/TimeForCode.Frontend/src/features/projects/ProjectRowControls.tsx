@@ -3,15 +3,19 @@ import { ChevronLeftIcon } from '@/components/icons/ChevronLeftIcon'
 import { ChevronRightIcon } from '@/components/icons/ChevronRightIcon'
 import { messages } from '@/messages/en'
 import styles from './ProjectRow.module.css'
+import type { ScrollDirection } from './projects.types'
 import { scrollRow } from './scrollRow'
 import { type RowRef, useRowEnds } from './useRowEnds'
 
-type ProjectRowControlsProps = Readonly<{ title: string; row: RowRef }>
+interface ProjectRowControlsProps {
+  readonly title: string
+  readonly row: RowRef
+}
 
 /** Hidden while all cards fit. At an end the buttons keep the focus, so they are not `disabled`. */
 export const ProjectRowControls = ({ title, row }: ProjectRowControlsProps) => {
   const { first, last } = useRowEnds(row)
-  const scroll = (direction: -1 | 1) => row.current && scrollRow(row.current, direction)
+  const scroll = (direction: ScrollDirection) => row.current && scrollRow(row.current, direction)
 
   return (
     <div className={styles.controls} data-all-visible={first && last}>

@@ -4,7 +4,9 @@ import { ProjectImpactFacts } from '@/features/projects/ProjectImpactFacts'
 import styles from './FeaturedProjectItem.module.css'
 import type { FeaturedProject } from './homeData'
 
-type FeaturedProjectItemProps = Readonly<FeaturedProject & { onAttention: () => void }>
+interface FeaturedProjectItemProps extends FeaturedProject {
+  readonly onAttention: () => void
+}
 
 export const FeaturedProjectItem = ({ project, impact, onAttention }: FeaturedProjectItemProps) => {
   return (

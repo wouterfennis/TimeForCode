@@ -1,7 +1,11 @@
 import type { ReactNode } from 'react'
 import styles from './Section.module.css'
 
-type SectionProps = Readonly<{ title: string; controls?: ReactNode; children: ReactNode }>
+interface SectionProps {
+  readonly title: string
+  readonly controls?: ReactNode
+  readonly children: ReactNode
+}
 
 export const Section = ({ title, controls, children }: SectionProps) => {
   return (
