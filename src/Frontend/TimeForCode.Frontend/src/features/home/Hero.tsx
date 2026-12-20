@@ -9,8 +9,7 @@ import styles from './Hero.module.css'
 import { type FeaturedProject, featuredCount } from './homeData'
 import { Spotlight } from './Spotlight'
 
-/** The top of the home page: what the platform is for and the featured projects, in front of the spotlight. */
-export function Hero({ featured }: Readonly<{ featured: Promise<FeaturedProject[]> }>) {
+export const Hero = ({ featured }: Readonly<{ featured: Promise<FeaturedProject[]> }>) => {
   const [current, setCurrent] = useState(0)
 
   return (

@@ -27,8 +27,7 @@ export function PrimaryButtonLink({ href, children }: Readonly<{ href: string; c
   )
 }
 
-/** The page's main next step, to another page of the app. */
-export function PrimaryPageLink({ to, children }: Readonly<{ to: LinkProps['to']; children: ReactNode }>) {
+export const PrimaryPageLink = ({ to, children }: Readonly<{ to: LinkProps['to']; children: ReactNode }>) => {
   return (
     <Link to={to} className={`${styles.button} ${styles.primary}`}>
       {children}

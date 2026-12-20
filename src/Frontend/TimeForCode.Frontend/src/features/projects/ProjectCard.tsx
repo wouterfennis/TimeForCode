@@ -9,7 +9,6 @@ import styles from './ProjectCard.module.css'
 import { type ImageLoading, ProjectImage } from './ProjectImage'
 import type { ProjectSummary } from './projects'
 
-/** The project to show, and anything to add below its facts. */
 type ProjectCardProps = Readonly<{
   project: ProjectSummary
   imageLoading?: ImageLoading
@@ -19,7 +18,7 @@ type ProjectCardProps = Readonly<{
 }>
 
 /** A project at a glance. Its only link covers the whole card and leads to GitHub until the detail page exists (#215). */
-export function ProjectCard({ project, imageLoading = 'lazy', onAttention, children }: ProjectCardProps) {
+export const ProjectCard = ({ project, imageLoading = 'lazy', onAttention, children }: ProjectCardProps) => {
   return (
     <article className={styles.card} style={{ '--language-colour': languageColour(project.language) } as CSSProperties}>
       <div className={styles.media}>

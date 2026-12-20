@@ -4,7 +4,7 @@ import createClient, { type Middleware } from 'openapi-fetch'
  * A client for one API. The generated paths are the API's own (`/api/v1/Project`); the front-end origin serves them
  * under `/api/<route>/` (the BFF), so the route is added per request.
  */
-export function createApiClient<Paths extends {}>(route: 'donation' | 'reporting') {
+export const createApiClient = <Paths extends {}>(route: 'donation' | 'reporting') => {
   const throughFrontendOrigin: Middleware = {
     onRequest({ request }) {
       const url = new URL(request.url)

@@ -2,7 +2,7 @@ import { type RefObject, useEffect, useState } from 'react'
 import { observeVisibleItems } from './observeVisibleItems'
 
 /** Whether the first and the last item of a scrolling row are in view. Both until it has been measured. */
-export function useRowEnds(row: RefObject<HTMLElement | null>) {
+export const useRowEnds = (row: RefObject<HTMLElement | null>) => {
   const [ends, setEnds] = useState({ first: true, last: true })
 
   useEffect(() => {

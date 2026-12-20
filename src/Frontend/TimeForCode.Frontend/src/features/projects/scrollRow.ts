@@ -1,5 +1,5 @@
 /** Scrolls a row past the cards that are fully in view, at least one, so a card cut off at the edge comes next. */
-export function scrollRow(row: HTMLElement, direction: -1 | 1) {
+export const scrollRow = (row: HTMLElement, direction: -1 | 1) => {
   const [first, second] = row.children
   if (!first || !second) return
 
