@@ -8,4 +8,16 @@
 .main {
   flex: 1 0 auto;
   padding-block: var(--space-6);
+  view-transition-name: page;
+}
+
+/* The new page fades in once the old one has faded out (src/styles/transitions.css); only after a navigation, not when the app opens. */
+.page {
+  transition: opacity var(--motion-primary) ease-out calc(var(--motion-primary) / 2);
+}
+
+@starting-style {
+  :root:active-view-transition .page {
+    opacity: 0;
+  }
 }

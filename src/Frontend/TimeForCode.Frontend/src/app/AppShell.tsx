@@ -1,4 +1,4 @@
-import { Outlet } from '@tanstack/react-router'
+import { Outlet, useRouterState } from '@tanstack/react-router'
 import { PageWidth } from '@/components/PageWidth'
 import { PaperPlanes } from '@/components/PaperPlanes'
 import { SkipLink } from '@/components/SkipLink'
@@ -12,13 +12,16 @@ const mainId = 'main'
 
 /** The frame around every page. Only `main` changes on a navigation. */
 export function AppShell() {
+  // The page on screen: changes together with the outlet, so each page gets a new element to fade in.
+  const page = useRouterState({ select: (state) => state.matches.at(-1)?.pathname })
+
   return (
     <div className={styles.shell}>
       <SkipLink targetId={mainId} />
       <PaperPlanes />
       <AppHeader />
       <main id={mainId} tabIndex={-1} className={styles.main}>
-        <PageWidth>
+        <PageWidth key={page} className={styles.page}>
           <Outlet />
         </PageWidth>
       </main>

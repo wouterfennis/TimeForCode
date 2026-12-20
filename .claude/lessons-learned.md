@@ -53,3 +53,24 @@ Before adding an entry, check whether it belongs in a rule (`.claude/rules/`), a
 - **Lesson:** A `//` comment directly above a type or member fails the build (analyzer `TFC0001`, `src/Shared/TimeForCode.Shared.Analyzers`, wired in through `Directory.Build.props`). Use `/// <summary>`; `//` stays for bodies, `TODO` markers and comments separated by a blank line. Rule text: `.claude/rules/code-style.md`.
 - **Why:** `//` comments do not show in IDE tooltips or generated docs, and the code base mixed both styles. Without `GenerateDocumentationFile` Roslyn lexes `///` lines as plain single-line comments, so a syntax-based check must tell them apart by text (`///` but not `////`); a test that parses with default options hides this.
 - **How to apply:** When the analyzer fails a build, convert the comment to an XML doc (escape `<`, `>`, `&`); never suppress the rule. Parse analyzer test samples with `DocumentationMode.None`.
+
+### Split a foundation PR and keep extra ideas out of it
+
+- **Date / issue:** 2026-12-19 / #211
+- **Lesson:** One PR carried styling, shell, E2E and performance, plus a performance history page and menus that the issue did not ask for.
+- **Why:** PR #257 grew to 88 files and about 2,400 added lines without the lockfile, and was approved without inline comments. A diff that size is hard to review closely.
+- **How to apply:** When an issue has parts that work on their own, propose one PR per part in the plan. Put ideas that come up during the work in a new issue, also when the PR is already open.
+
+### Get an explicit answer to open decisions before merging
+
+- **Date / issue:** 2026-12-19 / #211
+- **Lesson:** An approval does not answer the questions under "Needs your decision" in a PR description. Ask for a written answer to each one before the merge.
+- **Why:** PR #257 was merged with no written reply on the `performance-data` branch (CI write access) or on Lighthouse in PR CI, which #211 had excluded. Both are live without a recorded decision.
+- **How to apply:** Before merging, check that each question has a reply; record the outcome in the issue, and in an ADR where one was promised.
+
+### Measure a large front-end dependency before building on it
+
+- **Date / issue:** 2026-12-19 / #211
+- **Lesson:** Try a router or similar library in a minimal build and run `npm run size` before writing code around it.
+- **Why:** The shell was built on React Router, which brought the initial JS to 105.7 kB against the 100 kB budget of that time; two days later it was rewritten for TanStack Router.
+- **How to apply:** When a plan adds a runtime dependency to the first load, compare the candidates on gzipped size and type safety first, and note the numbers in the plan or ADR.
