@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { axeViolations } from './accessibility.ts'
 
-/** Twelve projects, so the page has more than it shows, whatever the stack contains. */
+/** Twelve projects, so a row holds more cards than fit, whatever the stack contains. */
 const manyProjects = Array.from({ length: 12 }, (_, index) => ({
   id: `p${index + 1}`,
   name: `project-${index + 1}`,
@@ -20,6 +20,37 @@ for (const width of [320, 1280]) {
     await expect(page.getByRole('list', { name: 'Featured projects' }).getByRole('article').first()).toBeVisible()
     await expect(page.getByRole('link', { name: 'Browse projects' })).toBeVisible()
     expect(await axeViolations(page)).toEqual([])
+  })
+}
+
+for (const { width, cutOff } of [
+  { width: 320, cutOff: 1 },
+  { width: 1280, cutOff: 3 },
+]) {
+  test(`at ${width} px wide, a visitor scrolls through a row of projects with the buttons`, async ({ page }) => {
+    // Scrolls at once, so the checks see where the row ends up and not what passes by.
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ width, height: 800 })
+    await page.route('**/api/donation/v1/Project?*', (route) =>
+      route.fulfill({ json: { projects: manyProjects, totalCount: 12, pageNumber: 1, pageSize: 30 } }),
+    )
+    await page.goto('/')
+    const cards = page.getByRole('list', { name: 'Recently added' }).getByRole('article')
+    const previous = page.getByRole('button', { name: 'Previous in Recently added' })
+    const next = page.getByRole('button', { name: 'Next in Recently added' })
+    await expect(previous).toBeDisabled()
+
+    await next.click()
+    await expect(cards.first()).not.toBeInViewport()
+    await expect(previous).toBeEnabled()
+    // The card that was cut off at the edge is now the first one, not skipped.
+    await expect(cards.nth(cutOff)).toBeInViewport({ ratio: 0.9 })
+
+    await cards.last().getByRole('link').focus()
+    await expect(cards.last()).toBeInViewport({ ratio: 0.9 })
+    await expect(next).toBeDisabled()
+    expect(await axeViolations(page)).toEqual([])
+    expect(await page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth')).toBe(true)
   })
 }
 
@@ -71,12 +102,13 @@ test('on any screen, the featured projects stay on one line', async ({ page }) =
 test.describe('on a touch screen', () => {
   test.use({ viewport: { width: 360, height: 800 }, hasTouch: true, isMobile: true })
 
-  test('the featured projects can also be scrolled with the buttons', async ({ page }) => {
+  test('rows can also be scrolled with the buttons', async ({ page }) => {
     await page.route('**/api/donation/v1/Project?*', (route) =>
       route.fulfill({ json: { projects: manyProjects, totalCount: 12, pageNumber: 1, pageSize: 30 } }),
     )
     await page.goto('/')
 
     await expect(page.getByRole('button', { name: 'Next in Featured projects' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Next in Recently added' })).toBeVisible()
   })
 })

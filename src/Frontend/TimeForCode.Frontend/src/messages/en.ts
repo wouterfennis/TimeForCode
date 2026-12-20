@@ -17,6 +17,8 @@ export const messages = {
     intro: 'Find a project worth supporting and help it with your time.',
     browse: 'Browse projects',
     featured: 'Featured projects',
+    recent: 'Recently added',
+    popular: 'Popular on GitHub',
   },
   session: {
     loading: 'Checking your sign-in…',

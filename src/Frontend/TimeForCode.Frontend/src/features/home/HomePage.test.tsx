@@ -40,8 +40,8 @@ function stubApi({
   return fetchMock
 }
 
-/** The first page of the list for a platform with `count` projects, cut to the three the page asks for. */
-const listOf = (count: number) => Response.json({ projects: projects(count).slice(0, 3), totalCount: count, pageNumber: 1, pageSize: 3 })
+/** The first page of the list for a platform with `count` projects, cut to the thirty the page asks for. */
+const listOf = (count: number) => Response.json({ projects: projects(count).slice(0, 30), totalCount: count, pageNumber: 1, pageSize: 30 })
 
 /** The image the spotlight shows now. */
 const spotlightImage = () => screen.getByTestId('spotlight').querySelector('[data-position="current"] img')!.getAttribute('src')
@@ -65,7 +65,39 @@ describe('HomePage', () => {
       expect.stringContaining('acme/project-3'),
     ])
     const urls = fetchMock.mock.calls.map(([input]) => (input instanceof Request ? input.url : String(input)))
-    expect(urls).toContain(`${window.location.origin}/api/donation/v1/Project?pageSize=3`)
+    expect(urls).toContain(`${window.location.origin}/api/donation/v1/Project?pageSize=30`)
+  })
+
+  it('shows the next eight projects as recently added, with images that load when they come near', async () => {
+    stubApi({ projectList: () => listOf(12) })
+
+    await renderRoute('/')
+
+    const cards = within(await screen.findByRole('list', { name: 'Recently added' })).getAllByRole('article')
+    expect(cards).toHaveLength(8)
+    expect(cards[0]).toHaveTextContent('acme/project-4')
+    expect(cards[0]!.querySelector('img')).toHaveAttribute('loading', 'lazy')
+  })
+
+  it('shows the remaining projects with stars as popular, the most stars first', async () => {
+    const stars = [9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 5, 0, 70]
+    const list = projects(14).map((project, index) => ({ ...project, stargazersCount: stars[index] }))
+    stubApi({ projectList: () => Response.json({ projects: list, totalCount: 14, pageNumber: 1, pageSize: 30 }) })
+
+    await renderRoute('/')
+
+    const names = within(await screen.findByRole('list', { name: 'Popular on GitHub' })).getAllByRole('heading', { level: 3 })
+    expect(names.map((name) => name.textContent)).toEqual([expect.stringContaining('acme/project-14'), expect.stringContaining('acme/project-12')])
+  })
+
+  it('shows no rows when the spotlight has all projects', async () => {
+    stubApi({ projectList: () => listOf(3) })
+
+    await renderRoute('/')
+    await featured()
+
+    expect(screen.queryByRole('heading', { name: 'Recently added' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Popular on GitHub' })).not.toBeInTheDocument()
   })
 
   it.each([
@@ -100,14 +132,14 @@ describe('HomePage', () => {
     await renderRoute('/')
 
     expect(within(screen.getByRole('main')).getByRole('status')).toHaveTextContent('Loading projects…')
-    expect(screen.getAllByTestId('card-skeleton')).toHaveLength(3)
+    expect(screen.getAllByTestId('card-skeleton')).toHaveLength(7)
   })
 
   it('shows the same projects at once, without a new request, when the visitor returns', async () => {
     const fetchMock = stubApi()
     const { router } = await renderRoute('/')
     await featured()
-    const featuredRequests = () => fetchMock.mock.calls.filter(([input]) => input instanceof Request && input.url.includes('pageSize=3')).length
+    const featuredRequests = () => fetchMock.mock.calls.filter(([input]) => input instanceof Request && input.url.includes('pageSize=30')).length
 
     await act(() => router.navigate({ to: '/projects' }))
     await act(() => router.navigate({ to: '/' }))
