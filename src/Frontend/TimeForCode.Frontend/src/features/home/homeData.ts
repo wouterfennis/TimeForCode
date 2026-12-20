@@ -1,7 +1,6 @@
 import { fetchProjectImpact, type ProjectImpact } from '@/features/projects/projectImpact'
 import { fetchProjects, type ProjectSummary } from '@/features/projects/projects'
-
-export const featuredCount = 3
+import { homeSettings } from './home.settings'
 
 export type FeaturedProject = { project: ProjectSummary; impact: Promise<ProjectImpact | undefined> }
 
@@ -12,7 +11,7 @@ export const shouldReloadHome = () => projectsFailed || undefined
 
 /** The newest active projects; none when they cannot be loaded. */
 const fetchHomeProjects = async (): Promise<ProjectSummary[]> => {
-  const result = await fetchProjects({ pageSize: featuredCount })
+  const result = await fetchProjects({ pageSize: homeSettings.featuredCount })
   projectsFailed = result.status === 'error'
   return result.status === 'error' ? [] : result.projects
 }
@@ -24,6 +23,6 @@ const fetchHomeProjects = async (): Promise<ProjectSummary[]> => {
 export const loadHome = () => {
   const projects = fetchHomeProjects()
   return {
-    featured: projects.then((all) => all.slice(0, featuredCount).map((project) => ({ project, impact: fetchProjectImpact(project.id) }))),
+    featured: projects.then((all) => all.slice(0, homeSettings.featuredCount).map((project) => ({ project, impact: fetchProjectImpact(project.id) }))),
   }
 }

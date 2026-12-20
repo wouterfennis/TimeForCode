@@ -6,7 +6,8 @@ import { ProjectGridSkeleton } from '@/features/projects/ProjectGridSkeleton'
 import { messages } from '@/messages/en'
 import { FeaturedProjects } from './FeaturedProjects'
 import styles from './Hero.module.css'
-import { type FeaturedProject, featuredCount } from './homeData'
+import { homeSettings } from './home.settings'
+import type { FeaturedProject } from './homeData'
 import { Spotlight } from './Spotlight'
 
 type HeroProps = Readonly<{ featured: Promise<FeaturedProject[]> }>
@@ -27,7 +28,7 @@ export const Hero = ({ featured }: HeroProps) => {
             fallback={
               <Section title={messages.home.featured}>
                 <output className="visually-hidden">{messages.projects.loading}</output>
-                <ProjectGridSkeleton count={featuredCount} />
+                <ProjectGridSkeleton count={homeSettings.featuredCount} />
               </Section>
             }
           >
