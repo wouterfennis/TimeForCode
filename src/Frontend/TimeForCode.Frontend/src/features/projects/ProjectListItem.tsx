@@ -1,7 +1,9 @@
 import type { ProjectSummary } from './projects'
 
+type ProjectListItemProps = Readonly<{ project: ProjectSummary }>
+
 /** One project in the list. */
-export function ProjectListItem({ project }: Readonly<{ project: ProjectSummary }>) {
+export const ProjectListItem = ({ project }: ProjectListItemProps) => {
   return (
     <li>
       <a href={project.githubUrl}>{project.fullName}</a>

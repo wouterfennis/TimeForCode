@@ -11,7 +11,7 @@ type PageProps = Readonly<{
 }>
 
 /** The frame every page shares: its document title and its main heading, which receives the focus after a navigation. */
-export function Page({ title, heading = title, children }: PageProps) {
+export const Page = ({ title, heading = title, children }: PageProps) => {
   return (
     <>
       <title>{title ? messages.pageTitle(title) : messages.title}</title>

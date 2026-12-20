@@ -3,7 +3,7 @@ import { Hero } from './Hero'
 
 const route = getRouteApi('/')
 
-export function HomePage() {
+export const HomePage = () => {
   const { featured } = route.useLoaderData()
 
   return <Hero featured={featured} />

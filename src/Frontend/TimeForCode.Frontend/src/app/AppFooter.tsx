@@ -6,7 +6,7 @@ import styles from './AppFooter.module.css'
 const repositoryUrl = 'https://github.com/wouterfennis/TimeForCode'
 
 /** The page footer, with the link to the source code. */
-export function AppFooter() {
+export const AppFooter = () => {
   return (
     <footer className={styles.footer}>
       <PageWidth className={styles.content}>

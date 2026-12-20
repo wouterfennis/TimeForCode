@@ -6,7 +6,7 @@ import { signInUrl } from './session'
 import { useSession } from './sessionContext'
 
 /** Sign-in button for visitors; the account menu (name and sign-out) once signed in. */
-export function SessionControls() {
+export const SessionControls = () => {
   const currentPage = useLocation({ select: (location) => location.href })
   const { state, signOut, signOutFailed } = useSession()
 

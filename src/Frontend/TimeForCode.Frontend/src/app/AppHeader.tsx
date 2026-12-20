@@ -19,7 +19,7 @@ const menuId = 'site-menu'
  * The sticky page header: the logo (home link), the main navigation and the session controls.
  * Below 40em the logo shrinks to the mark; below 32em the navigation moves into a menu behind a button.
  */
-export function AppHeader() {
+export const AppHeader = () => {
   const { open, toggle, buttonRef, rootRef } = useDisclosure()
 
   return (
