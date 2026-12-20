@@ -10,7 +10,11 @@ import styles from './AccountMenu.module.css'
 /** The id that ties the account button to its menu. */
 const menuId = 'account-menu'
 
-type AccountMenuProps = Readonly<{ session: SessionInfo; signOutFailed: boolean; onSignOut: () => void }>
+interface AccountMenuProps {
+  readonly session: SessionInfo
+  readonly signOutFailed: boolean
+  readonly onSignOut: () => void
+}
 
 /** The signed-in user in the header: a button with their initial that opens a menu with their name and the sign-out. */
 export const AccountMenu = ({
