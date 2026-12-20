@@ -1,3 +1,4 @@
+import { Link, type LinkProps } from '@tanstack/react-router'
 import type { ComponentProps, ReactNode } from 'react'
 import styles from './Button.module.css'
 
@@ -23,5 +24,14 @@ export function PrimaryButtonLink({ href, children }: Readonly<{ href: string; c
     <a href={href} className={`${styles.button} ${styles.primary}`}>
       {children}
     </a>
+  )
+}
+
+/** The page's main next step, to another page of the app. */
+export function PrimaryPageLink({ to, children }: Readonly<{ to: LinkProps['to']; children: ReactNode }>) {
+  return (
+    <Link to={to} className={`${styles.button} ${styles.primary}`}>
+      {children}
+    </Link>
   )
 }

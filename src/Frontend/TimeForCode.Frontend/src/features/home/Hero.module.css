@@ -1,0 +1,34 @@
+.hero {
+  position: relative;
+}
+
+.content {
+  position: relative;
+  padding: var(--space-6) var(--space-4);
+}
+
+.content > h1,
+.lead {
+  max-width: 30rem;
+}
+
+.lead {
+  margin-bottom: var(--space-5);
+  font-size: var(--text-lg);
+}
+
+@media (width >= 48em) {
+  .content {
+    padding: var(--space-6);
+  }
+}
+
+@media (width >= 60em) {
+  .content {
+    padding: var(--space-7) var(--space-6) var(--space-6);
+  }
+
+  .content > h1 {
+    font-size: var(--text-3xl);
+  }
+}

@@ -1,0 +1,69 @@
+/* A scrolling box cuts off what sticks out, so the padding leaves room for a card to lift; the margins take the room back. */
+.row {
+  display: grid;
+  grid-auto-columns: min(85%, 18rem);
+  grid-auto-flow: column;
+  gap: var(--space-5);
+  margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-4)) calc(-1 * var(--space-6));
+  padding: var(--space-5) var(--space-4) var(--space-6);
+  overflow-x: auto;
+  list-style: none;
+  scroll-padding-inline: var(--space-4);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.row > * {
+  scroll-snap-align: start;
+}
+
+/* Taller than the heading, without making its line higher; above the room the row takes for its cards. */
+.controls {
+  position: relative;
+  display: flex;
+  margin: calc(-1 * var(--space-2));
+  margin-left: 0;
+}
+
+.controls[data-all-visible='true'] {
+  visibility: hidden;
+}
+
+/* Square, so the heading beside them fits on one line on a phone. */
+.controls > button {
+  justify-content: center;
+  width: 2.75rem;
+  padding: 0;
+}
+
+.controls > [aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .row {
+    scroll-behavior: smooth;
+  }
+}
+
+/* The featured projects: always one line. One card at a time until all three fit, so the card in view is clear. */
+.grid {
+  composes: row;
+  grid-auto-columns: 85%;
+}
+
+@media (width >= 48em) {
+  .grid {
+    grid-auto-columns: 60%;
+  }
+}
+
+@media (width >= 64em) {
+  .grid {
+    grid-auto-columns: calc((100% - 2 * var(--space-5)) / 3);
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+}
