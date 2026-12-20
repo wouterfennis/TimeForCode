@@ -16,12 +16,12 @@ export function FeaturedProjects({ featured, onAttention }: FeaturedProjectsProp
   const list = useRef<HTMLUListElement>(null)
 
   useEffect(() => {
-    if (!list.current) return
+    if (projects.length === 0 || !list.current) return
     return observeVisibleItems(list.current, (visible) => {
       const [only] = visible
       if (only !== undefined && visible.size === 1) onAttention(only)
     })
-  }, [onAttention])
+  }, [projects, onAttention])
 
   if (projects.length === 0) return null
 

@@ -14,8 +14,8 @@ const homeRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
   loader: loadHome,
-  // A visitor who returns within five minutes sees the same projects at once, without loading them again.
-  staleTime: 5 * 60 * 1000,
+  // A visitor who returns sees the same projects at once; they never change or disappear while the visitor looks at them.
+  staleTime: Infinity,
   shouldReload: shouldReloadHome,
   component: HomePage,
 })

@@ -80,3 +80,24 @@ test.describe('on a touch screen', () => {
     await expect(page.getByRole('button', { name: 'Next in Featured projects' })).toBeVisible()
   })
 })
+
+test('the spotlight also follows projects that loaded on a second try', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 320, height: 800 })
+  let isDown = true
+  await page.route('**/api/donation/v1/Project?*', (route) =>
+    isDown
+      ? route.fulfill({ status: 500 })
+      : route.fulfill({ json: { projects: manyProjects, totalCount: 12, pageNumber: 1, pageSize: 30 } }),
+  )
+  await page.goto('/')
+  await expect(page.getByTestId('card-skeleton')).toHaveCount(0)
+
+  isDown = false
+  await page.getByRole('link', { name: 'Browse projects' }).click()
+  await expect(page).toHaveURL(/\/projects$/)
+  await page.getByRole('link', { name: 'TimeForCode' }).click()
+  await page.getByRole('button', { name: 'Next in Featured projects' }).click()
+
+  await expect(page.getByTestId('spotlight').locator('[data-position]').nth(1)).toHaveAttribute('data-position', 'current')
+})

@@ -48,7 +48,14 @@ const spotlightImage = () => screen.getByTestId('spotlight').querySelector('[dat
 
 const featured = () => screen.findByRole('list', { name: 'Featured projects' })
 
+/** Moves the clock forward, for what the router remembers. */
+function passTime(minutes: number) {
+  const later = Date.now() + minutes * 60 * 1000
+  vi.spyOn(Date, 'now').mockReturnValue(later)
+}
+
 afterEach(() => {
+  vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
 
@@ -115,6 +122,23 @@ describe('HomePage', () => {
     expect(screen.getByRole('list', { name: 'Featured projects' })).toBeInTheDocument()
     expect(screen.queryByTestId('card-skeleton')).not.toBeInTheDocument()
     expect(featuredRequests()).toBe(1)
+  })
+
+  it('keeps the projects on the page when the visitor returns after a while and the API fails', async () => {
+    const answers = [listOf(3)]
+    const fetchMock = stubApi({ projectList: () => answers.shift() ?? new Response(null, { status: 500 }) })
+    const { router } = await renderRoute('/')
+    const cards = await featured()
+    expect(cards).toBeInTheDocument()
+
+    await act(() => router.navigate({ to: '/projects' }))
+    const requests = fetchMock.mock.calls.length
+    passTime(60)
+    await act(() => router.navigate({ to: '/' }))
+    await act(async () => {})
+
+    expect(screen.getByRole('list', { name: 'Featured projects' })).toBeInTheDocument()
+    expect(fetchMock.mock.calls).toHaveLength(requests)
   })
 
   it('loads the projects again when the visitor returns after a failure', async () => {
