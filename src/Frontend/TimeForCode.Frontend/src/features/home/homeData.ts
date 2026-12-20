@@ -1,14 +1,8 @@
 import { fetchProjectImpact, type ProjectImpact } from '@/features/projects/projectImpact'
 import { fetchProjects, type ProjectSummary } from '@/features/projects/projects'
+import { homeSettings } from './home.settings'
 import { fetchPlatformTotals } from './platformTotals'
 import { popularProjects } from './popularProjects'
-
-export const featuredCount = 3
-
-const rowCount = 8
-
-/** How many projects the page asks for: enough to choose the popular ones from. */
-const requestedCount = 30
 
 export type FeaturedProject = { project: ProjectSummary; impact: Promise<ProjectImpact | undefined> }
 
@@ -19,7 +13,7 @@ export const shouldReloadHome = () => projectsFailed || undefined
 
 /** The newest active projects; none when they cannot be loaded. */
 const fetchHomeProjects = async (): Promise<ProjectSummary[]> => {
-  const result = await fetchProjects({ pageSize: requestedCount })
+  const result = await fetchProjects({ pageSize: homeSettings.requestedCount })
   projectsFailed = result.status === 'error'
   return result.status === 'error' ? [] : result.projects
 }
@@ -31,11 +25,11 @@ const fetchHomeProjects = async (): Promise<ProjectSummary[]> => {
  */
 export const loadHome = () => {
   const projects = fetchHomeProjects()
-  const recentEnd = featuredCount + rowCount
+  const recentEnd = homeSettings.featuredCount + homeSettings.rowCount
   return {
-    featured: projects.then((all) => all.slice(0, featuredCount).map((project) => ({ project, impact: fetchProjectImpact(project.id) }))),
-    recent: projects.then((all) => all.slice(featuredCount, recentEnd)),
-    popular: projects.then((all) => popularProjects(all.slice(recentEnd), rowCount)),
+    featured: projects.then((all) => all.slice(0, homeSettings.featuredCount).map((project) => ({ project, impact: fetchProjectImpact(project.id) }))),
+    recent: projects.then((all) => all.slice(homeSettings.featuredCount, recentEnd)),
+    popular: projects.then((all) => popularProjects(all.slice(recentEnd), homeSettings.rowCount)),
     totals: fetchPlatformTotals(),
   }
 }
