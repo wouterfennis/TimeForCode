@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axeViolations } from '../../../tests/axe'
 import { renderRoute } from '../../../tests/renderRoute'
 
-/** Active projects as the Donation API returns them. */
 const projects = (count: number) =>
   Array.from({ length: count }, (_, index) => ({
     id: `p${index + 1}`,
@@ -21,7 +20,6 @@ const signedOut = () => new Response(null, { status: 401 })
 
 const impact = { hoursReceived: 20, hoursLogged: 5, progressPercentage: 25, donorCount: 1, contributorCount: 1 }
 
-/** The answers a test can replace. */
 type Answers = {
   projectList?: () => Response | Promise<Response>
   summary?: () => Response
@@ -30,12 +28,12 @@ type Answers = {
 }
 
 /** Answers the API calls of the home page; returns the mock, so a test can see what was requested. */
-function stubApi({
+const stubApi = ({
   projectList = () => listOf(3),
   summary = () => Response.json(impact),
   statistics = () => Response.json({ totalHoursLogged: 20, organizationsSupported: 2 }),
   session = signedOut,
-}: Answers = {}) {
+}: Answers = {}) => {
   const fetchMock = vi.fn<(input: RequestInfo | URL) => Promise<Response>>((input) => {
     const { pathname } = new URL(input instanceof Request ? input.url : String(input), window.location.origin)
     if (pathname === '/api/donation/v1/Project') return Promise.resolve(projectList())
@@ -51,13 +49,11 @@ function stubApi({
 /** The first page of the list for a platform with `count` projects, cut to the thirty the page asks for. */
 const listOf = (count: number) => Response.json({ projects: projects(count).slice(0, 30), totalCount: count, pageNumber: 1, pageSize: 30 })
 
-/** The image the spotlight shows now. */
 const spotlightImage = () => screen.getByTestId('spotlight').querySelector('[data-position="current"] img')!.getAttribute('src')
 
 const featured = () => screen.findByRole('list', { name: 'Featured projects' })
 
-/** Moves the clock forward, for what the router remembers. */
-function passTime(minutes: number) {
+const passTime = (minutes: number) => {
   const later = Date.now() + minutes * 60 * 1000
   vi.spyOn(Date, 'now').mockReturnValue(later)
 }

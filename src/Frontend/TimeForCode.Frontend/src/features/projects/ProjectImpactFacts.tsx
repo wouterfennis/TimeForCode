@@ -4,7 +4,7 @@ import { messages } from '@/messages/en'
 import type { ProjectImpact } from './projectImpact'
 
 /** The time a project has received, once loaded; nothing when there is none to show. */
-export function ProjectImpactFacts({ impact }: Readonly<{ impact: Promise<ProjectImpact | undefined> }>) {
+export const ProjectImpactFacts = ({ impact }: Readonly<{ impact: Promise<ProjectImpact | undefined> }>) => {
   const loaded = use(impact)
   if (!loaded) return null
 

@@ -2,7 +2,6 @@ import { act } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderRoute } from '../../tests/renderRoute'
 
-/** What the router passes to the browser's View Transitions API. */
 type TransitionOptions = { update: () => Promise<void>; types: string[] }
 
 const startViewTransition = vi.fn<(options: TransitionOptions) => { updateCallbackDone: Promise<void> }>((options) => ({ updateCallbackDone: options.update() }))

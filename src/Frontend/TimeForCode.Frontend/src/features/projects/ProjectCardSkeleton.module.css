@@ -30,7 +30,6 @@
   height: calc(var(--text-lg) * var(--leading-heading));
 }
 
-/* Two or three lines of text. */
 .description {
   height: calc(var(--text-md) * var(--leading-body) * 3);
 }

@@ -7,8 +7,8 @@ import styles from './ProjectRow.module.css'
 import { scrollRow } from './scrollRow'
 import { useRowEnds } from './useRowEnds'
 
-/** Buttons that scroll a row by the cards in view; hidden while all its cards fit. At an end they keep the focus, so they are not `disabled`. */
-export function ProjectRowControls({ title, row }: Readonly<{ title: string; row: RefObject<HTMLElement | null> }>) {
+/** Hidden while all cards fit. At an end the buttons keep the focus, so they are not `disabled`. */
+export const ProjectRowControls = ({ title, row }: Readonly<{ title: string; row: RefObject<HTMLElement | null> }>) => {
   const { first, last } = useRowEnds(row)
   const scroll = (direction: -1 | 1) => row.current && scrollRow(row.current, direction)
 

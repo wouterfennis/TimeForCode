@@ -22,7 +22,6 @@ const languageColours = new Map([
   ['Vue', '#41b883'],
 ])
 
-/** The GitHub colour of a language; undefined when there is no language or its colour is not listed. */
-export function languageColour(language?: string | null): string | undefined {
+export const languageColour = (language?: string | null): string | undefined => {
   return language ? languageColours.get(language) : undefined
 }

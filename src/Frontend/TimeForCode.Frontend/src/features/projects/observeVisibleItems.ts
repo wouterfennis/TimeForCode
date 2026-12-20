@@ -2,7 +2,7 @@
 const visibleShare = 0.9
 
 /** Reports which items of a row are in view, now and after every change; returns how to stop. */
-export function observeVisibleItems(row: HTMLElement, onChange: (visible: ReadonlySet<number>) => void) {
+export const observeVisibleItems = (row: HTMLElement, onChange: (visible: ReadonlySet<number>) => void) => {
   const items = [...row.children]
   const visible = new Set<number>()
   const observer = new IntersectionObserver(

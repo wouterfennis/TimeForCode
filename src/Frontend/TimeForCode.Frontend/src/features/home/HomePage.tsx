@@ -7,10 +7,8 @@ import { Hero } from './Hero'
 import { HowItWorks } from './HowItWorks'
 import { PlatformImpact } from './PlatformImpact'
 
-/** The route this page belongs to, for its typed loader data. */
 const route = getRouteApi('/')
 
-/** The home page: what the platform is for, then rows of projects in turn with how it works and what it has achieved. */
 export function HomePage() {
   const { featured, recent, popular, totals } = route.useLoaderData()
 
