@@ -13,7 +13,7 @@ import { RouteAnnouncer } from './RouteAnnouncer'
 const mainId = 'main'
 
 /** The frame around every page. Only `main` changes on a navigation. */
-export function AppShell() {
+export const AppShell = () => {
   // The page on screen: changes together with the outlet, so each page gets a new element to fade in.
   const page = useRouterState({ select: (state) => state.matches.at(-1)?.pathname })
 

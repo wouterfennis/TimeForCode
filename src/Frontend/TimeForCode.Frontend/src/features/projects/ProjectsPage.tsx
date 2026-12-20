@@ -8,7 +8,7 @@ import { ProjectList } from './ProjectList'
 const route = getRouteApi('/projects')
 
 /** The public project list, at /projects. */
-export function ProjectsPage() {
+export const ProjectsPage = () => {
   const { projects } = route.useLoaderData()
 
   return (
