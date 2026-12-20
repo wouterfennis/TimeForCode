@@ -3,8 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderRoute } from '../../tests/renderRoute'
 
 type TransitionOptions = { update: () => Promise<void>; types: string[] }
+type StartViewTransition = (options: TransitionOptions) => { updateCallbackDone: Promise<void> }
 
-const startViewTransition = vi.fn<(options: TransitionOptions) => { updateCallbackDone: Promise<void> }>((options) => ({ updateCallbackDone: options.update() }))
+const startViewTransition = vi.fn<StartViewTransition>((options) => ({ updateCallbackDone: options.update() }))
 
 beforeEach(() => {
   startViewTransition.mockClear()
