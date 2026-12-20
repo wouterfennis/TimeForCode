@@ -1,0 +1,47 @@
+window.BENCHMARK_DATA = {
+  "lastUpdate": 1797758908435,
+  "repoUrl": "https://github.com/wouterfennis/TimeForCode",
+  "entries": {
+    "Bundle size (gzip)": [
+      {
+        "commit": {
+          "author": {
+            "email": "31688719+lucieneu@users.noreply.github.com",
+            "name": "Lucien Krijnen",
+            "username": "lucieneu"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "03b05b1ce90bae875a6a0c97bd4b8cf1e79b366b",
+          "message": "feat(frontend): foundation for the Phase 1 pages: tokens, app shell, routing, E2E and performance budgets (#211) (#257)\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>\nCo-authored-by: Wouter <9861966+wouterfennis@users.noreply.github.com>",
+          "timestamp": "2026-12-19T15:26:39+01:00",
+          "tree_id": "af32093e093388bf3b94ec11279649a99aefb9ac",
+          "url": "https://github.com/wouterfennis/TimeForCode/commit/03b05b1ce90bae875a6a0c97bd4b8cf1e79b366b"
+        },
+        "date": 1797758907950,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "React (cached between releases)",
+            "value": 67.03,
+            "unit": "kB"
+          },
+          {
+            "name": "First load without React (shell, router, home page)",
+            "value": 34.9,
+            "unit": "kB"
+          },
+          {
+            "name": "Projects page",
+            "value": 0.7,
+            "unit": "kB"
+          }
+        ]
+      }
+    ]
+  }
+}
