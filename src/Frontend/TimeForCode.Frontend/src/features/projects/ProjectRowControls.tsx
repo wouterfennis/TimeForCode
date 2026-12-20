@@ -1,14 +1,15 @@
-import type { RefObject } from 'react'
 import { Button } from '@/components/Button'
 import { ChevronLeftIcon } from '@/components/icons/ChevronLeftIcon'
 import { ChevronRightIcon } from '@/components/icons/ChevronRightIcon'
 import { messages } from '@/messages/en'
 import styles from './ProjectRow.module.css'
 import { scrollRow } from './scrollRow'
-import { useRowEnds } from './useRowEnds'
+import { type RowRef, useRowEnds } from './useRowEnds'
+
+type ProjectRowControlsProps = Readonly<{ title: string; row: RowRef }>
 
 /** Hidden while all cards fit. At an end the buttons keep the focus, so they are not `disabled`. */
-export const ProjectRowControls = ({ title, row }: Readonly<{ title: string; row: RefObject<HTMLElement | null> }>) => {
+export const ProjectRowControls = ({ title, row }: ProjectRowControlsProps) => {
   const { first, last } = useRowEnds(row)
   const scroll = (direction: -1 | 1) => row.current && scrollRow(row.current, direction)
 

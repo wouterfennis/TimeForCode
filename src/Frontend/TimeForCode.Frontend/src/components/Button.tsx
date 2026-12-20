@@ -27,7 +27,9 @@ export function PrimaryButtonLink({ href, children }: Readonly<{ href: string; c
   )
 }
 
-export const PrimaryPageLink = ({ to, children }: Readonly<{ to: LinkProps['to']; children: ReactNode }>) => {
+type PrimaryPageLinkProps = Readonly<{ to: LinkProps['to']; children: ReactNode }>
+
+export const PrimaryPageLink = ({ to, children }: PrimaryPageLinkProps) => {
   return (
     <Link to={to} className={`${styles.button} ${styles.primary}`}>
       {children}

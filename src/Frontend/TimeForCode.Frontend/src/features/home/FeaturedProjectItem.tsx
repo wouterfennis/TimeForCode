@@ -4,7 +4,9 @@ import { ProjectImpactFacts } from '@/features/projects/ProjectImpactFacts'
 import styles from './FeaturedProjectItem.module.css'
 import type { FeaturedProject } from './homeData'
 
-export const FeaturedProjectItem = ({ project, impact, onAttention }: Readonly<FeaturedProject & { onAttention: () => void }>) => {
+type FeaturedProjectItemProps = Readonly<FeaturedProject & { onAttention: () => void }>
+
+export const FeaturedProjectItem = ({ project, impact, onAttention }: FeaturedProjectItemProps) => {
   return (
     <li>
       <ProjectCard project={project} imageLoading="eager" onAttention={onAttention}>
