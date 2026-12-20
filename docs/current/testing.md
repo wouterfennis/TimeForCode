@@ -418,6 +418,8 @@ The tests open the SPA through the BFF on `http://localhost:8084`; set `E2E_BASE
 
 `npm run test:lighthouse` (Lighthouse CI, `lighthouserc.json`) loads the home page and `/projects` from the running local stack three times each, with Lighthouse's mobile emulation, and fails when the median misses a budget: performance score at least 90, Largest Contentful Paint at most 2.5 s, Total Blocking Time at most 200 ms, Cumulative Layout Shift at most 0.1. It runs on demand, like the E2E tests, against the BFF on port 8084, so compression and caching are measured as visitors get them. The HTML reports land in `.lighthouseci/reports/`. Set `CHROME_PATH` to the installed Chrome when Lighthouse cannot find one.
 
+With the seeder's demo data the home page misses the Largest Contentful Paint budget: those projects do not exist on GitHub, which then serves placeholder images of about 500 kB instead of the usual 40 to 80 kB. Measure the home page with projects that exist on GitHub.
+
 The JavaScript size budget (`npm run size`) runs in CI; see [architecture](../frontend/architecture.md#routing-and-app-shell).
 
 ### Performance history (front-end)
