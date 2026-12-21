@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797875887661,
+  "lastUpdate": 1797875889571,
   "repoUrl": "https://github.com/wouterfennis/TimeForCode",
   "entries": {
     "Bundle size (gzip)": [
@@ -360,6 +360,60 @@ window.BENCHMARK_DATA = {
           "url": "https://github.com/wouterfennis/TimeForCode/commit/d1ae062133d58816fbc654bf15b9b42f67e912bb"
         },
         "date": 1797875366403,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "/ performance",
+            "value": 100,
+            "unit": "score"
+          },
+          {
+            "name": "/ accessibility",
+            "value": 100,
+            "unit": "score"
+          },
+          {
+            "name": "/ best-practices",
+            "value": 100,
+            "unit": "score"
+          },
+          {
+            "name": "/projects performance",
+            "value": 99,
+            "unit": "score"
+          },
+          {
+            "name": "/projects accessibility",
+            "value": 100,
+            "unit": "score"
+          },
+          {
+            "name": "/projects best-practices",
+            "value": 100,
+            "unit": "score"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "31688719+lucieneu@users.noreply.github.com",
+            "name": "Lucien Krijnen",
+            "username": "lucieneu"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "2342f91b98ee4d4dd56e67eed3cc344d8ee53de4",
+          "message": "feat(frontend): fade between pages and share the session (#216) (#264)\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-21T17:56:56Z",
+          "tree_id": "2b4ced4bf217a48de0d677e0d7154c0a337c2a76",
+          "url": "https://github.com/wouterfennis/TimeForCode/commit/2342f91b98ee4d4dd56e67eed3cc344d8ee53de4"
+        },
+        "date": 1797875889277,
         "tool": "customBiggerIsBetter",
         "benches": [
           {
