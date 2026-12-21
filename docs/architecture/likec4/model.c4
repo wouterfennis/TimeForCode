@@ -459,7 +459,7 @@ model {
     bff -> donation 'REST with the bearer token of the session' 'HTTPS'
     authorization -> donation 'anonymises contributor on account deletion' 'HTTPS, service token'
     donation -> authorization 'fetches the signing keys (OpenID configuration, JWKS)' 'HTTPS'
-    bff -> reporting 'REST with the bearer token of the session (proposed, no route yet)' 'HTTPS'
+    bff -> reporting 'REST with the bearer token of the session' 'HTTPS'
     reporting -> donation 'reads donations and contributions with the bearer token of the caller' 'HTTPS'
     reporting -> authorization 'fetches the signing keys (OpenID configuration, JWKS)' 'HTTPS'
     authorization -> shared 'uses'
