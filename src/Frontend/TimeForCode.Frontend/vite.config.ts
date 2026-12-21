@@ -27,6 +27,10 @@ export default defineConfig({
         target: 'http://localhost:8082',
         rewrite: (path) => path.replace(/^\/api\/donation\//, '/api/'),
       },
+      '/api/reporting/': {
+        target: 'http://localhost:8083',
+        rewrite: (path) => path.replace(/^\/api\/reporting\//, '/api/'),
+      },
     },
   },
   test: {

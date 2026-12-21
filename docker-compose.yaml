@@ -129,6 +129,7 @@ services:
     environment:
       - ReverseProxy__Clusters__donation__Destinations__api__Address=http://donation-api:8080
       - ReverseProxy__Clusters__auth__Destinations__api__Address=http://authorization-api:8080
+      - ReverseProxy__Clusters__reporting__Destinations__api__Address=http://reporting-api:8080
       - Authorization__BaseAddress=http://authorization-api:8080
       - Authorization__PublicBaseAddress=http://localhost:8080
       - DbOptions__ConnectionString=mongodb://root:example@mongo:27017/?authSource=admin
