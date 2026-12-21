@@ -28,6 +28,7 @@ namespace TimeForCode.Frontend.Bff.Tests
         [TestMethod]
         [DataRow("/api/donation/v1/Project?pageSize=1", "http://donation-api:8080/api/v1/Project?pageSize=1")]
         [DataRow("/api/auth/v1/user", "http://authorization-api:8080/api/v1/user")]
+        [DataRow("/api/reporting/v1/reporting/statistics", "http://reporting-api:8080/api/v1/reporting/statistics")]
         public async Task Get_ApiRoute_ReachesTheApiWithoutTheRoutePrefix(string path, string expectedUri)
         {
             await _browser.GetAsync(path, TestContext.CancellationToken);
@@ -46,6 +47,7 @@ namespace TimeForCode.Frontend.Bff.Tests
         [TestMethod]
         [DataRow("/api/donation/v1/Project")]
         [DataRow("/api/auth/v1/user")]
+        [DataRow("/api/reporting/v1/reporting/statistics")]
         public async Task Get_ApiRoute_IsNeverCached(string path)
         {
             var response = await _browser.GetAsync(path, TestContext.CancellationToken);

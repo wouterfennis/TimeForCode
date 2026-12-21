@@ -7,7 +7,7 @@ namespace TimeForCode.Frontend.Bff
     internal static class BrowserSecurityHeaders
     {
         private const string ContentSecurityPolicy =
-            "default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+            "default-src 'self'; img-src 'self' https://opengraph.githubassets.com https://avatars.githubusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
 
         public static IApplicationBuilder UseBrowserSecurityHeaders(this IApplicationBuilder app) => app.Use((context, next) =>
         {
