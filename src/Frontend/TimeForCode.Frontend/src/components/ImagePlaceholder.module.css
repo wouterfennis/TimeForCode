@@ -1,0 +1,28 @@
+/* Mostly grey with a hint of the language colour, so a missing image does not ask for attention. */
+.placeholder {
+  --tone: color-mix(in oklab, var(--language-colour, var(--color-primary)) 35%, var(--color-border-strong));
+
+  display: grid;
+  place-items: center;
+  background: radial-gradient(
+    circle at 50% 40%,
+    color-mix(in srgb, var(--tone) 17%, var(--color-bg)),
+    color-mix(in srgb, var(--tone) 8%, var(--color-bg)) 75%
+  );
+}
+
+.landscape {
+  width: min(7rem, 60%);
+}
+
+.sun {
+  fill: color-mix(in srgb, var(--tone) 42%, var(--color-bg));
+}
+
+.farHill {
+  fill: color-mix(in srgb, var(--tone) 26%, var(--color-bg));
+}
+
+.nearHill {
+  fill: color-mix(in srgb, var(--tone) 34%, var(--color-bg));
+}

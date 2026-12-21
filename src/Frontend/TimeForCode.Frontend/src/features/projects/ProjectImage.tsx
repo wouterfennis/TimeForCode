@@ -10,26 +10,23 @@ interface ProjectImageProps {
   readonly loading: ImageLoading
 }
 
-/** The project's picture: GitHub's generated image (until #252), else the owner's avatar, else a plain tile. Decorative. */
+/** The project's picture: GitHub's generated image (until #252), else the owner's avatar, else a placeholder. Decorative. */
 export const ProjectImage = ({ project, loading }: ProjectImageProps) => {
-  const [failures, setFailures] = useState(0)
-  const sources = [projectImageUrl(project), project.ownerAvatarUrl]
-  const source = sources[failures]
+  const [showAvatar, setShowAvatar] = useState(false)
+  const source = showAvatar && project.ownerAvatarUrl ? project.ownerAvatarUrl : projectImageUrl(project)
 
   return (
     <div className={styles.frame}>
-      {Boolean(source) && (
-        <Image
-          key={source}
-          src={source}
-          alt=""
-          width={1200}
-          height={600}
-          loading={loading}
-          className={failures === 0 ? styles.image : `${styles.image} ${styles.avatar}`}
-          onError={() => setFailures(failures + 1)}
-        />
-      )}
+      <Image
+        key={source}
+        src={source}
+        alt=""
+        width={1200}
+        height={600}
+        loading={loading}
+        className={showAvatar ? `${styles.image} ${styles.avatar}` : styles.image}
+        onError={() => setShowAvatar(true)}
+      />
     </div>
   )
 }
