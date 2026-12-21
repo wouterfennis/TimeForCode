@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797875885798,
+  "lastUpdate": 1797875887661,
   "repoUrl": "https://github.com/wouterfennis/TimeForCode",
   "entries": {
     "Bundle size (gzip)": [
@@ -221,6 +221,60 @@ window.BENCHMARK_DATA = {
           {
             "name": "/projects total blocking time",
             "value": 11,
+            "unit": "ms"
+          },
+          {
+            "name": "/projects cumulative layout shift",
+            "value": 0.048,
+            "unit": ""
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "31688719+lucieneu@users.noreply.github.com",
+            "name": "Lucien Krijnen",
+            "username": "lucieneu"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "2342f91b98ee4d4dd56e67eed3cc344d8ee53de4",
+          "message": "feat(frontend): fade between pages and share the session (#216) (#264)\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-21T17:56:56Z",
+          "tree_id": "2b4ced4bf217a48de0d677e0d7154c0a337c2a76",
+          "url": "https://github.com/wouterfennis/TimeForCode/commit/2342f91b98ee4d4dd56e67eed3cc344d8ee53de4"
+        },
+        "date": 1797875887356,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "/ largest contentful paint",
+            "value": 755,
+            "unit": "ms"
+          },
+          {
+            "name": "/ total blocking time",
+            "value": 0,
+            "unit": "ms"
+          },
+          {
+            "name": "/ cumulative layout shift",
+            "value": 0.048,
+            "unit": ""
+          },
+          {
+            "name": "/projects largest contentful paint",
+            "value": 2054,
+            "unit": "ms"
+          },
+          {
+            "name": "/projects total blocking time",
+            "value": 0,
             "unit": "ms"
           },
           {
