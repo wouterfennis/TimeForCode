@@ -453,4 +453,4 @@ Scenario, step and line counts of the Reqnroll projects, and how to regenerate t
 | Matchmaking | No test coverage (feature not implemented) |
 | Performance | No load or stress tests; page speed is measured by the on-demand Lighthouse budgets and tracked over time on `main` |
 | Security | No automated penetration tests or DAST coverage |
-| E2E | The browser suite covers only the app shell so far; each Phase 1 page adds its own scenarios |
+| E2E | The browser suite covers the app shell, the home page and the error pages; each next Phase 1 page adds its own scenarios |
