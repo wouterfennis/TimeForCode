@@ -3,8 +3,12 @@ import { messages } from '@/messages/en'
 import { ProjectListItem } from './ProjectListItem'
 import type { ProjectsResult } from './projects'
 
+interface ProjectListProps {
+  readonly projects: Promise<ProjectsResult>
+}
+
 /** The project list, or its empty or error state, once the projects have loaded. */
-export function ProjectList({ projects }: Readonly<{ projects: Promise<ProjectsResult> }>) {
+export const ProjectList = ({ projects }: ProjectListProps) => {
   const result = use(projects)
 
   if (result.status === 'error') {

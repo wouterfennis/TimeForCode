@@ -3,6 +3,7 @@ import { HomePage } from '@/features/home/HomePage'
 import { loadProjects } from '@/features/projects/projects'
 import { messages } from '@/messages/en'
 import { AppShell } from './AppShell'
+import { pageTransition } from './pageTransition'
 
 /** Every page renders inside the app shell. */
 const rootRoute = createRootRoute({ component: AppShell })
@@ -26,7 +27,7 @@ const routeTree = rootRoute.addChildren([homeRoute, projectsRoute])
 
 /** The app's router. Tests pass a memory history; the app uses the browser's. */
 export function createAppRouter(history?: RouterHistory) {
-  return createRouter({ routeTree, history, scrollRestoration: true })
+  return createRouter({ routeTree, history, scrollRestoration: true, defaultViewTransition: { types: pageTransition } })
 }
 
 declare module '@tanstack/react-router' {

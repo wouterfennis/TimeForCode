@@ -1,0 +1,35 @@
+/*
+ * The transition between pages, 300 ms in all: the old page fades out as a picture (the browser's View Transitions), then
+ * the new page fades in as the live page (AppShell.module.css), so its links already work. Only `main` takes part; the
+ * header, footer and background stay. A browser without View Transitions shows the new page at once.
+ */
+:root {
+  view-transition-name: none;
+}
+
+/* The picture lies on top of everything: keep it off the sticky header, and let clicks through. */
+::view-transition {
+  clip-path: inset(var(--space-8) 0 0);
+  pointer-events: none;
+}
+
+/* The pages have different heights; without this the browser would stretch one into the other. */
+::view-transition-group(page) {
+  animation: none;
+}
+
+::view-transition-old(page) {
+  animation: page-leave calc(var(--motion-primary) / 2) ease-in both;
+}
+
+/* The live page fades in instead of its picture. */
+::view-transition-new(page) {
+  animation: none;
+  opacity: 0;
+}
+
+@keyframes page-leave {
+  to {
+    opacity: 0;
+  }
+}

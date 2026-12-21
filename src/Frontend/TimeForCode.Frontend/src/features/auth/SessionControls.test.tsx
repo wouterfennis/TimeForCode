@@ -3,6 +3,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axeViolations } from '../../../tests/axe'
 import { renderWithRouter } from '../../../tests/renderRoute'
 import { SessionControls } from './SessionControls'
+import { SessionProvider } from './SessionProvider'
+
+const renderControls = () =>
+  renderWithRouter(
+    <SessionProvider>
+      <SessionControls />
+    </SessionProvider>,
+  )
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -25,7 +33,7 @@ describe('SessionControls', () => {
   it('offers to sign in when nobody is signed in', async () => {
     stubFetch(() => new Response(null, { status: 401 }))
 
-    renderWithRouter(<SessionControls />)
+    renderControls()
 
     const link = await screen.findByRole('link', { name: 'Sign in' })
     expect(link.getAttribute('href')).toMatch(/^\/bff\/login\?returnUrl=/)
@@ -34,7 +42,7 @@ describe('SessionControls', () => {
   it('shows the signed-in user as an account button with their initial', async () => {
     stubFetch(() => signedIn())
 
-    renderWithRouter(<SessionControls />)
+    renderControls()
 
     const account = await screen.findByRole('button', { name: 'Account' })
     expect(account).toHaveAttribute('aria-expanded', 'false')
@@ -44,7 +52,7 @@ describe('SessionControls', () => {
 
   it('opens an account menu that shows who is signed in and offers to sign out', async () => {
     stubFetch(() => signedIn())
-    renderWithRouter(<SessionControls />)
+    renderControls()
 
     await openAccountMenu()
 
@@ -55,7 +63,7 @@ describe('SessionControls', () => {
 
   it('closes the account menu on Escape, with the focus back on its button, and on a click elsewhere', async () => {
     stubFetch(() => signedIn())
-    renderWithRouter(<SessionControls />)
+    renderControls()
     await openAccountMenu()
 
     fireEvent.keyDown(document, { key: 'Escape' })
@@ -70,7 +78,7 @@ describe('SessionControls', () => {
   it('welcomes a user on their first sign-in', async () => {
     stubFetch(() => signedIn(true))
 
-    renderWithRouter(<SessionControls />)
+    renderControls()
 
     expect(await screen.findByText('Welcome! Your profile has been created.')).toBeTruthy()
   })
@@ -84,7 +92,7 @@ describe('SessionControls', () => {
       }
       return isSignedIn ? signedIn() : new Response(null, { status: 401 })
     })
-    renderWithRouter(<SessionControls />)
+    renderControls()
     await openAccountMenu()
 
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
@@ -96,14 +104,14 @@ describe('SessionControls', () => {
   it('tells the user when the session cannot be checked', async () => {
     stubFetch(() => new Response(null, { status: 500 }))
 
-    renderWithRouter(<SessionControls />)
+    renderControls()
 
     expect(await screen.findByRole('alert')).toBeTruthy()
   })
 
   it('has no automated accessibility violations', async () => {
     stubFetch(() => signedIn(true))
-    const { container } = renderWithRouter(<SessionControls />)
+    const { container } = renderControls()
     await openAccountMenu()
 
     expect(await axeViolations(container)).toEqual([])
