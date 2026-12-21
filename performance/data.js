@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797875364945,
+  "lastUpdate": 1797875366968,
   "repoUrl": "https://github.com/wouterfennis/TimeForCode",
   "entries": {
     "Bundle size (gzip)": [
@@ -213,6 +213,60 @@ window.BENCHMARK_DATA = {
           "url": "https://github.com/wouterfennis/TimeForCode/commit/03b05b1ce90bae875a6a0c97bd4b8cf1e79b366b"
         },
         "date": 1797758911761,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "/ performance",
+            "value": 100,
+            "unit": "score"
+          },
+          {
+            "name": "/ accessibility",
+            "value": 100,
+            "unit": "score"
+          },
+          {
+            "name": "/ best-practices",
+            "value": 100,
+            "unit": "score"
+          },
+          {
+            "name": "/projects performance",
+            "value": 99,
+            "unit": "score"
+          },
+          {
+            "name": "/projects accessibility",
+            "value": 100,
+            "unit": "score"
+          },
+          {
+            "name": "/projects best-practices",
+            "value": 100,
+            "unit": "score"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "31688719+lucieneu@users.noreply.github.com",
+            "name": "Lucien Krijnen",
+            "username": "lucieneu"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "d1ae062133d58816fbc654bf15b9b42f67e912bb",
+          "message": "feat(bff): forward the Reporting API and allow GitHub's project images (#216) (#263)\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-21T18:48:13+01:00",
+          "tree_id": "129a8add0f06a86373dea0dfc05e99cad1454bc9",
+          "url": "https://github.com/wouterfennis/TimeForCode/commit/d1ae062133d58816fbc654bf15b9b42f67e912bb"
+        },
+        "date": 1797875366403,
         "tool": "customBiggerIsBetter",
         "benches": [
           {
