@@ -1,5 +1,5 @@
 import { Suspense, useState } from 'react'
-import { PrimaryPageLink } from '@/components/Button'
+import { PageLink } from '@/components/Button'
 import { Page } from '@/components/Page'
 import { Section } from '@/components/Section'
 import { ProjectGridSkeleton } from '@/features/projects/ProjectGridSkeleton'
@@ -27,7 +27,7 @@ export const Hero = ({ featured }: HeroProps) => {
         <Greeting />
         <Page heading={messages.home.heading}>
           <p className={styles.lead}>{messages.home.intro}</p>
-          <PrimaryPageLink to="/projects">{messages.home.browse}</PrimaryPageLink>
+          <PageLink variant="primary" to="/projects">{messages.home.browse}</PageLink>
           <Suspense
             fallback={
               <Section title={messages.home.featured}>

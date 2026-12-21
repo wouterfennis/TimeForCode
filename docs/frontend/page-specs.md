@@ -150,7 +150,11 @@ Keep these `data-testid` values; the E2E tests rely on them: `project-list`, `pr
 
 ## Error and not-found pages
 
-A friendly not-found page and a generic error page with a link home. Do not show stack traces or raw API messages.
+Both replace only the page, inside the app shell, and show a decorative pixel picture that looks like an old television (a "404" with a ghost, a torn "OOPS" with a robot). Never show stack traces or raw API messages.
+
+- **Not found** (an unknown address): links to the home page and the project list. The BFF still answers with status 200, because it serves the app for every page address.
+- **Something went wrong** (a page that crashes or cannot load): a button that reloads the page and a link home. When the shell itself crashes, the same message shows without the header and footer.
+- A failed API request is not an error page: the page itself says what could not be loaded.
 
 ---
 

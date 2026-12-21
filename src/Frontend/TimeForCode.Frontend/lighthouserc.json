@@ -1,7 +1,7 @@
 {
   "ci": {
     "collect": {
-      "url": ["http://localhost:8084/", "http://localhost:8084/projects"],
+      "url": ["http://localhost:8084/", "http://localhost:8084/projects", "http://localhost:8084/no-such-page"],
       "numberOfRuns": 3
     },
     "assert": {

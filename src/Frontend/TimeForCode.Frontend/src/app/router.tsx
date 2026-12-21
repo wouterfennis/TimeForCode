@@ -4,10 +4,13 @@ import { HomePage } from '@/features/home/HomePage'
 import { loadProjects } from '@/features/projects/projects'
 import { messages } from '@/messages/en'
 import { AppShell } from './AppShell'
+import { ErrorPage } from './ErrorPage'
+import { NotFoundPage } from './NotFoundPage'
 import { pageTransition } from './pageTransition'
+import { ShellErrorPage } from './ShellErrorPage'
 
 /** Every page renders inside the app shell. */
-const rootRoute = createRootRoute({ component: AppShell })
+const rootRoute = createRootRoute({ component: AppShell, errorComponent: ShellErrorPage })
 
 /** Home is part of the first load, so it is not lazy. */
 const homeRoute = createRoute({
@@ -36,7 +39,14 @@ const routeTree = rootRoute.addChildren([homeRoute, projectsRoute])
 
 /** The app's router. Tests pass a memory history; the app uses the browser's. */
 export function createAppRouter(history?: RouterHistory) {
-  return createRouter({ routeTree, history, scrollRestoration: true, defaultViewTransition: { types: pageTransition } })
+  return createRouter({
+    routeTree,
+    history,
+    scrollRestoration: true,
+    defaultViewTransition: { types: pageTransition },
+    defaultNotFoundComponent: NotFoundPage,
+    defaultErrorComponent: ErrorPage,
+  })
 }
 
 declare module '@tanstack/react-router' {
