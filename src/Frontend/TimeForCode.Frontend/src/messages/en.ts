@@ -4,6 +4,7 @@ export const messages = {
   pageTitle: (page: string) => `${page} – TimeForCode`,
   pageLoading: 'Loading the page…',
   dismiss: 'Dismiss',
+  browseProjects: 'Browse projects',
   goHome: 'Go to the home page',
   reload: 'Reload the page',
   notFoundPicture: '404',
@@ -28,7 +29,6 @@ export const messages = {
   home: {
     heading: 'Donate developer time to open source',
     intro: 'Find a project worth supporting and help it with your time.',
-    browse: 'Browse projects',
     featured: 'Featured projects',
     recent: 'Recently added',
     popular: 'Popular on GitHub',

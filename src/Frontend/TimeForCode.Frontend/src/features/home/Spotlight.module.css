@@ -23,11 +23,6 @@
   object-position: center top;
 }
 
-/* The picture of a missing image would sit behind the text. */
-.layer svg {
-  display: none;
-}
-
 .layer[data-position='before'] {
   transform: translateX(-8%);
 }

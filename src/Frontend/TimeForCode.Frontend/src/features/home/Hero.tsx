@@ -27,7 +27,7 @@ export const Hero = ({ featured }: HeroProps) => {
         <Greeting />
         <Page heading={messages.home.heading}>
           <p className={styles.lead}>{messages.home.intro}</p>
-          <PageLink variant="primary" to="/projects">{messages.home.browse}</PageLink>
+          <PageLink variant="primary" to="/projects">{messages.browseProjects}</PageLink>
           <Suspense
             fallback={
               <Section title={messages.home.featured}>

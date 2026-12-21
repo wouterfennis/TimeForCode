@@ -9,7 +9,7 @@ export const NotFoundPage = () => {
       <PageLink to="/" variant="primary">
         {messages.goHome}
       </PageLink>
-      <PageLink to="/projects">{messages.home.browse}</PageLink>
+      <PageLink to="/projects">{messages.browseProjects}</PageLink>
     </StatusPage>
   )
 }

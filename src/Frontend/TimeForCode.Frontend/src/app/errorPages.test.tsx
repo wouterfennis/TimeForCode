@@ -165,6 +165,7 @@ describe('when the app shell is broken', () => {
     expect(screen.getByRole('link', { name: 'Go to the home page' })).toBeInTheDocument()
     expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument()
     expect(document.body).not.toHaveTextContent('secret detail')
+    expect(document.title).toBe('Something went wrong – TimeForCode')
     expect(await axeViolations(document.body)).toEqual([])
   })
 })

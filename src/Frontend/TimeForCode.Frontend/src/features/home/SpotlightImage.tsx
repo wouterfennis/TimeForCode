@@ -20,7 +20,7 @@ interface SpotlightImageProps {
 export const SpotlightImage = ({ project, offset }: SpotlightImageProps) => {
   return (
     <div className={styles.layer} data-position={positionOf(offset)}>
-      <Image src={projectImageUrl(project)} alt="" className={styles.image} />
+      <Image src={projectImageUrl(project)} alt="" className={styles.image} placeholder="plain" />
     </div>
   )
 }

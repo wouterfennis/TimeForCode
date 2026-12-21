@@ -37,6 +37,15 @@ describe('Image', () => {
     expect(onError).toHaveBeenCalledOnce()
   })
 
+  it('leaves out the picture of a plain placeholder', () => {
+    const { container } = render(<Image src="/picture.png" alt="" placeholder="plain" />)
+
+    fireEvent.error(container.querySelector('img')!)
+
+    expect(container.querySelector('[data-placeholder]')).toBeInTheDocument()
+    expect(container.querySelector('svg')).toBeNull()
+  })
+
   it('keeps the name of an image that means something', () => {
     const { container } = render(<Image src="/picture.png" alt="The team" />)
 
