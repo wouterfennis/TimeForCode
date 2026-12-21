@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797875366968,
+  "lastUpdate": 1797875885798,
   "repoUrl": "https://github.com/wouterfennis/TimeForCode",
   "entries": {
     "Bundle size (gzip)": [
@@ -72,6 +72,45 @@ window.BENCHMARK_DATA = {
           {
             "name": "First load without React (shell, router, home page)",
             "value": 34.9,
+            "unit": "kB"
+          },
+          {
+            "name": "Projects page",
+            "value": 0.7,
+            "unit": "kB"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "31688719+lucieneu@users.noreply.github.com",
+            "name": "Lucien Krijnen",
+            "username": "lucieneu"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "2342f91b98ee4d4dd56e67eed3cc344d8ee53de4",
+          "message": "feat(frontend): fade between pages and share the session (#216) (#264)\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-21T17:56:56Z",
+          "tree_id": "2b4ced4bf217a48de0d677e0d7154c0a337c2a76",
+          "url": "https://github.com/wouterfennis/TimeForCode/commit/2342f91b98ee4d4dd56e67eed3cc344d8ee53de4"
+        },
+        "date": 1797875885260,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "React (cached between releases)",
+            "value": 67.03,
+            "unit": "kB"
+          },
+          {
+            "name": "First load without React (shell, router, home page)",
+            "value": 35.2,
             "unit": "kB"
           },
           {
