@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798054224161,
+  "lastUpdate": 1798054227078,
   "repoUrl": "https://github.com/wouterfennis/TimeForCode",
   "entries": {
     "Bundle size (gzip)": [
@@ -309,6 +309,60 @@ window.BENCHMARK_DATA = {
           {
             "name": "/projects largest contentful paint",
             "value": 2054,
+            "unit": "ms"
+          },
+          {
+            "name": "/projects total blocking time",
+            "value": 0,
+            "unit": "ms"
+          },
+          {
+            "name": "/projects cumulative layout shift",
+            "value": 0.048,
+            "unit": ""
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "31688719+lucieneu@users.noreply.github.com",
+            "name": "Lucien Krijnen",
+            "username": "lucieneu"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "6e392c7eb629b77cbd46fa1120fdc42b0286f99c",
+          "message": "feat(frontend): project rows, how it works, totals and greeting on home (#216) (#266)\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-23T20:29:24+01:00",
+          "tree_id": "d4f4e7f9a0879ed7c5af3cf2a14d4eebd07810fb",
+          "url": "https://github.com/wouterfennis/TimeForCode/commit/6e392c7eb629b77cbd46fa1120fdc42b0286f99c"
+        },
+        "date": 1798054226583,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "/ largest contentful paint",
+            "value": 756,
+            "unit": "ms"
+          },
+          {
+            "name": "/ total blocking time",
+            "value": 0,
+            "unit": "ms"
+          },
+          {
+            "name": "/ cumulative layout shift",
+            "value": 0.945,
+            "unit": ""
+          },
+          {
+            "name": "/projects largest contentful paint",
+            "value": 2183,
             "unit": "ms"
           },
           {
