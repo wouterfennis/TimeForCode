@@ -1,0 +1,11 @@
+.greeting {
+  min-height: calc(var(--text-lg) * var(--leading-body));
+  font-size: var(--text-lg);
+}
+
+.greeting > p {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

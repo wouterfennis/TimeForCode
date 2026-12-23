@@ -14,6 +14,11 @@ export type SessionResult =
   | { status: 'signed-out' }
   | { status: 'error' }
 
+/** What to call the user: their GitHub login, or their id when there is none. */
+export const displayName = ({ login, userId }: SessionInfo): string => {
+  return login ?? userId
+}
+
 /** Asks the BFF whether the user is signed in. A failure to ask is an error, never "signed out". */
 export async function fetchSession(signal?: AbortSignal): Promise<SessionResult> {
   try {

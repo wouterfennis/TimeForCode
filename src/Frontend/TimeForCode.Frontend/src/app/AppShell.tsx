@@ -3,6 +3,7 @@ import { PageWidth } from '@/components/PageWidth'
 import { PaperPlanes } from '@/components/PaperPlanes'
 import { SkipLink } from '@/components/SkipLink'
 import { SessionProvider } from '@/features/auth/SessionProvider'
+import { WelcomeMessage } from '@/features/auth/WelcomeMessage'
 import { AppFooter } from './AppFooter'
 import { AppHeader } from './AppHeader'
 import styles from './AppShell.module.css'
@@ -29,6 +30,7 @@ export const AppShell = () => {
         </main>
         <AppFooter />
         <RouteAnnouncer />
+        <WelcomeMessage />
       </div>
     </SessionProvider>
   )

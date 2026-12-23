@@ -22,7 +22,7 @@ function stubFetch(handler: (url: string, init?: RequestInit) => Response) {
   return fetchMock
 }
 
-const signedIn = (isNewUser = false) => Response.json({ isSignedIn: true, isNewUser, userId: 'u1', login: 'octocat' })
+const signedIn = () => Response.json({ isSignedIn: true, isNewUser: false, userId: 'u1', login: 'octocat' })
 
 /** Opens the account menu, once the session has loaded. */
 async function openAccountMenu() {
@@ -75,14 +75,6 @@ describe('SessionControls', () => {
     expect(screen.getByRole('button', { name: 'Account' })).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('welcomes a user on their first sign-in', async () => {
-    stubFetch(() => signedIn(true))
-
-    renderControls()
-
-    expect(await screen.findByText('Welcome! Your profile has been created.')).toBeTruthy()
-  })
-
   it('signs out through the BFF and then offers to sign in again', async () => {
     let isSignedIn = true
     const fetchMock = stubFetch((url) => {
@@ -110,7 +102,7 @@ describe('SessionControls', () => {
   })
 
   it('has no automated accessibility violations', async () => {
-    stubFetch(() => signedIn(true))
+    stubFetch(() => signedIn())
     const { container } = renderControls()
     await openAccountMenu()
 

@@ -5,6 +5,7 @@ import { Section } from '@/components/Section'
 import { ProjectGridSkeleton } from '@/features/projects/ProjectGridSkeleton'
 import { messages } from '@/messages/en'
 import { FeaturedProjects } from './FeaturedProjects'
+import { Greeting } from './Greeting'
 import styles from './Hero.module.css'
 import { homeSettings } from './home.settings'
 import type { FeaturedProject } from './homeData'
@@ -23,6 +24,7 @@ export const Hero = ({ featured }: HeroProps) => {
         <Spotlight featured={featured} current={current} />
       </Suspense>
       <div className={styles.content}>
+        <Greeting />
         <Page heading={messages.home.heading}>
           <p className={styles.lead}>{messages.home.intro}</p>
           <PrimaryPageLink to="/projects">{messages.home.browse}</PrimaryPageLink>

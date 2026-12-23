@@ -14,7 +14,7 @@ Keep these `data-testid` values; the E2E tests rely on them: `project-list`, `pr
 
 **Purpose**: explain the product in one screen and route each persona to their next step.
 **Personas**: all (see [Personas and Journeys](../target/personas-and-journeys.md)).
-**Data**: session status (`GET /bff/session`) for the greeting and the welcome message; the thirty newest active projects (`GET /api/v1/project`), the hours logged per featured project (`GET /api/v1/reporting/project/{id}/public-summary`) and the platform totals (`GET /api/v1/reporting/statistics`).
+**Data**: session status (`GET /bff/session`) for the greeting; the thirty newest active projects (`GET /api/v1/project`), the hours logged per featured project (`GET /api/v1/reporting/project/{id}/public-summary`) and the platform totals (`GET /api/v1/reporting/statistics`).
 
 ```text
 +--------------------------------------------------------------+
@@ -41,7 +41,7 @@ Keep these `data-testid` values; the E2E tests rely on them: `project-list`, `pr
 - The featured projects and the rows are left out when they are empty, and the totals while nobody has logged hours. When the Reporting API fails, the page shows without its numbers.
 - A card links to GitHub in a new tab until the project detail page exists. "List your project" and the links to Profile and the admin sign-in are added together with their pages.
 - Signed-in variant: greeting with the user name. Sign out is in the account menu of the header.
-- A new user (first login) sees a one-time welcome message that can be dismissed; it links to the profile once that page exists. The signal is `isNewUser` in the response of `GET /bff/session`; it is `true` for five minutes after the first sign-in (see [authentication flow](../authentication/authentication_flow_design.md#the-first-login-signal)).
+- A new user (first login) sees a one-time welcome message on whichever page they land, until they dismiss it; it links to the profile once that page exists. The signal is `isNewUser` in the response of `GET /bff/session`; it is `true` for five minutes after the first sign-in (see [authentication flow](../authentication/authentication_flow_design.md#the-first-login-signal)).
 - Once it exists, the admin passkey sign-in is intentionally low-key (footer or a separate link), not a primary call to action.
 
 ## Project list — `/projects`

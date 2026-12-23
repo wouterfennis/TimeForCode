@@ -13,6 +13,8 @@ const projects = (count: number) =>
     ownerAvatarUrl: 'https://avatars.githubusercontent.com/u/1',
   }))
 
+const signedIn = (isNewUser = false) => Response.json({ isSignedIn: true, isNewUser, userId: 'u1', login: 'octocat' })
+
 const signedOut = () => new Response(null, { status: 401 })
 
 const impact = { hoursReceived: 20, hoursLogged: 5, progressPercentage: 25, donorCount: 1, contributorCount: 1 }
@@ -20,26 +22,31 @@ const impact = { hoursReceived: 20, hoursLogged: 5, progressPercentage: 25, dono
 type Answers = {
   projectList?: () => Response | Promise<Response>
   summary?: () => Response
+  statistics?: () => Response
+  session?: () => Response
 }
 
 /** Answers the API calls of the home page; returns the mock, so a test can see what was requested. */
 const stubApi = ({
   projectList = () => listOf(3),
   summary = () => Response.json(impact),
+  statistics = () => Response.json({ totalHoursLogged: 20, organizationsSupported: 2 }),
+  session = signedOut,
 }: Answers = {}) => {
   const fetchMock = vi.fn<(input: RequestInfo | URL) => Promise<Response>>((input) => {
     const { pathname } = new URL(input instanceof Request ? input.url : String(input), window.location.origin)
     if (pathname === '/api/donation/v1/Project') return Promise.resolve(projectList())
     if (pathname.endsWith('/public-summary')) return Promise.resolve(summary())
-    if (pathname === '/bff/session') return Promise.resolve(signedOut())
+    if (pathname === '/api/reporting/v1/reporting/statistics') return Promise.resolve(statistics())
+    if (pathname === '/bff/session') return Promise.resolve(session())
     return Promise.resolve(new Response(null, { status: 204 }))
   })
   vi.stubGlobal('fetch', fetchMock)
   return fetchMock
 }
 
-/** The first page of the list for a platform with `count` projects, cut to the three the page asks for. */
-const listOf = (count: number) => Response.json({ projects: projects(count).slice(0, 3), totalCount: count, pageNumber: 1, pageSize: 3 })
+/** The first page of the list for a platform with `count` projects, cut to the thirty the page asks for. */
+const listOf = (count: number) => Response.json({ projects: projects(count).slice(0, 30), totalCount: count, pageNumber: 1, pageSize: 30 })
 
 const spotlightImage = () => screen.getByTestId('spotlight').querySelector('[data-position="current"] img')!.getAttribute('src')
 
@@ -53,6 +60,7 @@ const passTime = (minutes: number) => {
 afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
+  sessionStorage.clear()
 })
 
 describe('HomePage', () => {
@@ -68,7 +76,39 @@ describe('HomePage', () => {
       expect.stringContaining('acme/project-3'),
     ])
     const urls = fetchMock.mock.calls.map(([input]) => (input instanceof Request ? input.url : String(input)))
-    expect(urls).toContain(`${window.location.origin}/api/donation/v1/Project?pageSize=3`)
+    expect(urls).toContain(`${window.location.origin}/api/donation/v1/Project?pageSize=30`)
+  })
+
+  it('shows the next eight projects as recently added, with images that load when they come near', async () => {
+    stubApi({ projectList: () => listOf(12) })
+
+    await renderRoute('/')
+
+    const cards = within(await screen.findByRole('list', { name: 'Recently added' })).getAllByRole('article')
+    expect(cards).toHaveLength(8)
+    expect(cards[0]).toHaveTextContent('acme/project-4')
+    expect(cards[0]!.querySelector('img')).toHaveAttribute('loading', 'lazy')
+  })
+
+  it('shows the remaining projects with stars as popular, the most stars first', async () => {
+    const stars = [9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 5, 0, 70]
+    const list = projects(14).map((project, index) => ({ ...project, stargazersCount: stars[index] }))
+    stubApi({ projectList: () => Response.json({ projects: list, totalCount: 14, pageNumber: 1, pageSize: 30 }) })
+
+    await renderRoute('/')
+
+    const names = within(await screen.findByRole('list', { name: 'Popular on GitHub' })).getAllByRole('heading', { level: 3 })
+    expect(names.map((name) => name.textContent)).toEqual([expect.stringContaining('acme/project-14'), expect.stringContaining('acme/project-12')])
+  })
+
+  it('shows no rows when the spotlight has all projects', async () => {
+    stubApi({ projectList: () => listOf(3) })
+
+    await renderRoute('/')
+    await featured()
+
+    expect(screen.queryByRole('heading', { name: 'Recently added' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Popular on GitHub' })).not.toBeInTheDocument()
   })
 
   it.each([
@@ -103,14 +143,14 @@ describe('HomePage', () => {
     await renderRoute('/')
 
     expect(within(screen.getByRole('main')).getByRole('status')).toHaveTextContent('Loading projects…')
-    expect(screen.getAllByTestId('card-skeleton')).toHaveLength(3)
+    expect(screen.getAllByTestId('card-skeleton')).toHaveLength(7)
   })
 
   it('shows the same projects at once, without a new request, when the visitor returns', async () => {
     const fetchMock = stubApi()
     const { router } = await renderRoute('/')
     await featured()
-    const featuredRequests = () => fetchMock.mock.calls.filter(([input]) => input instanceof Request && input.url.includes('pageSize=3')).length
+    const featuredRequests = () => fetchMock.mock.calls.filter(([input]) => input instanceof Request && input.url.includes('pageSize=30')).length
 
     await act(() => router.navigate({ to: '/projects' }))
     await act(() => router.navigate({ to: '/' }))
@@ -168,6 +208,8 @@ describe('HomePage', () => {
     await renderRoute('/')
 
     expect(screen.getByRole('heading', { level: 1, name: 'Donate developer time to open source' })).toBeInTheDocument()
+    const steps = within(screen.getByRole('list', { name: 'How it works' })).getAllByRole('heading', { level: 3 })
+    expect(steps.map((step) => step.textContent)).toEqual(['Find', 'Pledge', 'Track'])
     expect(within(screen.getByRole('main')).getByRole('link', { name: 'Browse projects' })).toHaveAttribute('href', '/projects')
   })
 
@@ -198,10 +240,48 @@ describe('HomePage', () => {
     expect(cards.queryByText(/hours? logged/)).not.toBeInTheDocument()
   })
 
-  it('has no automated accessibility violations', async () => {
+  it('The user sees the impact of the platform', async () => {
     stubApi()
+
+    await renderRoute('/')
+
+    const totals = within(await screen.findByRole('list', { name: 'Our impact so far' })).getAllByRole('listitem')
+    expect(totals.map((total) => total.textContent)).toEqual(['20 hours logged', '2 organizations supported'])
+  })
+
+  it.each([
+    ['nobody has logged hours yet', () => Response.json({ totalHoursLogged: 0, organizationsSupported: 0 })],
+    ['the totals cannot be loaded', () => new Response(null, { status: 502 })],
+  ])('shows no impact when %s', async (_, statistics) => {
+    stubApi({ statistics })
+
+    await renderRoute('/')
+    await featured()
+
+    expect(screen.queryByRole('heading', { name: 'Our impact so far' })).not.toBeInTheDocument()
+  })
+
+  it('The signed-in user is greeted by name, until they sign out', async () => {
+    let session = () => signedIn()
+    stubApi({ session: () => session() })
+    await renderRoute('/')
+    expect(await within(screen.getByRole('main')).findByText('Hello, octocat')).toBeInTheDocument()
+
+    session = signedOut
+    fireEvent.click(screen.getByRole('button', { name: 'Account' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
+
+    await waitFor(() => expect(screen.queryByText('Hello, octocat')).not.toBeInTheDocument())
+  })
+
+  it.each([
+    ['a visitor', signedOut],
+    ['a new user', () => signedIn(true)],
+  ])('has no automated accessibility violations for %s', async (_, session) => {
+    stubApi({ session })
     await renderRoute('/')
     await screen.findAllByText('5 hours logged')
+    await screen.findByRole('list', { name: 'Our impact so far' })
 
     expect(await axeViolations(document.body)).toEqual([])
   })
