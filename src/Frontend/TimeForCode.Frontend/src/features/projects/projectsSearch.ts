@@ -1,0 +1,47 @@
+import { projectsSettings } from './projects.settings'
+
+export type PageSize = (typeof projectsSettings.pageSizes)[number]
+
+/** The list's state in the address: shared links and a reload show the same results. An empty string means no filter. */
+export interface ProjectsSearch {
+  page: number
+  pageSize: PageSize
+  q: string
+  language: string
+}
+
+const toPageSize = (value: unknown) => projectsSettings.pageSizes.find((size) => size === Number(value))
+
+/** Without storage (private mode, blocked), the default applies. */
+const rememberedPageSize = (): PageSize => {
+  try {
+    return toPageSize(localStorage.getItem(projectsSettings.pageSizeStorageKey)) ?? projectsSettings.defaultPageSize
+  } catch {
+    return projectsSettings.defaultPageSize
+  }
+}
+
+export const rememberPageSize = (pageSize: PageSize) => {
+  try {
+    localStorage.setItem(projectsSettings.pageSizeStorageKey, String(pageSize))
+  } catch {
+    // Without storage the choice lasts for this visit only.
+  }
+}
+
+const validPage = (value: unknown) => {
+  const page = Number(value)
+  return Number.isInteger(page) && page >= 1 && page <= projectsSettings.maxPage ? page : 1
+}
+
+const validText = (value: unknown) => (typeof value === 'string' ? value.trim().slice(0, projectsSettings.maxSearchLength) : '')
+
+const validLanguage = (value: unknown) => (projectsSettings.languages.some((language) => language === value) ? String(value) : '')
+
+/** Anything in the address that the list cannot use falls back to its default, so a bad link still shows projects. */
+export const validateProjectsSearch = (search: Record<string, unknown>): ProjectsSearch => ({
+  page: validPage(search.page),
+  pageSize: toPageSize(search.pageSize) ?? rememberedPageSize(),
+  q: validText(search.q),
+  language: validLanguage(search.language),
+})
