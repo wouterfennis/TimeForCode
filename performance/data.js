@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798054227078,
+  "lastUpdate": 1798054229200,
   "repoUrl": "https://github.com/wouterfennis/TimeForCode",
   "entries": {
     "Bundle size (gzip)": [
@@ -512,6 +512,60 @@ window.BENCHMARK_DATA = {
           {
             "name": "/ performance",
             "value": 100,
+            "unit": "score"
+          },
+          {
+            "name": "/ accessibility",
+            "value": 100,
+            "unit": "score"
+          },
+          {
+            "name": "/ best-practices",
+            "value": 100,
+            "unit": "score"
+          },
+          {
+            "name": "/projects performance",
+            "value": 99,
+            "unit": "score"
+          },
+          {
+            "name": "/projects accessibility",
+            "value": 100,
+            "unit": "score"
+          },
+          {
+            "name": "/projects best-practices",
+            "value": 100,
+            "unit": "score"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "31688719+lucieneu@users.noreply.github.com",
+            "name": "Lucien Krijnen",
+            "username": "lucieneu"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "6e392c7eb629b77cbd46fa1120fdc42b0286f99c",
+          "message": "feat(frontend): project rows, how it works, totals and greeting on home (#216) (#266)\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-23T20:29:24+01:00",
+          "tree_id": "d4f4e7f9a0879ed7c5af3cf2a14d4eebd07810fb",
+          "url": "https://github.com/wouterfennis/TimeForCode/commit/6e392c7eb629b77cbd46fa1120fdc42b0286f99c"
+        },
+        "date": 1798054228720,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "/ performance",
+            "value": 76,
             "unit": "score"
           },
           {
