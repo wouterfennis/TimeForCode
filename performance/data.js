@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797875889571,
+  "lastUpdate": 1798054224161,
   "repoUrl": "https://github.com/wouterfennis/TimeForCode",
   "entries": {
     "Bundle size (gzip)": [
@@ -116,6 +116,45 @@ window.BENCHMARK_DATA = {
           {
             "name": "Projects page",
             "value": 0.7,
+            "unit": "kB"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "31688719+lucieneu@users.noreply.github.com",
+            "name": "Lucien Krijnen",
+            "username": "lucieneu"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "6e392c7eb629b77cbd46fa1120fdc42b0286f99c",
+          "message": "feat(frontend): project rows, how it works, totals and greeting on home (#216) (#266)\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-23T20:29:24+01:00",
+          "tree_id": "d4f4e7f9a0879ed7c5af3cf2a14d4eebd07810fb",
+          "url": "https://github.com/wouterfennis/TimeForCode/commit/6e392c7eb629b77cbd46fa1120fdc42b0286f99c"
+        },
+        "date": 1798054223339,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "React (cached between releases)",
+            "value": 67.04,
+            "unit": "kB"
+          },
+          {
+            "name": "First load without React (shell, router, home page)",
+            "value": 40.71,
+            "unit": "kB"
+          },
+          {
+            "name": "Projects page",
+            "value": 0.69,
             "unit": "kB"
           }
         ]
