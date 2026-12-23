@@ -1,0 +1,40 @@
+/* The box, image area and spacing follow ProjectCard, so nothing moves when the card takes its place. */
+.card {
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.media {
+  aspect-ratio: 2 / 1;
+  background: var(--color-surface-raised);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.name,
+.description,
+.facts {
+  border-radius: var(--radius-control);
+  background: var(--color-surface-raised);
+}
+
+.name {
+  width: 60%;
+  height: calc(var(--text-lg) * var(--leading-heading));
+}
+
+.description {
+  height: calc(var(--text-md) * var(--leading-body) * 3);
+}
+
+.facts {
+  width: 80%;
+  height: calc(var(--text-sm) * var(--leading-body));
+}

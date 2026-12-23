@@ -1,0 +1,56 @@
+import type { CSSProperties, ReactNode } from 'react'
+import { Facts } from '@/components/Facts'
+import { ExternalLinkIcon } from '@/components/icons/ExternalLinkIcon'
+import { StarIcon } from '@/components/icons/StarIcon'
+import { messages } from '@/messages/en'
+import { formatCount } from '@/utils/numbers'
+import { languageColour } from './languageColours'
+import styles from './ProjectCard.module.css'
+import { ProjectImage } from './ProjectImage'
+import type { ProjectSummary } from './projects'
+import type { ImageLoading } from './projects.types'
+
+interface ProjectCardProps {
+  readonly project: ProjectSummary
+  readonly imageLoading?: ImageLoading
+  /** Called when the pointer or the keyboard focus reaches the card. */
+  readonly onAttention?: () => void
+  readonly children?: ReactNode
+}
+
+/** A project at a glance. Its only link covers the whole card and leads to GitHub until the detail page exists (#215). */
+export const ProjectCard = ({ project, imageLoading = 'lazy', onAttention, children }: ProjectCardProps) => {
+  return (
+    <article className={styles.card} style={{ '--language-colour': languageColour(project.language) } as CSSProperties}>
+      <div className={styles.media}>
+        <ProjectImage project={project} loading={imageLoading} />
+      </div>
+      <div className={styles.body}>
+        <h3 className={styles.name}>
+          <a
+            href={project.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.link}
+            onPointerEnter={onAttention}
+            onFocus={onAttention}
+          >
+            {project.fullName}{' '}
+            <span className="visually-hidden">{messages.opensInNewTab}</span>
+          </a>
+          <ExternalLinkIcon />
+        </h3>
+        {Boolean(project.description) && <p className={styles.description}>{project.description}</p>}
+        <Facts label={messages.projects.facts}>
+          {Boolean(project.language) && <li className={styles.language}>{project.language}</li>}
+          <li>
+            <StarIcon />
+            {messages.projects.stars(formatCount(project.stargazersCount))}
+          </li>
+          <li>{messages.projects.openIssues(formatCount(project.openIssuesCount))}</li>
+        </Facts>
+        {children}
+      </div>
+    </article>
+  )
+}

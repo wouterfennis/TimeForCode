@@ -1,0 +1,4 @@
+/* One line of facts, reserved so the card does not grow when the numbers arrive. */
+.impact {
+  min-height: calc(var(--text-sm) * var(--leading-body));
+}

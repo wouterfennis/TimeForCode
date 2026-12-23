@@ -4,3 +4,10 @@
   margin: 0 auto;
   padding-inline: var(--space-4);
 }
+
+/* Tablets: more room beside the page, until the page has its full width. */
+@media (48em <= width < 80em) {
+  .pageWidth {
+    padding-inline: var(--space-6);
+  }
+}

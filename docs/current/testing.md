@@ -409,7 +409,7 @@ The React SPA (`src/Frontend/TimeForCode.Frontend`) is tested with Vitest, Testi
 Playwright tests in `src/Frontend/TimeForCode.Frontend/e2e/` (`*.e2e.ts`) drive a real browser against a running local stack. They run on demand only, never in the pull-request workflow, and Vitest does not pick them up.
 
 1. Start the stack: `.\scripts\start-local.ps1`. Add `-ResetData` when the stack has been seeded before, because the seeder is not idempotent.
-2. Only for tests that read data (none yet; the shell smoke tests need none): fill it with demo data, `dotnet run --project tools/TimeForCode.Seeder` (see [Seeding the Local Stack](#seeding-the-local-stack)). The tests never call the seeder themselves.
+2. For the tests that read data (`home.e2e.ts`; the shell smoke tests need none): fill it with demo data, `dotnet run --project tools/TimeForCode.Seeder` (see [Seeding the Local Stack](#seeding-the-local-stack)). The tests never call the seeder themselves.
 3. From `src/Frontend/TimeForCode.Frontend`, once after installing: `npx playwright install chromium`. Then run `npm run test:e2e`.
 
 The tests open the SPA through the BFF on `http://localhost:8084`; set `E2E_BASE_URL` to test another instance, such as the Vite dev server. Set `PW_CHANNEL=chrome` to use the installed Chrome when Playwright's own browser cannot be installed or started. Every page is checked with axe for WCAG 2.2 AA, colour contrast included, through the `axeViolations` helper in `e2e/accessibility.ts`. A failed test keeps a trace in `test-results/`; open it with `npx playwright show-trace <path>`.
@@ -417,6 +417,8 @@ The tests open the SPA through the BFF on `http://localhost:8084`; set `E2E_BASE
 ### Lighthouse budgets (front-end)
 
 `npm run test:lighthouse` (Lighthouse CI, `lighthouserc.json`) loads the home page and `/projects` from the running local stack three times each, with Lighthouse's mobile emulation, and fails when the median misses a budget: performance score at least 90, Largest Contentful Paint at most 2.5 s, Total Blocking Time at most 200 ms, Cumulative Layout Shift at most 0.1. It runs on demand, like the E2E tests, against the BFF on port 8084, so compression and caching are measured as visitors get them. The HTML reports land in `.lighthouseci/reports/`. Set `CHROME_PATH` to the installed Chrome when Lighthouse cannot find one.
+
+With the seeder's demo data the home page misses the Largest Contentful Paint budget: those projects do not exist on GitHub, which then serves placeholder images of about 500 kB instead of the usual 40 to 80 kB. Measure the home page with projects that exist on GitHub.
 
 The JavaScript size budget (`npm run size`) runs in CI; see [architecture](../frontend/architecture.md#routing-and-app-shell).
 

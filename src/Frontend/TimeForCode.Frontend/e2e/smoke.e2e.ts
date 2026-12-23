@@ -39,7 +39,7 @@ test.describe('on a phone', () => {
 
     expect((await page.getByRole('banner').boundingBox())!.height).toBeLessThanOrEqual(72)
     expect((await page.getByRole('link', { name: 'TimeForCode' }).boundingBox())!.width).toBeLessThanOrEqual(40)
-    await expect(page.getByRole('link', { name: 'Projects' })).toBeHidden()
+    await expect(page.getByRole('link', { name: 'Projects', exact: true })).toBeHidden()
   })
 
   test('the sign-in stays in the header; the menu opens with the navigation, closes after navigating, and meets WCAG 2.2 AA', async ({ page }) => {
@@ -47,13 +47,13 @@ test.describe('on a phone', () => {
     await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible()
     await page.getByRole('button', { name: 'Menu' }).click()
 
-    await expect(page.getByRole('link', { name: 'Projects' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Projects', exact: true })).toBeVisible()
     expect(await axeViolations(page)).toEqual([])
 
-    await page.getByRole('link', { name: 'Projects' }).click()
+    await page.getByRole('link', { name: 'Projects', exact: true }).click()
     await expect(page.getByRole('heading', { level: 1, name: 'Projects' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Menu' })).toHaveAttribute('aria-expanded', 'false')
-    await expect(page.getByRole('link', { name: 'Projects' })).toBeHidden()
+    await expect(page.getByRole('link', { name: 'Projects', exact: true })).toBeHidden()
   })
 })
 
@@ -61,7 +61,7 @@ test('on a desktop, the navigation and sign-in show in the header, without a men
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/')
 
-  await expect(page.getByRole('link', { name: 'Projects' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Projects', exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden()
 })
@@ -70,7 +70,7 @@ test('between phone and desktop widths, the header keeps its links next to the l
   await page.setViewportSize({ width: 560, height: 800 })
   await page.goto('/')
 
-  await expect(page.getByRole('link', { name: 'Projects' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Projects', exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden()
   expect((await page.getByRole('link', { name: 'TimeForCode' }).boundingBox())!.width).toBeLessThanOrEqual(40)
 })

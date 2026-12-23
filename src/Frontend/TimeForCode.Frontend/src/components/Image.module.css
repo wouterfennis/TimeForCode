@@ -1,0 +1,7 @@
+.image {
+  transition: opacity calc(2 * var(--motion-primary)) var(--ease-primary);
+}
+
+.image[data-loaded='false'] {
+  opacity: 0;
+}

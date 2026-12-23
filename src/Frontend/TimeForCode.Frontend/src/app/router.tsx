@@ -1,4 +1,5 @@
 import { createRootRoute, createRoute, createRouter, type RouterHistory } from '@tanstack/react-router'
+import { loadHome, shouldReloadHome } from '@/features/home/homeData'
 import { HomePage } from '@/features/home/HomePage'
 import { loadProjects } from '@/features/projects/projects'
 import { messages } from '@/messages/en'
@@ -9,7 +10,15 @@ import { pageTransition } from './pageTransition'
 const rootRoute = createRootRoute({ component: AppShell })
 
 /** Home is part of the first load, so it is not lazy. */
-const homeRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: HomePage })
+const homeRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/',
+  loader: loadHome,
+  // A visitor who returns sees the same projects at once; they never change or disappear while the visitor looks at them.
+  staleTime: Infinity,
+  shouldReload: shouldReloadHome,
+  component: HomePage,
+})
 
 /**
  * Home is part of the first download. Every other page is its own chunk (`lazy`); its loader stays in the first
