@@ -68,6 +68,7 @@ export const messages = {
     noMatches: 'No projects match your search.',
     clearFilters: 'Clear filters',
     pages: 'Pages',
+    perPage: 'Projects per page',
     page: 'Page',
     previous: 'Previous',
     next: 'Next',

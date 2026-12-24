@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { createMemoryHistory, createRootRoute, createRoute, createRouter, RouterProvider } from '@tanstack/react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axeViolations } from '../../../tests/axe'
+import { projectsSettings } from './projects.settings'
 import { loadProjects } from './projects'
 import { validateProjectsSearch } from './projectsSearch'
 import { ProjectsPage } from './ProjectsPage'
@@ -190,6 +191,25 @@ describe('ProjectsPage', () => {
     await screen.findByRole('list', { name: 'Projects' })
 
     expect(screen.queryByRole('navigation', { name: 'Pages' })).not.toBeInTheDocument()
+  })
+
+  it('shows the page size of the address in a labelled control', async () => {
+    mockApi(() => projectsResponse([project], 30))
+
+    renderPage('/projects?pageSize=48')
+
+    expect(await screen.findByLabelText('Projects per page')).toHaveValue('48')
+  })
+
+  it('shows the first page at the chosen size and remembers the size', async () => {
+    const fetchMock = mockApi(() => projectsResponse([project], 30))
+
+    renderPage('/projects?page=2')
+    await screen.findByRole('list', { name: 'Projects' })
+    fireEvent.change(screen.getByLabelText('Projects per page'), { target: { value: '24' } })
+
+    await waitFor(() => expect(Object.fromEntries(requestedQuery(fetchMock, 1))).toEqual({ pageNumber: '1', pageSize: '24' }))
+    expect(localStorage.getItem(projectsSettings.pageSizeStorageKey)).toBe('24')
   })
 
   it('has no automated accessibility violations in the list state', async () => {
