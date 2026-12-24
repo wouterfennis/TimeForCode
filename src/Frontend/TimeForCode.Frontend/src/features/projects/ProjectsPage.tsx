@@ -2,9 +2,9 @@ import { getRouteApi, useRouter } from '@tanstack/react-router'
 import { Suspense } from 'react'
 import { Page } from '@/components/Page'
 import { messages } from '@/messages/en'
-import { PageSizeSelect } from './PageSizeSelect'
+import { ProjectFilters } from './ProjectFilters'
 import { ProjectList } from './ProjectList'
-import { type PageSize, rememberPageSize } from './projectsSearch'
+import { type PageSize, type ProjectsSearch, rememberPageSize } from './projectsSearch'
 
 /** The route this page belongs to, for its typed search and loader data. */
 const route = getRouteApi('/projects')
@@ -16,14 +16,22 @@ export const ProjectsPage = () => {
   const navigate = route.useNavigate()
   const router = useRouter()
 
+  /** Any change of the results starts again at the first page. */
+  const changeSearch = (change: Partial<ProjectsSearch>) => navigate({ search: (previous) => ({ ...previous, ...change, page: 1 }) })
+
   const choosePageSize = (pageSize: PageSize) => {
     rememberPageSize(pageSize)
-    void navigate({ search: (previous) => ({ ...previous, pageSize, page: 1 }) })
+    void changeSearch({ pageSize })
   }
 
   return (
     <Page title={messages.projects.title}>
-      <PageSizeSelect value={search.pageSize} onChange={choosePageSize} />
+      <ProjectFilters
+        search={search}
+        onSearch={(q) => void changeSearch({ q })}
+        onLanguage={(language) => void changeSearch({ language })}
+        onPageSize={choosePageSize}
+      />
       <Suspense fallback={<output>{messages.projects.loading}</output>}>
         <ProjectList
           projects={projects}

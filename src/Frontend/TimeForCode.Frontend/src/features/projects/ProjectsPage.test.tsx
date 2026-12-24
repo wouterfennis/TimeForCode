@@ -212,6 +212,56 @@ describe('ProjectsPage', () => {
     expect(localStorage.getItem(projectsSettings.pageSizeStorageKey)).toBe('24')
   })
 
+  it('shows the search text and language of the address in labelled controls', async () => {
+    mockApi(() => projectsResponse([project]))
+
+    renderPage('/projects?q=widg&language=C%23')
+
+    expect(await screen.findByLabelText('Search projects')).toHaveValue('widg')
+    expect(screen.getByLabelText('Language')).toHaveValue('C#')
+  })
+
+  it('searches once the visitor stops typing, from the first page', async () => {
+    const fetchMock = mockApi(() => projectsResponse([project], 30))
+
+    renderPage('/projects?page=2')
+    const field = await screen.findByLabelText('Search projects')
+    for (const text of ['w', 'wi', 'wid']) fireEvent.change(field, { target: { value: text } })
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
+    expect(Object.fromEntries(requestedQuery(fetchMock, 1))).toEqual({ pageNumber: '1', pageSize: '12', searchText: 'wid' })
+    expect(field).toHaveValue('wid')
+  })
+
+  it('shows the projects in the chosen language, from the first page', async () => {
+    const fetchMock = mockApi(() => projectsResponse([project], 30))
+
+    renderPage('/projects?page=2&q=widg')
+    fireEvent.change(await screen.findByLabelText('Language'), { target: { value: 'C#' } })
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
+    expect(Object.fromEntries(requestedQuery(fetchMock, 1))).toEqual({ pageNumber: '1', pageSize: '12', searchText: 'widg', language: 'C#' })
+  })
+
+  it('announces the new number of projects after a search', async () => {
+    mockApi((request) => projectsResponse(new URL(request.url).searchParams.has('searchText') ? [project] : [project, gadgets], 30))
+
+    renderPage()
+    await screen.findByRole('list', { name: 'Projects' })
+    fireEvent.change(screen.getByLabelText('Search projects'), { target: { value: 'widg' } })
+
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Showing 1 of 30 active projects.'))
+  })
+
+  it('empties the search field when the visitor clears the filters', async () => {
+    mockApi((request) => projectsResponse(new URL(request.url).searchParams.has('searchText') ? [] : [project]))
+
+    renderPage('/projects?q=cobol')
+    fireEvent.click(await screen.findByRole('button', { name: 'Clear filters' }))
+
+    await waitFor(() => expect(screen.getByLabelText('Search projects')).toHaveValue(''))
+  })
+
   it('has no automated accessibility violations in the list state', async () => {
     mockApi(() => projectsResponse([project, gadgets], 30))
 

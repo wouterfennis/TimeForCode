@@ -31,7 +31,7 @@ export const ProjectList = ({ projects, page, pageSize, isFiltered, onClearFilte
   if (result.projects.length === 0) {
     return isFiltered ? (
       <div className={styles.message}>
-        <p>{messages.projects.noMatches}</p>
+        <output>{messages.projects.noMatches}</output>
         <Button onClick={onClearFilters}>{messages.projects.clearFilters}</Button>
       </div>
     ) : (
@@ -45,7 +45,7 @@ export const ProjectList = ({ projects, page, pageSize, isFiltered, onClearFilte
           <ProjectCardItem key={project.id} project={project} headingLevel={2} />
         ))}
       </ul>
-      <p>{messages.projects.showing(result.projects.length, result.totalCount)}</p>
+      <output className={styles.count}>{messages.projects.showing(result.projects.length, result.totalCount)}</output>
       <ProjectPagination page={page} pageCount={pageCount(result.totalCount, pageSize)} />
     </>
   )
