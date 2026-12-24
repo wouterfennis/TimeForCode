@@ -63,6 +63,26 @@ describe('ProjectsPage', () => {
     expect(await screen.findByRole('status')).toHaveTextContent('Loading projects…')
   })
 
+  it('shows a placeholder card for each project of the page while they load', async () => {
+    mockApi(() => new Promise<Response>(() => {}))
+
+    renderPage('/projects?pageSize=24')
+
+    await screen.findByRole('status')
+    expect(screen.getAllByTestId('card-skeleton')).toHaveLength(24)
+  })
+
+  it('shows the placeholders again while the next page loads', async () => {
+    const fetchMock = mockApi(() => new Promise<Response>(() => {}))
+    fetchMock.mockImplementationOnce(() => projectsResponse([project], 30))
+
+    renderPage()
+    fireEvent.click(await screen.findByRole('link', { name: 'Next' }))
+
+    expect(await screen.findAllByTestId('card-skeleton')).toHaveLength(12)
+    expect(screen.queryByRole('list', { name: 'Projects' })).not.toBeInTheDocument()
+  })
+
   it('requests the page, page size, search text and language in the address', async () => {
     const fetchMock = mockApi(() => projectsResponse([project]))
 

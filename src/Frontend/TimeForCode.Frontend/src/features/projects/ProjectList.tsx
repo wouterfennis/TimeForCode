@@ -1,5 +1,6 @@
 import { use } from 'react'
 import { Button } from '@/components/Button'
+import { FadeIn } from '@/components/FadeIn'
 import { messages } from '@/messages/en'
 import styles from './ProjectList.module.css'
 import { ProjectCardItem } from './ProjectCardItem'
@@ -22,24 +23,30 @@ export const ProjectList = ({ projects, page, pageSize, isFiltered, onClearFilte
 
   if (result.status === 'error') {
     return (
-      <div className={styles.message}>
-        <p role="alert">{messages.projects.error}</p>
-        <Button onClick={onRetry}>{messages.projects.retry}</Button>
-      </div>
+      <FadeIn>
+        <div className={styles.message}>
+          <p role="alert">{messages.projects.error}</p>
+          <Button onClick={onRetry}>{messages.projects.retry}</Button>
+        </div>
+      </FadeIn>
     )
   }
   if (result.projects.length === 0) {
-    return isFiltered ? (
-      <div className={styles.message}>
-        <output>{messages.projects.noMatches}</output>
-        <Button onClick={onClearFilters}>{messages.projects.clearFilters}</Button>
-      </div>
-    ) : (
-      <p className={styles.message}>{messages.projects.empty}</p>
+    return (
+      <FadeIn>
+        {isFiltered ? (
+          <div className={styles.message}>
+            <output>{messages.projects.noMatches}</output>
+            <Button onClick={onClearFilters}>{messages.projects.clearFilters}</Button>
+          </div>
+        ) : (
+          <p className={styles.message}>{messages.projects.empty}</p>
+        )}
+      </FadeIn>
     )
   }
   return (
-    <>
+    <FadeIn>
       <ul aria-label={messages.projects.title} className={styles.grid}>
         {result.projects.map((project) => (
           <ProjectCardItem key={project.id} project={project} headingLevel={2} />
@@ -47,6 +54,6 @@ export const ProjectList = ({ projects, page, pageSize, isFiltered, onClearFilte
       </ul>
       <output className={styles.count}>{messages.projects.showing(result.projects.length, result.totalCount)}</output>
       <ProjectPagination page={page} pageCount={pageCount(result.totalCount, pageSize)} />
-    </>
+    </FadeIn>
   )
 }

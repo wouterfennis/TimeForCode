@@ -14,6 +14,9 @@ export interface ProjectsSearch {
 /** Left out of the address, so a plain link to the list stays `/projects`. */
 export const defaultProjectsSearch = { page: 1, pageSize: projectsSettings.defaultPageSize, q: '', language: '' } satisfies ProjectsSearch
 
+/** The same for the same results, and different for any other page, page size, search text or language. */
+export const projectsSearchKey = ({ page, pageSize, q, language }: ProjectsSearch) => JSON.stringify([page, pageSize, q, language])
+
 /** What a link to the list may name: any of the fields, or none. */
 export type ProjectsSearchInput = Partial<ProjectsSearch> & SearchSchemaInput
 

@@ -4,7 +4,8 @@ import { Page } from '@/components/Page'
 import { messages } from '@/messages/en'
 import { ProjectFilters } from './ProjectFilters'
 import { ProjectList } from './ProjectList'
-import { type PageSize, type ProjectsSearch, rememberPageSize } from './projectsSearch'
+import { ProjectListSkeleton } from './ProjectListSkeleton'
+import { type PageSize, type ProjectsSearch, projectsSearchKey, rememberPageSize } from './projectsSearch'
 
 /** The route this page belongs to, for its typed search and loader data. */
 const route = getRouteApi('/projects')
@@ -32,7 +33,8 @@ export const ProjectsPage = () => {
         onLanguage={(language) => void changeSearch({ language })}
         onPageSize={choosePageSize}
       />
-      <Suspense fallback={<output>{messages.projects.loading}</output>}>
+      {/* A new boundary per search shows the placeholders again until its results arrive. */}
+      <Suspense key={projectsSearchKey(search)} fallback={<ProjectListSkeleton count={search.pageSize} />}>
         <ProjectList
           projects={projects}
           page={search.page}
