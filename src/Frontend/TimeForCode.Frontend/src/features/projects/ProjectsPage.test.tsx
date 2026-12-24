@@ -1,8 +1,9 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { createMemoryHistory, createRootRoute, createRoute, createRouter, RouterProvider } from '@tanstack/react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axeViolations } from '../../../tests/axe'
 import { loadProjects } from './projects'
+import { validateProjectsSearch } from './projectsSearch'
 import { ProjectsPage } from './ProjectsPage'
 
 const project = {
@@ -14,28 +15,42 @@ const project = {
   language: 'C#',
   ownerLogin: 'acme',
   ownerAvatarUrl: 'https://avatars.example/acme.png',
+  stargazersCount: 3,
+  openIssuesCount: 1,
 }
 
-function mockApi(response: () => Promise<Response>) {
-  const fetchMock = vi.fn<(request: Request) => Promise<Response>>(() => response())
+const gadgets = { ...project, id: '2', name: 'gadgets', fullName: 'acme/gadgets', description: null, language: null }
+
+const mockApi = (response: (request: Request) => Promise<Response>) => {
+  const fetchMock = vi.fn<(request: Request) => Promise<Response>>(response)
   vi.stubGlobal('fetch', fetchMock)
   return fetchMock
 }
 
-function jsonResponse(body: unknown, status = 200) {
-  return Promise.resolve(Response.json(body, { status }))
-}
+const jsonResponse = (body: unknown, status = 200) => Promise.resolve(Response.json(body, { status }))
+
+const projectsResponse = (projects: unknown[], totalCount = projects.length) => jsonResponse({ projects, totalCount, pageNumber: 1, pageSize: 12 })
+
+const requestedQuery = (fetchMock: ReturnType<typeof mockApi>, call = 0) => new URL(fetchMock.mock.calls[call]![0].url).searchParams
 
 /** Renders the page with its loader, without the app shell. */
-function renderPage() {
+const renderPage = (address = '/projects') => {
   const rootRoute = createRootRoute()
-  const projectsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/projects', loader: ({ abortController }) => loadProjects(abortController.signal), component: ProjectsPage })
-  const router = createRouter({ routeTree: rootRoute.addChildren([projectsRoute]), history: createMemoryHistory({ initialEntries: ['/projects'] }) })
+  const projectsRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/projects',
+    validateSearch: validateProjectsSearch,
+    loaderDeps: ({ search }) => search,
+    loader: ({ deps, abortController }) => loadProjects(deps, abortController.signal),
+    component: ProjectsPage,
+  })
+  const router = createRouter({ routeTree: rootRoute.addChildren([projectsRoute]), history: createMemoryHistory({ initialEntries: [address] }) })
   return render(<RouterProvider router={router} />)
 }
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  localStorage.clear()
 })
 
 describe('ProjectsPage', () => {
@@ -47,97 +62,95 @@ describe('ProjectsPage', () => {
     expect(await screen.findByRole('status')).toHaveTextContent('Loading projects…')
   })
 
-  it('lists the active projects returned by the API', async () => {
-    mockApi(() =>
-      jsonResponse({
-        projects: [project, { ...project, id: '2', name: 'gadgets', fullName: 'acme/gadgets', description: null, language: null }],
-        totalCount: 2,
-        pageNumber: 1,
-        pageSize: 20,
-      }),
-    )
+  it('requests the page, page size, search text and language in the address', async () => {
+    const fetchMock = mockApi(() => projectsResponse([project]))
 
-    renderPage()
+    renderPage('/projects?page=2&pageSize=24&q=widg&language=C%23')
+    await screen.findByRole('list', { name: 'Projects' })
 
-    const items = within(await screen.findByRole('list', { name: 'Projects' })).getAllByRole('listitem')
-    expect(items).toHaveLength(2)
-    expect(within(items[0]!).getByRole('link', { name: 'acme/widgets' })).toHaveAttribute('href', project.githubUrl)
-    expect(items[0]).toHaveTextContent('Widgets for everyone')
-    expect(items[0]).toHaveTextContent('C#')
-    expect(items[1]).toHaveTextContent('acme/gadgets')
+    expect(Object.fromEntries(requestedQuery(fetchMock))).toEqual({ pageNumber: '2', pageSize: '24', searchText: 'widg', language: 'C#' })
   })
 
-  it('says how many active projects there are when the API returns only the first page', async () => {
-    mockApi(() => jsonResponse({ projects: [project], totalCount: 35, pageNumber: 1, pageSize: 20 }))
-
-    renderPage()
-
-    expect(await screen.findByText('Showing 1 of 35 active projects.')).toBeInTheDocument()
-  })
-
-  it('does not mention a total when every active project is shown', async () => {
-    mockApi(() => jsonResponse({ projects: [project], totalCount: 1, pageNumber: 1, pageSize: 20 }))
+  it('requests the first page of 12 without search text or language by default', async () => {
+    const fetchMock = mockApi(() => projectsResponse([project]))
 
     renderPage()
     await screen.findByRole('list', { name: 'Projects' })
 
-    expect(screen.queryByText(/Showing \d+ of \d+/)).not.toBeInTheDocument()
+    expect(Object.fromEntries(requestedQuery(fetchMock))).toEqual({ pageNumber: '1', pageSize: '12' })
   })
 
   it('requests the projects from the front-end origin only', async () => {
-    const fetchMock = mockApi(() => jsonResponse({ projects: [], totalCount: 0, pageNumber: 1, pageSize: 20 }))
+    const fetchMock = mockApi(() => projectsResponse([project]))
 
     renderPage()
-    await screen.findByText('There are no active projects yet.')
+    await screen.findByRole('list', { name: 'Projects' })
 
     const url = new URL(fetchMock.mock.calls[0]![0].url)
     expect(url.origin).toBe(window.location.origin)
     expect(url.pathname).toBe('/api/donation/v1/Project')
   })
 
+  it('shows the projects as cards with how many there are in all', async () => {
+    mockApi(() => projectsResponse([project, gadgets], 30))
+
+    renderPage()
+
+    const items = within(await screen.findByRole('list', { name: 'Projects' })).getAllByRole('article')
+    expect(items).toHaveLength(2)
+    expect(within(items[0]!).getByRole('link', { name: /acme\/widgets/ })).toHaveAttribute('href', project.githubUrl)
+    expect(items[0]).toHaveTextContent('Widgets for everyone')
+    expect(within(items[1]!).getByRole('link', { name: /acme\/gadgets/ })).toBeInTheDocument()
+    expect(screen.getByText('Showing 2 of 30 active projects.')).toBeInTheDocument()
+  })
+
   it('shows an empty state when there are no active projects', async () => {
-    mockApi(() => jsonResponse({ projects: [], totalCount: 0, pageNumber: 1, pageSize: 20 }))
+    mockApi(() => projectsResponse([]))
 
     renderPage()
 
     expect(await screen.findByText('There are no active projects yet.')).toBeInTheDocument()
     expect(screen.queryByRole('list', { name: 'Projects' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument()
   })
 
-  it('shows an error when the API answers with a failure', async () => {
-    mockApi(() => jsonResponse({ title: 'Boom' }, 500))
+  it('offers to clear the filters when no project matches them', async () => {
+    const fetchMock = mockApi((request) => projectsResponse(new URL(request.url).searchParams.has('searchText') ? [] : [project]))
+
+    renderPage('/projects?q=cobol&language=Go')
+    expect(await screen.findByText('No projects match your search.')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
+
+    expect(await screen.findByRole('list', { name: 'Projects' })).toBeInTheDocument()
+    expect(Object.fromEntries(requestedQuery(fetchMock, 1))).toEqual({ pageNumber: '1', pageSize: '12' })
+  })
+
+  it.each([
+    ['answers with a failure', () => jsonResponse({ title: 'Boom' }, 500)],
+    ['answers without a project list', () => jsonResponse({})],
+    ['answers without a total count', () => jsonResponse({ projects: [project], pageNumber: 1, pageSize: 12 })],
+    ['cannot be reached', () => Promise.reject(new TypeError('Failed to fetch'))],
+  ])('shows an error when the API %s', async (_, response) => {
+    mockApi(response)
 
     renderPage()
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('The projects could not be loaded. Try again later.')
+    expect(await screen.findByRole('alert')).toHaveTextContent('The projects could not be loaded.')
   })
 
-  it('shows an error when a successful response has no project list', async () => {
-    mockApi(() => jsonResponse({}))
+  it('shows the projects after trying again once the API recovers', async () => {
+    const fetchMock = mockApi(() => jsonResponse({ title: 'Boom' }, 500))
 
     renderPage()
+    await screen.findByRole('alert')
+    fetchMock.mockImplementation(() => projectsResponse([project]))
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('The projects could not be loaded. Try again later.')
-  })
-
-  it('shows an error when a successful response has no total count', async () => {
-    mockApi(() => jsonResponse({ projects: [project], pageNumber: 1, pageSize: 20 }))
-
-    renderPage()
-
-    expect(await screen.findByRole('alert')).toHaveTextContent('The projects could not be loaded. Try again later.')
-  })
-
-  it('shows an error when the request cannot be made', async () => {
-    mockApi(() => Promise.reject(new TypeError('Failed to fetch')))
-
-    renderPage()
-
-    expect(await screen.findByRole('alert')).toHaveTextContent('The projects could not be loaded. Try again later.')
+    expect(await screen.findByRole('list', { name: 'Projects' })).toBeInTheDocument()
   })
 
   it('has no automated accessibility violations in the list state', async () => {
-    mockApi(() => jsonResponse({ projects: [project], totalCount: 1, pageNumber: 1, pageSize: 20 }))
+    mockApi(() => projectsResponse([project, gadgets], 30))
 
     const { container } = renderPage()
     await screen.findByRole('list', { name: 'Projects' })

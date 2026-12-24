@@ -1,7 +1,8 @@
-import { createRootRoute, createRoute, createRouter, type RouterHistory } from '@tanstack/react-router'
+import { createRootRoute, createRoute, createRouter, type RouterHistory, stripSearchParams } from '@tanstack/react-router'
 import { loadHome, shouldReloadHome } from '@/features/home/homeData'
 import { HomePage } from '@/features/home/HomePage'
 import { loadProjects } from '@/features/projects/projects'
+import { defaultProjectsSearch, validateProjectsSearch } from '@/features/projects/projectsSearch'
 import { messages } from '@/messages/en'
 import { AppShell } from './AppShell'
 import { ErrorPage } from './ErrorPage'
@@ -30,7 +31,10 @@ const homeRoute = createRoute({
 const projectsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/projects',
-  loader: ({ abortController }) => loadProjects(abortController.signal),
+  validateSearch: validateProjectsSearch,
+  search: { middlewares: [stripSearchParams(defaultProjectsSearch)] },
+  loaderDeps: ({ search }) => search,
+  loader: ({ deps, abortController }) => loadProjects(deps, abortController.signal),
   pendingComponent: () => <output>{messages.pageLoading}</output>,
 }).lazy(async () => (await import('@/features/projects/projectsRoute.lazy')).Route)
 

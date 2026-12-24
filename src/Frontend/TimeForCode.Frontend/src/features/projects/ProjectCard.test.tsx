@@ -41,6 +41,12 @@ describe('ProjectCard', () => {
     expect(screen.getByText('230 open issues')).toBeInTheDocument()
   })
 
+  it('names the project in a heading of the level its page needs', () => {
+    render(<ProjectCard project={project} headingLevel={2} />)
+
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('acme/widgets')
+  })
+
   it('The user opens a project from its card', () => {
     renderCard()
 
