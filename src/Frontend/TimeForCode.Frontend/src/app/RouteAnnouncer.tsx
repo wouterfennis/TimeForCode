@@ -1,5 +1,6 @@
 import { useRouterState } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
+import { focusPageHeading } from '@/utils/pageTop'
 
 /**
  * Tells keyboard and screen-reader users that a new page opened, which a browser only does for full page loads:
@@ -16,7 +17,7 @@ export const RouteAnnouncer = () => {
     const isFirstPage = previousPathname.current === undefined
     previousPathname.current = pathname
     if (isFirstPage) return
-    document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true })
+    focusPageHeading()
     setAnnouncement(document.title)
   }, [pathname])
 

@@ -1,5 +1,5 @@
 import { getRouteApi, useRouter } from '@tanstack/react-router'
-import { Suspense } from 'react'
+import { Suspense, useRef } from 'react'
 import { Page } from '@/components/Page'
 import { messages } from '@/messages/en'
 import { ProjectFilters } from './ProjectFilters'
@@ -16,9 +16,16 @@ export const ProjectsPage = () => {
   const search = route.useSearch()
   const navigate = route.useNavigate()
   const router = useRouter()
+  const searchField = useRef<HTMLInputElement>(null)
 
-  /** Any change of the results starts again at the first page. */
-  const changeSearch = (change: Partial<ProjectsSearch>) => navigate({ search: (previous) => ({ ...previous, ...change, page: 1 }) })
+  /** Any change of the results starts again at the first page; the controls are at the top, so the page stays where it is. */
+  const changeSearch = (change: Partial<ProjectsSearch>) => navigate({ search: (previous) => ({ ...previous, ...change, page: 1 }), resetScroll: false })
+
+  /** The button that cleared them is gone, so the focus goes to where the visitor would search again. */
+  const clearFilters = () => {
+    searchField.current?.focus()
+    void navigate({ search: { pageSize: search.pageSize }, resetScroll: false })
+  }
 
   const choosePageSize = (pageSize: PageSize) => {
     rememberPageSize(pageSize)
@@ -29,6 +36,7 @@ export const ProjectsPage = () => {
     <Page title={messages.projects.title}>
       <ProjectFilters
         search={search}
+        searchFieldRef={searchField}
         onSearch={(q) => void changeSearch({ q })}
         onLanguage={(language) => void changeSearch({ language })}
         onPageSize={choosePageSize}
@@ -40,7 +48,7 @@ export const ProjectsPage = () => {
           page={search.page}
           pageSize={search.pageSize}
           isFiltered={search.q !== '' || search.language !== ''}
-          onClearFilters={() => navigate({ search: { pageSize: search.pageSize } })}
+          onClearFilters={clearFilters}
           onRetry={() => router.invalidate()}
         />
       </Suspense>

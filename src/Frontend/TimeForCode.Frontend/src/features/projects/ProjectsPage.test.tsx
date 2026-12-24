@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { createMemoryHistory, createRootRoute, createRoute, createRouter, RouterProvider } from '@tanstack/react-router'
+import { createMemoryHistory, createRootRoute, createRoute, createRouter, Outlet, RouterProvider } from '@tanstack/react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axeViolations } from '../../../tests/axe'
 import { projectsSettings } from './projects.settings'
@@ -28,15 +28,26 @@ const mockApi = (response: (request: Request) => Promise<Response>) => {
   return fetchMock
 }
 
+/** Whether the visitor asked the system for reduced motion. */
+const stubReducedMotion = (reduce: boolean) => {
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: reduce && query === '(prefers-reduced-motion: reduce)' }))
+}
+
 const jsonResponse = (body: unknown, status = 200) => Promise.resolve(Response.json(body, { status }))
 
 const projectsResponse = (projects: unknown[], totalCount = projects.length) => jsonResponse({ projects, totalCount, pageNumber: 1, pageSize: 12 })
 
 const requestedQuery = (fetchMock: ReturnType<typeof mockApi>, call = 0) => new URL(fetchMock.mock.calls[call]![0].url).searchParams
 
-/** Renders the page with its loader, without the app shell. */
+/** Renders the page with its loader in a `main`, without the rest of the app shell. */
 const renderPage = (address = '/projects') => {
-  const rootRoute = createRootRoute()
+  const rootRoute = createRootRoute({
+    component: () => (
+      <main>
+        <Outlet />
+      </main>
+    ),
+  })
   const projectsRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: '/projects',
@@ -193,6 +204,22 @@ describe('ProjectsPage', () => {
   })
 
   it.each([
+    [false, 'smooth'],
+    [true, 'auto'],
+  ])('scrolls up to the top and moves the focus to the heading after Next (reduced motion: %s)', async (reduce, behavior) => {
+    stubReducedMotion(reduce)
+    const scrollTo = vi.fn<(options: ScrollToOptions) => void>()
+    vi.stubGlobal('scrollTo', scrollTo)
+    mockApi(() => projectsResponse([project], 30))
+
+    renderPage()
+    fireEvent.click(await screen.findByRole('link', { name: 'Next' }))
+
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior })
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
+  })
+
+  it.each([
     ['/projects', 'Previous'],
     ['/projects?page=3', 'Next'],
   ])('leaves out a link past the first or last page on %s', async (address, missing) => {
@@ -273,13 +300,14 @@ describe('ProjectsPage', () => {
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Showing 1 of 30 active projects.'))
   })
 
-  it('empties the search field when the visitor clears the filters', async () => {
+  it('empties the search field and moves the focus to it when the visitor clears the filters', async () => {
     mockApi((request) => projectsResponse(new URL(request.url).searchParams.has('searchText') ? [] : [project]))
 
     renderPage('/projects?q=cobol')
     fireEvent.click(await screen.findByRole('button', { name: 'Clear filters' }))
 
     await waitFor(() => expect(screen.getByLabelText('Search projects')).toHaveValue(''))
+    expect(screen.getByLabelText('Search projects')).toHaveFocus()
   })
 
   it('has no automated accessibility violations in the list state', async () => {
