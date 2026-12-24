@@ -1,11 +1,11 @@
 import { getRouteApi, useRouter } from '@tanstack/react-router'
-import { Suspense, useRef } from 'react'
+import { Suspense, useDeferredValue, useRef } from 'react'
 import { Page } from '@/components/Page'
 import { messages } from '@/messages/en'
 import { ProjectFilters } from './ProjectFilters'
 import { ProjectList } from './ProjectList'
 import { ProjectListSkeleton } from './ProjectListSkeleton'
-import { type PageSize, type ProjectsSearch, projectsSearchKey, rememberPageSize } from './projectsSearch'
+import { type PageSize, type ProjectsSearch, rememberPageSize } from './projectsSearch'
 
 /** The route this page belongs to, for its typed search and loader data. */
 const route = getRouteApi('/projects')
@@ -17,6 +17,9 @@ export const ProjectsPage = () => {
   const navigate = route.useNavigate()
   const router = useRouter()
   const searchField = useRef<HTMLInputElement>(null)
+  // While the next results load, the current ones stay on screen with the search they belong to.
+  const shownProjects = useDeferredValue(projects)
+  const shownSearch = useDeferredValue(search)
 
   /** Any change of the results starts again at the first page; the controls are at the top, so the page stays where it is. */
   const changeSearch = (change: Partial<ProjectsSearch>) => navigate({ search: (previous) => ({ ...previous, ...change, page: 1 }), resetScroll: false })
@@ -41,13 +44,13 @@ export const ProjectsPage = () => {
         onLanguage={(language) => void changeSearch({ language })}
         onPageSize={choosePageSize}
       />
-      {/* A new boundary per search shows the placeholders again until its results arrive. */}
-      <Suspense key={projectsSearchKey(search)} fallback={<ProjectListSkeleton count={search.pageSize} />}>
+      <Suspense fallback={<ProjectListSkeleton count={search.pageSize} />}>
         <ProjectList
-          projects={projects}
-          page={search.page}
-          pageSize={search.pageSize}
-          isFiltered={search.q !== '' || search.language !== ''}
+          projects={shownProjects}
+          isBusy={shownProjects !== projects}
+          page={shownSearch.page}
+          pageSize={shownSearch.pageSize}
+          isFiltered={shownSearch.q !== '' || shownSearch.language !== ''}
           onClearFilters={clearFilters}
           onRetry={() => router.invalidate()}
         />

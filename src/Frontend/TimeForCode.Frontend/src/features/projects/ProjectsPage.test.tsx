@@ -33,6 +33,11 @@ const stubReducedMotion = (reduce: boolean) => {
   vi.stubGlobal('matchMedia', (query: string) => ({ matches: reduce && query === '(prefers-reduced-motion: reduce)' }))
 }
 
+/** As if the visitor had scrolled down the list; jsdom itself never scrolls. */
+const scrolledDown = () => {
+  vi.stubGlobal('scrollY', 800)
+}
+
 const jsonResponse = (body: unknown, status = 200) => Promise.resolve(Response.json(body, { status }))
 
 const projectsResponse = (projects: unknown[], totalCount = projects.length) => jsonResponse({ projects, totalCount, pageNumber: 1, pageSize: 12 })
@@ -83,15 +88,26 @@ describe('ProjectsPage', () => {
     expect(screen.getAllByTestId('card-skeleton')).toHaveLength(24)
   })
 
-  it('shows the placeholders again while the next page loads', async () => {
+  it('keeps the current projects, marked as busy, while the next page loads', async () => {
     const fetchMock = mockApi(() => new Promise<Response>(() => {}))
     fetchMock.mockImplementationOnce(() => projectsResponse([project], 30))
 
     renderPage()
     fireEvent.click(await screen.findByRole('link', { name: 'Next' }))
 
-    expect(await screen.findAllByTestId('card-skeleton')).toHaveLength(12)
-    expect(screen.queryByRole('list', { name: 'Projects' })).not.toBeInTheDocument()
+    await waitFor(() => expect(screen.getByTestId('project-results')).toHaveAttribute('aria-busy', 'true'))
+    expect(screen.getByRole('list', { name: 'Projects' })).toBeInTheDocument()
+    expect(screen.queryByTestId('card-skeleton')).not.toBeInTheDocument()
+  })
+
+  it('shows the new projects once they have loaded, no longer busy', async () => {
+    const fetchMock = mockApi(() => projectsResponse([project], 30))
+
+    renderPage()
+    fireEvent.click(await screen.findByRole('link', { name: 'Next' }))
+
+    await waitFor(() => expect(requestedQuery(fetchMock, 1).get('pageNumber')).toBe('2'))
+    await waitFor(() => expect(screen.getByTestId('project-results')).toHaveAttribute('aria-busy', 'false'))
   })
 
   it('requests the page, page size, search text and language in the address', async () => {
@@ -208,15 +224,30 @@ describe('ProjectsPage', () => {
     [true, 'auto'],
   ])('scrolls up to the top and moves the focus to the heading after Next (reduced motion: %s)', async (reduce, behavior) => {
     stubReducedMotion(reduce)
+    scrolledDown()
     const scrollTo = vi.fn<(options: ScrollToOptions) => void>()
     vi.stubGlobal('scrollTo', scrollTo)
     mockApi(() => projectsResponse([project], 30))
 
     renderPage()
     fireEvent.click(await screen.findByRole('link', { name: 'Next' }))
+    window.dispatchEvent(new Event('scrollend'))
 
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior })
-    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus())
+  })
+
+  it('requests the next page only once the page has scrolled up', async () => {
+    scrolledDown()
+    const fetchMock = mockApi(() => projectsResponse([project], 30))
+
+    renderPage()
+    fireEvent.click(await screen.findByRole('link', { name: 'Next' }))
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    window.dispatchEvent(new Event('scrollend'))
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
   })
 
   it.each([

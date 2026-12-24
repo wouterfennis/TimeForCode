@@ -1,15 +1,17 @@
 import { use } from 'react'
 import { Button } from '@/components/Button'
-import { FadeIn } from '@/components/FadeIn'
 import { messages } from '@/messages/en'
 import styles from './ProjectList.module.css'
 import { ProjectCardItem } from './ProjectCardItem'
 import { pageCount } from './pagination'
+import { ProjectResults as Results } from './ProjectResults'
 import { ProjectPagination } from './ProjectPagination'
 import type { ProjectsResult } from './projects'
 
 interface ProjectListProps {
   readonly projects: Promise<ProjectsResult>
+  /** The next results are loading; these stay, dimmed, until they are there. */
+  readonly isBusy: boolean
   readonly page: number
   readonly pageSize: number
   readonly isFiltered: boolean
@@ -18,22 +20,22 @@ interface ProjectListProps {
 }
 
 /** The projects of one page, or why there are none: nothing active yet, nothing that matches, or a failed request. */
-export const ProjectList = ({ projects, page, pageSize, isFiltered, onClearFilters, onRetry }: ProjectListProps) => {
+export const ProjectList = ({ projects, isBusy, page, pageSize, isFiltered, onClearFilters, onRetry }: ProjectListProps) => {
   const result = use(projects)
 
   if (result.status === 'error') {
     return (
-      <FadeIn>
+      <Results isBusy={isBusy}>
         <div className={styles.message}>
           <p role="alert">{messages.projects.error}</p>
           <Button onClick={onRetry}>{messages.projects.retry}</Button>
         </div>
-      </FadeIn>
+      </Results>
     )
   }
   if (result.projects.length === 0) {
     return (
-      <FadeIn>
+      <Results isBusy={isBusy}>
         {isFiltered ? (
           <div className={styles.message}>
             <output>{messages.projects.noMatches}</output>
@@ -42,11 +44,11 @@ export const ProjectList = ({ projects, page, pageSize, isFiltered, onClearFilte
         ) : (
           <p className={styles.message}>{messages.projects.empty}</p>
         )}
-      </FadeIn>
+      </Results>
     )
   }
   return (
-    <FadeIn>
+    <Results isBusy={isBusy}>
       <ul aria-label={messages.projects.title} className={styles.grid}>
         {result.projects.map((project) => (
           <ProjectCardItem key={project.id} project={project} headingLevel={2} />
@@ -54,6 +56,6 @@ export const ProjectList = ({ projects, page, pageSize, isFiltered, onClearFilte
       </ul>
       <output className={styles.count}>{messages.projects.showing(result.projects.length, result.totalCount)}</output>
       <ProjectPagination page={page} pageCount={pageCount(result.totalCount, pageSize)} />
-    </FadeIn>
+    </Results>
   )
 }

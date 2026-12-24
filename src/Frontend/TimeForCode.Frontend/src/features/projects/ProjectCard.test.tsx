@@ -57,10 +57,10 @@ describe('ProjectCard', () => {
     expect(link).toHaveAttribute('rel', 'noopener noreferrer')
   })
 
-  it('leaves out a missing description and language', () => {
+  it('keeps the room of a missing description empty and leaves out a missing language', () => {
     const { container } = renderCard({ description: null, language: null })
 
-    expect(container.querySelector('p')).toBeNull()
+    expect(container.querySelector('p')).toBeEmptyDOMElement()
     expect(screen.getAllByRole('listitem')).toHaveLength(2)
   })
 

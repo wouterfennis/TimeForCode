@@ -43,15 +43,17 @@ export const ProjectCard = ({ project, imageLoading = 'lazy', headingLevel = 3, 
           </a>
           <ExternalLinkIcon />
         </Heading>
-        {Boolean(project.description) && <p className={styles.description}>{project.description}</p>}
-        <Facts label={messages.projects.facts}>
-          {Boolean(project.language) && <li className={styles.language}>{project.language}</li>}
-          <li>
-            <StarIcon />
-            {messages.projects.stars(formatCount(project.stargazersCount))}
-          </li>
-          <li>{messages.projects.openIssues(formatCount(project.openIssuesCount))}</li>
-        </Facts>
+        <p className={styles.description}>{project.description}</p>
+        <div className={styles.facts}>
+          <Facts label={messages.projects.facts}>
+            {Boolean(project.language) && <li className={styles.language}>{project.language}</li>}
+            <li>
+              <StarIcon />
+              {messages.projects.stars(formatCount(project.stargazersCount))}
+            </li>
+            <li>{messages.projects.openIssues(formatCount(project.openIssuesCount))}</li>
+          </Facts>
+        </div>
         {children}
       </div>
     </article>

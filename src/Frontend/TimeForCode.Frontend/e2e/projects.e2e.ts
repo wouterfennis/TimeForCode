@@ -73,6 +73,31 @@ test('a visitor browses to page 2, which a reload keeps', async ({ page }) => {
   await expect(cards(page).first()).toContainText('acme/project-13')
 })
 
+test('from far down the list, the page first scrolls up smoothly and only then changes the cards', async ({ page }) => {
+  await mockProjects(page)
+  await page.goto('/projects?pageSize=24')
+  await expect(cards(page)).toHaveCount(24)
+  await page.evaluate('window.scrollTo(0, document.documentElement.scrollHeight)')
+  // Each frame: how far down the page is, and which project comes first.
+  await page.evaluate(`(() => {
+    window.recordedFrames = []
+    const record = () => {
+      window.recordedFrames.push([window.scrollY, document.querySelector('article h2')?.textContent ?? ''])
+      if (window.recordedFrames.length < 120) requestAnimationFrame(record)
+    }
+    requestAnimationFrame(record)
+  })()`)
+
+  await page.getByRole('link', { name: 'Next' }).click()
+
+  await expect(cards(page).first()).toContainText('acme/project-25')
+  const frames = (await page.evaluate('window.recordedFrames')) as [number, string][]
+  const changedBeforeTop = frames.filter(([scrollY, first]) => scrollY > 0 && !first.startsWith('acme/project-1 '))
+  const scrollPositions = new Set(frames.map(([scrollY]) => scrollY))
+  expect(changedBeforeTop).toEqual([])
+  expect(scrollPositions.size).toBeGreaterThan(3)
+})
+
 test('a visitor filters the list by language, from the first page', async ({ page }) => {
   await mockProjects(page)
   await page.goto('/projects?page=2')

@@ -19,3 +19,18 @@
   display: block;
   margin-block: var(--space-5);
 }
+
+/* Within the 300 ms of primary motion; base.css turns it off for reduced motion. */
+.results {
+  transition: opacity var(--motion-primary) ease-out;
+}
+
+.results[aria-busy='true'] {
+  opacity: 0.5;
+}
+
+@starting-style {
+  .results {
+    opacity: 0.5;
+  }
+}

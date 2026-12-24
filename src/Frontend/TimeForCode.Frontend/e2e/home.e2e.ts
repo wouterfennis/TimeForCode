@@ -1,7 +1,10 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Locator, test } from '@playwright/test'
 import { axeViolations } from './accessibility.ts'
 
 /** Twelve projects, so a row holds more cards than fit, whatever the stack contains. */
+/** Brings a row to the middle of the window, so a check of what it scrolls sideways sees the whole height of its cards. */
+const showRow = (row: Locator) => row.evaluate((element) => element.scrollIntoView({ block: 'center' }))
+
 const manyProjects = Array.from({ length: 12 }, (_, index) => ({
   id: `p${index + 1}`,
   name: `project-${index + 1}`,
@@ -53,6 +56,7 @@ for (const { width, cutOff } of [
       route.fulfill({ json: { projects: manyProjects, totalCount: 12, pageNumber: 1, pageSize: 30 } }),
     )
     await page.goto('/')
+    await showRow(page.getByRole('list', { name: 'Recently added' }))
     const cards = page.getByRole('list', { name: 'Recently added' }).getByRole('article')
     const previous = page.getByRole('button', { name: 'Previous in Recently added' })
     const next = page.getByRole('button', { name: 'Next in Recently added' })
@@ -80,6 +84,7 @@ for (const width of [320, 768]) {
       route.fulfill({ json: { projects: manyProjects, totalCount: 12, pageNumber: 1, pageSize: 30 } }),
     )
     await page.goto('/')
+    await showRow(page.getByRole('list', { name: 'Featured projects' }))
     const cards = page.getByRole('list', { name: 'Featured projects' }).getByRole('article')
     const next = page.getByRole('button', { name: 'Next in Featured projects' })
     const images = page.getByTestId('spotlight').locator('[data-position]')
