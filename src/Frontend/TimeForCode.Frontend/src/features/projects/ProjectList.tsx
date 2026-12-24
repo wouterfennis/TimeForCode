@@ -3,17 +3,21 @@ import { Button } from '@/components/Button'
 import { messages } from '@/messages/en'
 import styles from './ProjectList.module.css'
 import { ProjectCardItem } from './ProjectCardItem'
+import { pageCount } from './pagination'
+import { ProjectPagination } from './ProjectPagination'
 import type { ProjectsResult } from './projects'
 
 interface ProjectListProps {
   readonly projects: Promise<ProjectsResult>
+  readonly page: number
+  readonly pageSize: number
   readonly isFiltered: boolean
   readonly onClearFilters: () => void
   readonly onRetry: () => void
 }
 
 /** The projects of one page, or why there are none: nothing active yet, nothing that matches, or a failed request. */
-export const ProjectList = ({ projects, isFiltered, onClearFilters, onRetry }: ProjectListProps) => {
+export const ProjectList = ({ projects, page, pageSize, isFiltered, onClearFilters, onRetry }: ProjectListProps) => {
   const result = use(projects)
 
   if (result.status === 'error') {
@@ -42,6 +46,7 @@ export const ProjectList = ({ projects, isFiltered, onClearFilters, onRetry }: P
         ))}
       </ul>
       <p>{messages.projects.showing(result.projects.length, result.totalCount)}</p>
+      <ProjectPagination page={page} pageCount={pageCount(result.totalCount, pageSize)} />
     </>
   )
 }

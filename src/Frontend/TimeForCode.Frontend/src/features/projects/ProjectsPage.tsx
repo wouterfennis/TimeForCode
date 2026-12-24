@@ -19,6 +19,8 @@ export const ProjectsPage = () => {
       <Suspense fallback={<output>{messages.projects.loading}</output>}>
         <ProjectList
           projects={projects}
+          page={search.page}
+          pageSize={search.pageSize}
           isFiltered={search.q !== '' || search.language !== ''}
           onClearFilters={() => navigate({ search: { pageSize: search.pageSize } })}
           onRetry={() => router.invalidate()}

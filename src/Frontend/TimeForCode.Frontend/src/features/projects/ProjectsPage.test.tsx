@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { createMemoryHistory, createRootRoute, createRoute, createRouter, RouterProvider } from '@tanstack/react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axeViolations } from '../../../tests/axe'
@@ -147,6 +147,49 @@ describe('ProjectsPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
 
     expect(await screen.findByRole('list', { name: 'Projects' })).toBeInTheDocument()
+  })
+
+  it('marks the current page in a labelled navigation', async () => {
+    mockApi(() => projectsResponse([project], 30))
+
+    renderPage('/projects?page=2')
+
+    const pages = await screen.findByRole('navigation', { name: 'Pages' })
+    expect(within(pages).getByRole('link', { name: 'Page 2' })).toHaveAttribute('aria-current', 'page')
+    expect(within(pages).getByRole('link', { name: 'Page 1' })).not.toHaveAttribute('aria-current')
+    expect(within(pages).getByRole('link', { name: 'Previous' })).toBeInTheDocument()
+    expect(within(pages).getByRole('link', { name: 'Next' })).toBeInTheDocument()
+  })
+
+  it('shows the next page when the visitor chooses Next', async () => {
+    const fetchMock = mockApi(() => projectsResponse([project], 30))
+
+    renderPage()
+    fireEvent.click(await screen.findByRole('link', { name: 'Next' }))
+
+    await waitFor(() => expect(screen.getByRole('link', { name: 'Page 2' })).toHaveAttribute('aria-current', 'page'))
+    expect(requestedQuery(fetchMock, 1).get('pageNumber')).toBe('2')
+  })
+
+  it.each([
+    ['/projects', 'Previous'],
+    ['/projects?page=3', 'Next'],
+  ])('leaves out a link past the first or last page on %s', async (address, missing) => {
+    mockApi(() => projectsResponse([project], 30))
+
+    renderPage(address)
+
+    const pages = await screen.findByRole('navigation', { name: 'Pages' })
+    expect(within(pages).queryByRole('link', { name: missing })).not.toBeInTheDocument()
+  })
+
+  it('shows no page navigation when every project fits on one page', async () => {
+    mockApi(() => projectsResponse([project, gadgets]))
+
+    renderPage()
+    await screen.findByRole('list', { name: 'Projects' })
+
+    expect(screen.queryByRole('navigation', { name: 'Pages' })).not.toBeInTheDocument()
   })
 
   it('has no automated accessibility violations in the list state', async () => {
