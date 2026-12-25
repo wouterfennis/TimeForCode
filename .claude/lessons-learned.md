@@ -74,3 +74,52 @@ Before adding an entry, check whether it belongs in a rule (`.claude/rules/`), a
 - **Lesson:** Try a router or similar library in a minimal build and run `npm run size` before writing code around it.
 - **Why:** The shell was built on React Router, which brought the initial JS to 105.7 kB against the 100 kB budget of that time; two days later it was rewritten for TanStack Router.
 - **How to apply:** When a plan adds a runtime dependency to the first load, compare the candidates on gzipped size and type safety first, and note the numbers in the plan or ADR.
+
+### Update stacked PRs by merging the base in, and settle style questions before stacking
+
+- **Date / issue:** 2026-12-20 / #216
+- **Lesson:** Bring a stacked PR up to date with `git merge <branch below it>` and a normal push. A rebase needs a force push, which `.claude/hooks/guard-bash.ps1` blocks; the squash merge removes the merge commits anyway.
+- **Why:** The home page was split into #263 to #266 after it was built. Every later style change (comments, const functions, props) then had to go through three branches, with the same conflicts each time.
+- **How to apply:** Plan the split before building, and ask for a style review of the lowest PR first. Make a change in the lowest branch it belongs to, then merge upwards and run the checks per branch.
+
+### Keep TanStack Router from refreshing a page under the visitor's eyes
+
+- **Date / issue:** 2026-12-20 / #216
+- **Lesson:** With a finite `staleTime`, a returning visitor first sees the old loader data, which is then replaced in place; when that reload failed, the cards on home disappeared. Home uses `staleTime: Infinity` and `shouldReload` after a failure.
+- **Why:** A test that only checks whether a request was made passes in both cases. Vitest does not check types either: a made-up route option (`staleReloadMode`) passed the tests and only failed `npm run typecheck`.
+- **How to apply:** For a page with a cached loader, test a return after the stale time with a failing API, and assert what stays on screen. Run the type check before trusting a new library option.
+
+### Put PR screenshots on GitHub with `gh pr edit --attach`
+
+- **Date / issue:** 2026-12-20 / #216
+- **Lesson:** `gh` (seen in 2.102.0) uploads images: `gh pr edit <n> --body-file body.md --attach ./home.png` replaces `![Home](./home.png)` in the body with the uploaded address.
+- **Why:** Screenshots for #257 were committed to the repository only to show them in the description.
+- **How to apply:** Run it from the folder with the images and never commit them. The read hook blocks opening images, so ask the user to look at them.
+
+### Check what a tool enforces before citing it
+
+- **Date / issue:** 2026-12-20 / #216
+- **Lesson:** Read the rule's code or the actual result before writing "lint requires this" or "CI does not run here".
+- **Why:** Dozens of comments that only repeated a name were defended with a lint rule that does not require comments, only their form. Two PR descriptions said that the checks skip stacked PRs, while they ran and passed.
+- **How to apply:** For lint, open the plugin or try the case; for CI, use `gh pr checks <n>`; for SonarCloud, look at the quality gate's conditions, because a remark alone does not fail it.
+
+### Show a first version of a page early, with realistic data
+
+- **Date / issue:** 2026-12-20 / #216
+- **Lesson:** Show a rough page in the browser, with enough sample projects, before building the details. Say which local address shows which data.
+- **Why:** The plan was approved, yet about eight projects were expected and three appeared. The rows, the swipeable spotlight and the tablet spacing came from looking at the page. A preview with sample data next to the real local stack caused confusion.
+- **How to apply:** In the plan, name visible numbers (how many projects, how many rows) as acceptance criteria. Ask for a look at the rough version before continuing.
+
+### Review the finished branch thoroughly before splitting or opening PRs
+
+- **Date / issue:** 2026-12-20 / #216
+- **Lesson:** Run `/code-review` on the whole branch as well as the `review` agent, before the work is split into PRs.
+- **Why:** The `review` agent's report missed problems that `/code-review` found once four PRs were open, such as cards that disappeared for a returning visitor. Each fix in a lower PR then had to be merged into the ones above it.
+- **How to apply:** Ask the user to run it when the last step is green, fix the findings, then split.
+
+### Check request limits and seed data while planning a page
+
+- **Date / issue:** 2026-12-20 / #216
+- **Lesson:** In the plan, count the requests per visit against the API's rate limit, and check that the seeder has enough data to show every part of the page.
+- **Why:** Home makes four Reporting requests per visit while all visitors share 60 a minute (#260), and the seeder publishes two projects, too few to see the rows (#262). Both came up only after building.
+- **How to apply:** For a page with new API calls, note the calls per visit, the limit and whether it is shared, and the seed data needed; open issues for gaps before building.

@@ -4,6 +4,19 @@ export const messages = {
   pageTitle: (page: string) => `${page} – TimeForCode`,
   pageLoading: 'Loading the page…',
   dismiss: 'Dismiss',
+  browseProjects: 'Browse projects',
+  goHome: 'Go to the home page',
+  reload: 'Reload the page',
+  notFoundPicture: '404',
+  notFound: {
+    title: 'Page not found',
+    text: 'We could not find this page. The link may be old, or the address may have a typo.',
+  },
+  errorPicture: 'Oops',
+  error: {
+    title: 'Something went wrong',
+    text: 'This page could not be shown. It is not something you did. Reload the page, or go to the home page.',
+  },
   opensInNewTab: '(opens in a new tab)',
   navigation: {
     label: 'Primary',
@@ -16,7 +29,6 @@ export const messages = {
   home: {
     heading: 'Donate developer time to open source',
     intro: 'Find a project worth supporting and help it with your time.',
-    browse: 'Browse projects',
     featured: 'Featured projects',
     recent: 'Recently added',
     popular: 'Popular on GitHub',

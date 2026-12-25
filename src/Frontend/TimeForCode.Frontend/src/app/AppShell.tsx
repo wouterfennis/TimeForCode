@@ -15,7 +15,13 @@ const mainId = 'main'
 /** The frame around every page. Only `main` changes on a navigation. */
 export const AppShell = () => {
   // The page on screen: changes together with the outlet, so each page gets a new element to fade in.
-  const page = useRouterState({ select: (state) => state.matches.at(-1)?.pathname })
+  // The route too: an unknown address has the pathname of home.
+  const page = useRouterState({
+    select: ({ matches }) => {
+      const match = matches.at(-1)
+      return match && match.routeId + match.pathname
+    },
+  })
 
   return (
     <SessionProvider>

@@ -30,7 +30,7 @@ Picked on the [moodboard](mockups/v2/moodboard.html) and applied in the [v2 mock
 | Spotlight (home hero) | The focused project's image slides in from the side you move towards and settles slowly; overlay and side-panel layouts both available | The console feel, kept calm |
 | Project rows | One line of cards that scrolls sideways and snaps to a card, with previous and next buttons beside the heading; in turn with sections of text | Many projects in little height, like the shelves of a store; never moves by itself |
 | Other interactive elements | Buttons brighten (they do not move), menu links grow an underline, text links tighten their underline (all 200 ms) | Consistent primary motion |
-| Card content | Only fields the API returns: name, description, language, stars, open issues, GitHub link; image from GitHub's Open Graph image, then the owner avatar | No invented data in Phase 1 |
+| Card content | Only fields the API returns: name, description, language, stars, open issues, GitHub link; image from GitHub's Open Graph image, then the owner avatar, then a placeholder | No invented data in Phase 1 |
 | Loading | Skeletons with the same layout as the loaded page | Nothing jumps when content arrives |
 
 Not used: animated backgrounds, anything that follows the mouse pointer (tilt, pointer light, parallax by pointer), and other card textures (frosted glass, holographic, carbon); they were tried on the moodboard and not chosen.
@@ -101,7 +101,7 @@ Build these once, in a shared folder, and compose pages from them.
 
 ## Iconography and imagery
 
-One icon set (an open-source set such as Lucide), SVG only, decorative icons hidden from assistive technology. The logo, lockup, colours and usage rules are in the [brand kit](../branding/README.md); the header shows the dark lockup, copied to `src/assets/`. **Open question for the designer**: final accent colour for the interface.
+One icon set (an open-source set such as Lucide), SVG only, decorative icons hidden from assistive technology. The logo, lockup, colours and usage rules are in the [brand kit](../branding/README.md); the header shows the dark lockup, copied to `src/assets/`. An image that cannot be loaded makes room for soft hills and a sun in the language colour (`Image`), or for large text on the error pages. **Open question for the designer**: final accent colour for the interface.
 
 ## Content style
 

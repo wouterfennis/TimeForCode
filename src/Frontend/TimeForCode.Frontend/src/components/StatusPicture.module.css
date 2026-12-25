@@ -1,0 +1,17 @@
+.picture {
+  width: min(100%, 30rem);
+  height: auto;
+}
+
+/* As large as the picture, so nothing moves. */
+.fallback {
+  display: grid;
+  place-items: center;
+  width: min(100%, 30rem);
+  aspect-ratio: 8 / 5;
+  color: var(--color-primary);
+  font-size: clamp(6rem, 22vw, 11rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}

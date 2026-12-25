@@ -416,7 +416,7 @@ The tests open the SPA through the BFF on `http://localhost:8084`; set `E2E_BASE
 
 ### Lighthouse budgets (front-end)
 
-`npm run test:lighthouse` (Lighthouse CI, `lighthouserc.json`) loads the home page and `/projects` from the running local stack three times each, with Lighthouse's mobile emulation, and fails when the median misses a budget: performance score at least 90, Largest Contentful Paint at most 2.5 s, Total Blocking Time at most 200 ms, Cumulative Layout Shift at most 0.1. It runs on demand, like the E2E tests, against the BFF on port 8084, so compression and caching are measured as visitors get them. The HTML reports land in `.lighthouseci/reports/`. Set `CHROME_PATH` to the installed Chrome when Lighthouse cannot find one.
+`npm run test:lighthouse` (Lighthouse CI, `lighthouserc.json`) loads the home page, `/projects` and an unknown address from the running local stack three times each, with Lighthouse's mobile emulation, and fails when the median misses a budget: performance score at least 90, Largest Contentful Paint at most 2.5 s, Total Blocking Time at most 200 ms, Cumulative Layout Shift at most 0.1. It runs on demand, like the E2E tests, against the BFF on port 8084, so compression and caching are measured as visitors get them. The HTML reports land in `.lighthouseci/reports/`. Set `CHROME_PATH` to the installed Chrome when Lighthouse cannot find one.
 
 With the seeder's demo data the home page misses the Largest Contentful Paint budget: those projects do not exist on GitHub, which then serves placeholder images of about 500 kB instead of the usual 40 to 80 kB. Measure the home page with projects that exist on GitHub.
 
@@ -453,4 +453,4 @@ Scenario, step and line counts of the Reqnroll projects, and how to regenerate t
 | Matchmaking | No test coverage (feature not implemented) |
 | Performance | No load or stress tests; page speed is measured by the on-demand Lighthouse budgets and tracked over time on `main` |
 | Security | No automated penetration tests or DAST coverage |
-| E2E | The browser suite covers only the app shell so far; each Phase 1 page adds its own scenarios |
+| E2E | The browser suite covers the app shell, the home page and the error pages; each next Phase 1 page adds its own scenarios |

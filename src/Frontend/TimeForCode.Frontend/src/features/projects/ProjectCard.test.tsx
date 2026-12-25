@@ -27,6 +27,8 @@ const renderCard = (changes: ProjectChanges = {}) => {
 /** The card's image; it is decorative, so it has no role or name to find it by. */
 const image = (container: HTMLElement) => container.querySelector('img')
 
+const placeholder = (container: HTMLElement) => container.querySelector('[data-placeholder]')
+
 describe('ProjectCard', () => {
   it('The user sees the key facts of a project', () => {
     const { container } = renderCard()
@@ -56,7 +58,7 @@ describe('ProjectCard', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(2)
   })
 
-  it('falls back to the owner avatar and then to a plain tile when an image cannot be loaded', () => {
+  it('falls back to the owner avatar and then to a placeholder when an image cannot be loaded', () => {
     const { container } = renderCard()
 
     fireEvent.error(image(container)!)
@@ -64,6 +66,16 @@ describe('ProjectCard', () => {
 
     fireEvent.error(image(container)!)
     expect(image(container)).toBeNull()
+    expect(placeholder(container)).toBeInTheDocument()
+  })
+
+  it('goes straight to the placeholder when the owner has no avatar', () => {
+    const { container } = renderCard({ ownerAvatarUrl: null })
+
+    fireEvent.error(image(container)!)
+
+    expect(image(container)).toBeNull()
+    expect(placeholder(container)).toBeInTheDocument()
   })
 
   it('keeps the image decorative, reserves its space and loads it lazily unless told otherwise', () => {
