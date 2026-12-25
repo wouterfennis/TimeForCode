@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798216072694,
+  "lastUpdate": 1798216074607,
   "repoUrl": "https://github.com/wouterfennis/TimeForCode",
   "entries": {
     "Bundle size (gzip)": [
@@ -402,6 +402,60 @@ window.BENCHMARK_DATA = {
           {
             "name": "/projects largest contentful paint",
             "value": 2183,
+            "unit": "ms"
+          },
+          {
+            "name": "/projects total blocking time",
+            "value": 0,
+            "unit": "ms"
+          },
+          {
+            "name": "/projects cumulative layout shift",
+            "value": 0.048,
+            "unit": ""
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "31688719+lucieneu@users.noreply.github.com",
+            "name": "Lucien Krijnen",
+            "username": "lucieneu"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "3286215ec7ef16194d15572e543b4942e12c2efa",
+          "message": "feat(frontend): not-found and error pages (#212) (#269)\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-25T17:26:50+01:00",
+          "tree_id": "e44391bdca6118f824446e87f0bd993364846e36",
+          "url": "https://github.com/wouterfennis/TimeForCode/commit/3286215ec7ef16194d15572e543b4942e12c2efa"
+        },
+        "date": 1798216074285,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "/ largest contentful paint",
+            "value": 754,
+            "unit": "ms"
+          },
+          {
+            "name": "/ total blocking time",
+            "value": 0,
+            "unit": "ms"
+          },
+          {
+            "name": "/ cumulative layout shift",
+            "value": 0.945,
+            "unit": ""
+          },
+          {
+            "name": "/projects largest contentful paint",
+            "value": 2194,
             "unit": "ms"
           },
           {
