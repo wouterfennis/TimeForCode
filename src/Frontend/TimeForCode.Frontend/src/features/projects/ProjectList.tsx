@@ -6,6 +6,7 @@ import { ProjectCardItem } from './ProjectCardItem'
 import { pageCount } from './pagination'
 import { ProjectResults as Results } from './ProjectResults'
 import { ProjectPagination } from './ProjectPagination'
+import { projectsSettings } from './projects.settings'
 import type { ProjectsResult } from './projects'
 
 interface ProjectListProps {
@@ -50,8 +51,13 @@ export const ProjectList = ({ projects, isBusy, page, pageSize, isFiltered, onCl
   return (
     <Results isBusy={isBusy}>
       <ul aria-label={messages.projects.title} className={styles.grid}>
-        {result.projects.map((project) => (
-          <ProjectCardItem key={project.id} project={project} headingLevel={2} />
+        {result.projects.map((project, index) => (
+          <ProjectCardItem
+            key={project.id}
+            project={project}
+            headingLevel={2}
+            imageLoading={index < projectsSettings.eagerImageCount ? 'eager' : 'lazy'}
+          />
         ))}
       </ul>
       <output className={styles.count}>{messages.projects.showing(result.projects.length, result.totalCount)}</output>

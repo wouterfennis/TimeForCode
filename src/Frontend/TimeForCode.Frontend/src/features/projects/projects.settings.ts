@@ -4,6 +4,8 @@ export const projectsSettings = {
   /** Whole rows in a grid of one to four columns. */
   pageSizes: [12, 24, 48],
   defaultPageSize: 12,
+  /** The first row at the widest layout: its images are in view at once, so they do not wait to be near. */
+  eagerImageCount: 4,
   pageSizeStorageKey: 'timeforcode.projects.pageSize',
   /** The Donation API's limits (`ApiConstraints`). */
   maxPage: 10_000,

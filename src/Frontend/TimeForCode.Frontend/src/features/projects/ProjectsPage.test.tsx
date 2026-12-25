@@ -152,6 +152,16 @@ describe('ProjectsPage', () => {
     expect(screen.getByText('Showing 2 of 30 active projects.')).toBeInTheDocument()
   })
 
+  it('loads the images of the first row at once and those further down only when they come near', async () => {
+    mockApi(() => projectsResponse(Array.from({ length: 6 }, (_, index) => ({ ...project, id: String(index), fullName: `acme/p${index}` })), 30))
+
+    const { container } = renderPage()
+    await screen.findByRole('list', { name: 'Projects' })
+
+    const loading = [...container.querySelectorAll('article img')].map((image) => image.getAttribute('loading'))
+    expect(loading).toEqual(['eager', 'eager', 'eager', 'eager', 'lazy', 'lazy'])
+  })
+
   it('shows an empty state when there are no active projects', async () => {
     mockApi(() => projectsResponse([]))
 
