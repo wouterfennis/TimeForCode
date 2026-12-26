@@ -1,11 +1,6 @@
 import { Link, type LinkProps } from '@tanstack/react-router'
 import type { ComponentProps, ReactNode } from 'react'
-import styles from './Button.module.css'
-
-/** The looks of a button: `primary` is the page's main next step; `quiet` has no border or fill until hover or focus, for buttons inside a bar such as the header. */
-type ButtonVariant = 'default' | 'primary' | 'quiet'
-
-const lookOf = (variant: ButtonVariant) => (variant === 'default' ? styles.button : `${styles.button} ${styles[variant]}`)
+import { type ButtonVariant, lookOf } from './buttonLook'
 
 interface ButtonProps extends Omit<ComponentProps<'button'>, 'type' | 'className'> {
   readonly variant?: ButtonVariant

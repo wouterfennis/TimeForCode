@@ -2,6 +2,7 @@
 .card {
   height: 100%;
   overflow: hidden;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
   background: var(--color-surface);
 }
@@ -20,21 +21,30 @@
 
 .name,
 .description,
-.facts {
+.fact {
   border-radius: var(--radius-control);
   background: var(--color-surface-raised);
 }
 
+/* One line drawn, two lines of room, as the card's name. */
 .name {
+  --line: calc(var(--text-lg) * var(--leading-heading));
+
   width: 60%;
-  height: calc(var(--text-lg) * var(--leading-heading));
+  height: var(--line);
+  margin-bottom: calc(var(--card-name-height) - var(--line));
 }
 
 .description {
-  height: calc(var(--text-md) * var(--leading-body) * 3);
+  height: var(--card-description-height);
 }
 
 .facts {
+  display: grid;
+  gap: var(--space-2);
+  height: var(--card-facts-height);
+}
+
+.fact {
   width: 80%;
-  height: calc(var(--text-sm) * var(--leading-body));
 }

@@ -41,6 +41,12 @@ describe('ProjectCard', () => {
     expect(screen.getByText('230 open issues')).toBeInTheDocument()
   })
 
+  it('names the project in a heading of the level its page needs', () => {
+    render(<ProjectCard project={project} headingLevel={2} />)
+
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('acme/widgets')
+  })
+
   it('The user opens a project from its card', () => {
     renderCard()
 
@@ -51,10 +57,10 @@ describe('ProjectCard', () => {
     expect(link).toHaveAttribute('rel', 'noopener noreferrer')
   })
 
-  it('leaves out a missing description and language', () => {
+  it('keeps the room of a missing description empty and leaves out a missing language', () => {
     const { container } = renderCard({ description: null, language: null })
 
-    expect(container.querySelector('p')).toBeNull()
+    expect(container.querySelector('p')).toBeEmptyDOMElement()
     expect(screen.getAllByRole('listitem')).toHaveLength(2)
   })
 

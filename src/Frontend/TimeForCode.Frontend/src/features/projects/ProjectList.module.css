@@ -1,0 +1,46 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.message {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.count {
+  display: block;
+  margin-block: var(--space-5);
+}
+
+.reserved {
+  visibility: hidden;
+}
+
+/*
+ * While the next cards load, the current ones dim a little under the shimmer. The list brightens again at once when
+ * they arrive, because the new cards themselves start at that level and rise from it, so nothing dips.
+ */
+.results[aria-busy='true'] .grid {
+  opacity: var(--opacity-loading);
+  transition: opacity var(--motion-primary) ease-out;
+}
+
+/* A new card rises to full brightness; one that stays does not change. */
+.grid > li {
+  transition: opacity var(--motion-primary) ease-out;
+}
+
+@starting-style {
+  .grid > li {
+    opacity: var(--opacity-loading);
+  }
+}

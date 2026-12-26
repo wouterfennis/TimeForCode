@@ -57,7 +57,7 @@ After Phase 3, new platform features (donations, contributors, reports) are buil
 A developer ticks an item only when it is verified in the new front-end.
 
 - [ ] Home page, anonymous and signed-in variants
-- [ ] Project list with paging
+- [x] Project list with paging
 - [ ] Project detail, including unpublish for the owner
 - [ ] GitHub sign-in, callback, sign-out
 - [ ] New-user welcome message

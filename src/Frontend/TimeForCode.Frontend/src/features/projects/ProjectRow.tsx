@@ -2,7 +2,7 @@ import { use, useRef } from 'react'
 import { Section } from '@/components/Section'
 import styles from './ProjectRow.module.css'
 import { ProjectRowControls } from './ProjectRowControls'
-import { ProjectRowItem } from './ProjectRowItem'
+import { ProjectCardItem } from './ProjectCardItem'
 import type { ProjectSummary } from './projects'
 
 interface ProjectRowProps {
@@ -20,7 +20,7 @@ export const ProjectRow = ({ title, projects }: ProjectRowProps) => {
     <Section title={title} controls={<ProjectRowControls title={title} row={row} />}>
       <ul ref={row} aria-label={title} className={styles.row}>
         {items.map((project) => (
-          <ProjectRowItem key={project.id} project={project} />
+          <ProjectCardItem key={project.id} project={project} />
         ))}
       </ul>
     </Section>

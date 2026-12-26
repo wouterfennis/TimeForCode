@@ -7,6 +7,9 @@
   flex-direction: column;
   height: 100%;
   overflow: hidden;
+
+  /* Sets the card apart where the page background is almost the colour of its surface. */
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
   background: linear-gradient(160deg, color-mix(in srgb, var(--tint) 22%, transparent), transparent 70%) var(--color-surface);
   transition:
@@ -55,7 +58,7 @@
   position: absolute;
   inset: 0;
   transform: translateX(-100%);
-  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 18%) 50%, transparent 65%);
+  background: linear-gradient(105deg, transparent 35%, var(--color-sheen) 50%, transparent 65%);
 }
 
 .card:is(:hover, :focus-within) .media::after {
@@ -74,12 +77,21 @@
 .name {
   display: flex;
   justify-content: space-between;
+  align-items: flex-start;
   gap: var(--space-2);
+  height: var(--card-name-height);
   margin: 0;
+
+  /* The same size whatever the heading level the page needs. */
+  font-size: var(--text-lg);
 }
 
 .link {
+  display: -webkit-box;
   min-width: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   color: var(--color-text);
   overflow-wrap: anywhere;
   text-decoration: none;
@@ -101,9 +113,17 @@
 }
 
 .description {
-  flex: 1;
+  display: -webkit-box;
+  height: var(--card-description-height);
   margin: 0;
+  overflow: hidden;
   color: var(--color-text-muted);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.facts {
+  min-height: var(--card-facts-height);
 }
 
 .language::before {

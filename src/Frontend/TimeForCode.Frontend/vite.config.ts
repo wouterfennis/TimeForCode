@@ -2,6 +2,10 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
+// TODO(#262): remove with dev:mock once the seeder gives the local stack enough projects.
+/** Set by `npm run dev:mock` (scripts/dev-mock.mjs): every proxied route then goes to its sample API instead of the stack. */
+const mockApi = process.env.MOCK_API_URL
+
 export default defineConfig({
   plugins: [react()],
   // The `@/` alias comes from `paths` in tsconfig.app.json, so it is defined once.
@@ -21,14 +25,14 @@ export default defineConfig({
     // Same route as the BFF in the image: /api/donation/v1/Project -> the local Donation API's /api/v1/Project.
     proxy: {
       // The BFF owns the sign-in, the session status and the sign-out; the dev server forwards them to the local stack.
-      '/bff': 'http://localhost:8084',
+      '/bff': mockApi ?? 'http://localhost:8084',
       // Trailing slash as in the BFF's route `/api/donation/{**rest}`, so `/api/donationfoo` is not proxied.
       '/api/donation/': {
-        target: 'http://localhost:8082',
+        target: mockApi ?? 'http://localhost:8082',
         rewrite: (path) => path.replace(/^\/api\/donation\//, '/api/'),
       },
       '/api/reporting/': {
-        target: 'http://localhost:8083',
+        target: mockApi ?? 'http://localhost:8083',
         rewrite: (path) => path.replace(/^\/api\/reporting\//, '/api/'),
       },
     },

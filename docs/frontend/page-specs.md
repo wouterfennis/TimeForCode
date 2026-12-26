@@ -47,11 +47,12 @@ Keep these `data-testid` values; the E2E tests rely on them: `project-list`, `pr
 ## Project list — `/projects`
 
 **Purpose**: let a visitor find a project worth supporting.
-**Data**: `GET /api/v1/project` (paginated, anonymous).
+**Data**: `GET /api/v1/project` (anonymous) with `pageNumber`, `pageSize`, `searchText` and `language`.
 
 ```text
 +--------------------------------------------------------------+
-| Projects                              [Search] [Language v]  |
+| Projects                                                     |
+| [Search projects      ] [Language v] [Projects per page v]   |
 +--------------------------------------------------------------+
 | +-------------------+ +-------------------+ +---------------+|
 | | owner/repo        | | owner/repo        | | ...           ||
@@ -62,9 +63,13 @@ Keep these `data-testid` values; the E2E tests rely on them: `project-list`, `pr
 +--------------------------------------------------------------+
 ```
 
-- Card content today: full name, description, language, star count, link to GitHub.
-- **Open question**: the API currently has paging only. Search and language filter require backend support; build the controls only when it exists, otherwise omit them.
-- Real pagination or "load more"; reflect the page in the URL so results are shareable.
+- The cards are the project cards from home, with a level-2 heading. Their text block has a fixed size (name up to two lines, description up to three), so every card and its placeholder are the same height.
+- Page, page size, search text and language are in the address (`?page=2&pageSize=24&q=runtime&language=C%23`), so a link or a reload shows the same results; defaults are left out, so a plain link stays `/projects`, but once a page or filter is named the page size stays in, so the link (or Back) shows the same projects whatever size the visitor remembers. A value the list cannot use falls back to its default, and a page past the last one shows the last page.
+- Pagination is a labelled `nav`: Previous, Next, the first and last page and the pages around the current one, which has `aria-current`. A page link first scrolls up smoothly (at once with reduced motion), then shows the other page, and moves the focus to the heading.
+- The visitor chooses 12, 24 or 48 projects per page (default 12); the choice is remembered in the browser for the next visit.
+- The search waits until the visitor stops typing (300 ms), one request per pause, because anonymous visitors share the API's rate limit (#260). The language filter offers a fixed list of GitHub languages (`projects.settings.ts`): the API matches the exact name and has no list of the languages in use. A change of search, language or page size returns to page 1, and the new count is announced in a live region.
+- Opening the page shows the spinner when its code or data takes longer than 0.5 s, while the previous page fades out; once the page is there, the spinner fades out and, after a short pause, the page fades in. The first load shows as many placeholder cards as the page holds, under one shared shimmer, with invisible room for the count and the page links so the page keeps its height. Later changes keep the current cards, dimmed to 75% under the same shimmer and marked `aria-busy`, until the next ones arrive; the new cards start at that dimmed level and rise to full brightness in 200 ms, while the shimmer fades out over them where it stopped. With reduced motion there is no shimmer or fade; the cards still dim while they load.
+- No results: "There are no active projects yet." With a search or language: "No projects match your search." with "Clear filters", which moves the focus to the search field. A failed request: "The projects could not be loaded." with "Try again".
 
 ## Project detail — `/projects/:id`
 

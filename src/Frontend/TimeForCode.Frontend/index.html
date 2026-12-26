@@ -3,10 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0e1117" />
     <title>TimeForCode</title>
+    <link rel="stylesheet" href="/src/styles/firstPaint.css" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="page-spinner page-spinner-delayed" data-testid="app-loading">
+        <output class="spinner"><span class="visually-hidden">Loading the page…</span></output>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

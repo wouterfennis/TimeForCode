@@ -8,8 +8,10 @@ export const ProjectCardSkeleton = () => {
       <div className={styles.body}>
         <div className={styles.name} />
         <div className={styles.description} />
-        <div className={styles.facts} />
-        <div className={styles.facts} />
+        <div className={styles.facts}>
+          <div className={styles.fact} />
+          <div className={styles.fact} />
+        </div>
       </div>
     </div>
   )

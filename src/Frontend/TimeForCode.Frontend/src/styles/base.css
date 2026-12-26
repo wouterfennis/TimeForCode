@@ -9,6 +9,9 @@
 html {
   /* Keeps the page the same width with and without a scrollbar. */
   scrollbar-gutter: stable;
+
+  /* The theme's own colours, so transitions.css can hide the thumb while pages switch without changing the track. */
+  scrollbar-color: var(--color-border) var(--color-bg);
   scroll-padding-top: calc(var(--space-8) + var(--space-2));
 }
 

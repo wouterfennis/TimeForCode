@@ -2,7 +2,8 @@ import { createRootRoute, createRoute, createRouter, type RouterHistory } from '
 import { loadHome, shouldReloadHome } from '@/features/home/homeData'
 import { HomePage } from '@/features/home/HomePage'
 import { loadProjects } from '@/features/projects/projects'
-import { messages } from '@/messages/en'
+import { stripProjectsDefaults, validateProjectsSearch } from '@/features/projects/projectsSearch'
+import { appSettings } from './app.settings'
 import { AppShell } from './AppShell'
 import { ErrorPage } from './ErrorPage'
 import { NotFoundPage } from './NotFoundPage'
@@ -30,24 +31,28 @@ const homeRoute = createRoute({
 const projectsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/projects',
-  loader: ({ abortController }) => loadProjects(abortController.signal),
-  pendingComponent: () => <output>{messages.pageLoading}</output>,
+  validateSearch: validateProjectsSearch,
+  search: { middlewares: [stripProjectsDefaults] },
+  loaderDeps: ({ search }) => search,
+  loader: ({ deps, abortController }) => loadProjects(deps, abortController.signal),
 }).lazy(async () => (await import('@/features/projects/projectsRoute.lazy')).Route)
 
 /** All routes of the app. */
 const routeTree = rootRoute.addChildren([homeRoute, projectsRoute])
 
 /** The app's router. Tests pass a memory history; the app uses the browser's. */
-export function createAppRouter(history?: RouterHistory) {
-  return createRouter({
+export const createAppRouter = (history?: RouterHistory) =>
+  createRouter({
     routeTree,
     history,
     scrollRestoration: true,
     defaultViewTransition: { types: pageTransition },
+    // A slow page empties the main area only once the old page has faded out; the shell's PageSpinner shows meanwhile.
+    defaultPendingComponent: () => null,
+    defaultPendingMs: appSettings.spinnerDelayMs + appSettings.pageFadeOutMs,
     defaultNotFoundComponent: NotFoundPage,
     defaultErrorComponent: ErrorPage,
   })
-}
 
 declare module '@tanstack/react-router' {
   /** Makes every link, route id and search parameter in the app type-checked against this route tree. */

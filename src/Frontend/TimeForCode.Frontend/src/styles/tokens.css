@@ -21,6 +21,9 @@
   --color-warning: #f0b429;
   --color-danger: #ff6b6b;
 
+  /* The band of light that sweeps over a card: once on hover, and repeating while it loads. */
+  --color-sheen: rgb(255 255 255 / 18%);
+
   /* Spacing */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -50,12 +53,26 @@
   --leading-body: 1.5;
   --leading-heading: 1.25;
 
+  /* A project card's text block has a fixed size, so every card and its placeholder are the same height. */
+  --card-name-height: calc(var(--text-lg) * var(--leading-heading) * 2);
+  --card-description-height: calc(var(--text-md) * var(--leading-body) * 3);
+  --card-facts-height: calc(var(--text-sm) * var(--leading-body) * 2 + var(--space-2));
+
   /* Under what floats above the page: a lifted card, a message. */
   --shadow-raised: 0 0.75rem 1.5rem rgb(0 0 0 / 45%);
 
   /* Primary motion answers input directly; secondary motion follows it and settles slowly, without blocking input. */
   --motion-primary: 200ms;
   --motion-secondary: 1600ms;
+  --motion-shimmer-fade: 300ms;
+
+  /* How bright the current results stay while the next ones load, and where new ones start. */
+  --opacity-loading: 0.75;
+
+  /* How long a page may take before a spinner shows; the same as appSettings.spinnerDelayMs. */
+  --delay-spinner: 500ms;
+  --motion-spinner-fade: 300ms;
+  --pause-between-pages: 150ms;
   --ease-primary: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-secondary: cubic-bezier(0.16, 1, 0.3, 1);
 }

@@ -1,0 +1,9 @@
+.fadeIn {
+  transition: opacity var(--motion-primary) ease-out;
+}
+
+@starting-style {
+  .fadeIn {
+    opacity: 0;
+  }
+}
