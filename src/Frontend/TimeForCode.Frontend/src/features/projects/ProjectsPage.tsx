@@ -6,6 +6,7 @@ import { ProjectFilters } from './ProjectFilters'
 import { ProjectList } from './ProjectList'
 import { ProjectListSkeleton } from './ProjectListSkeleton'
 import { type PageSize, type ProjectsSearch, rememberPageSize } from './projectsSearch'
+import { ProjectsStatus } from './ProjectsStatus'
 
 /** The route this page belongs to, for its typed search and loader data. */
 const route = getRouteApi('/projects')
@@ -20,6 +21,7 @@ export const ProjectsPage = () => {
   // While the next results load, the current ones stay on screen with the search they belong to.
   const shownProjects = useDeferredValue(projects)
   const shownSearch = useDeferredValue(search)
+  const isFiltered = shownSearch.q !== '' || shownSearch.language !== ''
 
   /**
    * Any change of the results starts again at the first page; the controls are at the top, so the page stays where it is.
@@ -48,13 +50,18 @@ export const ProjectsPage = () => {
         onLanguage={(language) => void changeSearch({ language })}
         onPageSize={choosePageSize}
       />
+      <output className="visually-hidden">
+        <Suspense fallback={messages.projects.loading}>
+          <ProjectsStatus projects={shownProjects} isFiltered={isFiltered} />
+        </Suspense>
+      </output>
       <Suspense fallback={<ProjectListSkeleton count={search.pageSize} />}>
         <ProjectList
           projects={shownProjects}
           isBusy={shownProjects !== projects}
           page={shownSearch.page}
           pageSize={shownSearch.pageSize}
-          isFiltered={shownSearch.q !== '' || shownSearch.language !== ''}
+          isFiltered={isFiltered}
           onClearFilters={clearFilters}
           onRetry={() => router.invalidate()}
         />

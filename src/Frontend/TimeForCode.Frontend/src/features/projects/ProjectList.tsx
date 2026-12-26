@@ -46,7 +46,7 @@ export const ProjectList = ({ projects, isBusy, page, pageSize, isFiltered, onCl
       <Results isBusy={isBusy}>
         {isFiltered ? (
           <div className={styles.message}>
-            <output>{messages.projects.noMatches}</output>
+            <p>{messages.projects.noMatches}</p>
             <Button onClick={onClearFilters}>{messages.projects.clearFilters}</Button>
           </div>
         ) : (
@@ -69,7 +69,7 @@ export const ProjectList = ({ projects, isBusy, page, pageSize, isFiltered, onCl
           ))}
         </ul>
       </Shimmer>
-      <output className={styles.count}>{messages.projects.showing(result.projects.length, result.totalCount)}</output>
+      <p className={styles.count}>{messages.projects.showing(result.projects.length, result.totalCount)}</p>
       <ProjectPagination page={page} pageCount={pageCount(result.totalCount, pageSize)} />
     </Results>
   )

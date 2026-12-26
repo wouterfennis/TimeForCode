@@ -17,7 +17,6 @@ interface ProjectListSkeletonProps {
 export const ProjectListSkeleton = ({ count }: ProjectListSkeletonProps) => {
   return (
     <FadeIn>
-      <output className="visually-hidden">{messages.projects.loading}</output>
       <Shimmer isActive>
         <div className={styles.grid}>
           {Array.from({ length: count }, (_, index) => (

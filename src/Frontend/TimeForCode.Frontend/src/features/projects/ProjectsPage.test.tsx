@@ -149,7 +149,7 @@ describe('ProjectsPage', () => {
     expect(within(items[0]!).getByRole('link', { name: /acme\/widgets/ })).toHaveAttribute('href', project.githubUrl)
     expect(items[0]).toHaveTextContent('Widgets for everyone')
     expect(within(items[1]!).getByRole('link', { name: /acme\/gadgets/ })).toBeInTheDocument()
-    expect(screen.getByText('Showing 2 of 30 active projects.')).toBeInTheDocument()
+    expect(screen.getByText('Showing 2 of 30 active projects.', { ignore: 'output' })).toBeInTheDocument()
   })
 
   it('loads the images of the first row at once and those further down only when they come near', async () => {
@@ -180,7 +180,7 @@ describe('ProjectsPage', () => {
 
     renderPage()
 
-    expect(await screen.findByText('There are no active projects yet.')).toBeInTheDocument()
+    expect(await screen.findByText('There are no active projects yet.', { ignore: 'output' })).toBeInTheDocument()
     expect(screen.queryByRole('list', { name: 'Projects' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument()
   })
@@ -189,7 +189,7 @@ describe('ProjectsPage', () => {
     const fetchMock = mockApi((request) => projectsResponse(new URL(request.url).searchParams.has('searchText') ? [] : [project]))
 
     renderPage('/projects?q=cobol&language=Go')
-    expect(await screen.findByText('No projects match your search.')).toBeInTheDocument()
+    expect(await screen.findByText('No projects match your search.', { ignore: 'output' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
 
     expect(await screen.findByRole('list', { name: 'Projects' })).toBeInTheDocument()
@@ -394,6 +394,20 @@ describe('ProjectsPage', () => {
     fireEvent.change(screen.getByLabelText('Search projects'), { target: { value: 'widg' } })
 
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Showing 1 of 30 active projects.'))
+  })
+
+  it('announces loading, the count and no matches through one live region that stays on the page', async () => {
+    mockApi((request) => projectsResponse(new URL(request.url).searchParams.has('searchText') ? [] : [project], new URL(request.url).searchParams.has('searchText') ? 0 : 30))
+
+    renderPage()
+    const status = await screen.findByRole('status')
+    expect(status).toHaveTextContent('Loading projects…')
+    await waitFor(() => expect(status).toHaveTextContent('Showing 1 of 30 active projects.'))
+    fireEvent.change(screen.getByLabelText('Search projects'), { target: { value: 'cobol' } })
+
+    await waitFor(() => expect(status).toHaveTextContent('No projects match your search.'))
+    expect(screen.getByRole('status')).toBe(status)
+    expect(screen.getByText('No projects match your search.', { ignore: 'output' })).toBeVisible()
   })
 
   it('empties the search field and moves the focus to it when the visitor clears the filters', async () => {

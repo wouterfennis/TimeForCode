@@ -69,7 +69,8 @@ for (const width of [320, 1280]) {
 
     await expect(page).toHaveURL(/\/projects$/)
     await expect(cards(page)).toHaveCount(12)
-    await expect(page.getByText('Showing 12 of 30 active projects.')).toBeVisible()
+    await expect(page.getByTestId('project-results').getByText('Showing 12 of 30 active projects.')).toBeVisible()
+    await expect(page.getByRole('status').filter({ hasText: 'Showing' })).toHaveText('Showing 12 of 30 active projects.')
     await expect(page.getByRole('heading', { level: 1, name: 'Projects' })).toBeFocused()
     expect(await axeViolations(page)).toEqual([])
   })
