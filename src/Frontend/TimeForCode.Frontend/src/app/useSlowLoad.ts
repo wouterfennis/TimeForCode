@@ -3,21 +3,21 @@ import { appSettings } from './app.settings'
 
 /**
  * True once a load has taken longer than `appSettings.spinnerDelayMs`, and still true in the render in which the page
- * arrives, so that page can wait for the spinner to fade out. The next load starts it at false again.
+ * arrives, so that page can wait for the spinner to fade out. False again from the first render of the next load.
  */
 export const useSlowLoad = (isLoading: boolean) => {
   const [isSlow, setIsSlow] = useState(false)
+  const [wasLoading, setWasLoading] = useState(isLoading)
+
+  if (isLoading !== wasLoading) {
+    setWasLoading(isLoading)
+    if (isLoading) setIsSlow(false)
+  }
 
   useEffect(() => {
-    if (!isLoading) {
-      return
-    }
-    const reset = setTimeout(() => setIsSlow(false))
-    const slow = setTimeout(() => setIsSlow(true), appSettings.spinnerDelayMs)
-    return () => {
-      clearTimeout(reset)
-      clearTimeout(slow)
-    }
+    if (!isLoading) return
+    const timer = setTimeout(() => setIsSlow(true), appSettings.spinnerDelayMs)
+    return () => clearTimeout(timer)
   }, [isLoading])
 
   return isSlow

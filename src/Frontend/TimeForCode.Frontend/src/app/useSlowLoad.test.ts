@@ -33,13 +33,24 @@ describe('useSlowLoad', () => {
     expect(hook.result.current).toBe(true)
   })
 
-  it('starts the next load at false again', () => {
+  it('is false again from the first moment of the next load', () => {
     const hook = startLoading()
     act(() => vi.advanceTimersByTime(appSettings.spinnerDelayMs))
     hook.rerender({ isLoading: false })
 
     hook.rerender({ isLoading: true })
-    act(() => vi.advanceTimersByTime(0))
+
+    expect(hook.result.current).toBe(false)
+  })
+
+  it('stays false after a quick load that follows a slow one', () => {
+    const hook = startLoading()
+    act(() => vi.advanceTimersByTime(appSettings.spinnerDelayMs))
+    hook.rerender({ isLoading: false })
+
+    hook.rerender({ isLoading: true })
+    hook.rerender({ isLoading: false })
+    act(() => vi.advanceTimersByTime(appSettings.spinnerDelayMs))
 
     expect(hook.result.current).toBe(false)
   })
