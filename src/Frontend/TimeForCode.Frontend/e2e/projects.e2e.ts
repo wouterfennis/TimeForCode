@@ -141,7 +141,7 @@ test('while the next page loads, the cards dim a little under one moving band of
   await page.getByRole('link', { name: 'Next' }).click()
 
   await expect(results).toHaveAttribute('aria-busy', 'true')
-  await expect.poll(() => loadingLook(page)).toEqual({ cards: '0.85', band: '1', fixed: true, moving: 'running' })
+  await expect.poll(() => loadingLook(page)).toEqual({ cards: '0.75', band: '1', fixed: true, moving: 'running' })
   await expect(results).toHaveAttribute('aria-busy', 'false')
   await expect.poll(() => loadingLook(page)).toEqual({ cards: '1', band: '0', fixed: true, moving: 'paused' })
 })
@@ -170,7 +170,7 @@ test('when the next cards arrive, they rise from the dimmed level without a dip,
   const frames = (await page.evaluate('window.recordedFrames')) as [string, number, number][]
   const arrived = frames.findIndex(([first]) => first.includes('project-13'))
   expect(arrived).toBeGreaterThan(0)
-  expect(Math.min(...frames.map(([, brightness]) => brightness))).toBeGreaterThanOrEqual(0.84)
+  expect(Math.min(...frames.map(([, brightness]) => brightness))).toBeGreaterThanOrEqual(0.74)
   expect(frames[arrived]![2]).toBeGreaterThan(0.5)
   expect(frames.at(-1)![2]).toBe(0)
 })
