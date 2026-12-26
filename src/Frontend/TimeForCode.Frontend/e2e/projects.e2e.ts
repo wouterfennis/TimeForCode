@@ -82,12 +82,25 @@ test('a visitor browses to page 2, which a reload keeps', async ({ page }) => {
 
   await page.getByRole('link', { name: 'Next' }).click()
 
-  await expect(page).toHaveURL(/\/projects\?page=2$/)
+  await expect(page).toHaveURL(/\/projects\?page=2&pageSize=12$/)
   await expect(page.getByRole('link', { name: 'Page 2' })).toHaveAttribute('aria-current', 'page')
   await expect(cards(page).first()).toContainText('acme/project-13')
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
   await page.reload()
   await expect(cards(page).first()).toContainText('acme/project-13')
+})
+
+test('after choosing another page size, Back shows the page as it was, not an empty one', async ({ page }) => {
+  await mockProjects(page)
+  await page.goto('/projects?page=3')
+  await expect(cards(page)).toHaveCount(6)
+
+  await page.getByLabel('Projects per page').selectOption('48')
+  await expect(cards(page)).toHaveCount(30)
+  await page.goBack()
+
+  await expect(page).toHaveURL(/\/projects\?page=3&pageSize=12$/)
+  await expect(cards(page)).toHaveCount(6)
 })
 
 test('from far down the list, the page first scrolls up smoothly and only then changes the cards', async ({ page }) => {
@@ -189,7 +202,7 @@ test('a visitor filters the list by language, from the first page', async ({ pag
 
   await page.getByLabel('Language').selectOption('Go')
 
-  await expect(page).toHaveURL(/\/projects\?language=Go$/)
+  await expect(page).toHaveURL(/\/projects\?language=Go&pageSize=12$/)
   await expect(cards(page)).toHaveCount(10)
   await expect(page.getByRole('status').filter({ hasText: 'Showing' })).toHaveText('Showing 10 of 10 active projects.')
   for (const card of await cards(page).all()) await expect(card).toContainText('Go')
@@ -204,7 +217,7 @@ test('a visitor can keep typing in the search field while the results change', a
   await field.pressSequentially('project-1', { delay: 400 })
 
   await expect(field).toHaveValue('project-1')
-  await expect(page).toHaveURL(/q=project-1$/)
+  await expect(page).toHaveURL(/q=project-1&pageSize=12$/)
   await expect(cards(page)).toHaveCount(11)
 })
 

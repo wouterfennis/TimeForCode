@@ -1,4 +1,4 @@
-import type { SearchSchemaInput } from '@tanstack/react-router'
+import type { SearchMiddleware, SearchSchemaInput } from '@tanstack/react-router'
 import { projectsSettings } from './projects.settings'
 
 export type PageSize = (typeof projectsSettings.pageSizes)[number]
@@ -13,6 +13,18 @@ export interface ProjectsSearch {
 
 /** Left out of the address, so a plain link to the list stays `/projects`. */
 export const defaultProjectsSearch = { page: 1, pageSize: projectsSettings.defaultPageSize, q: '', language: '' } satisfies ProjectsSearch
+
+/**
+ * Leaves the defaults out of the address, so a plain link to the list stays `/projects`. Once a page or filter is named,
+ * the page size stays in too: otherwise the remembered size of whoever opens the link (or goes Back to it) would decide
+ * which projects that page shows.
+ */
+export const stripProjectsDefaults: SearchMiddleware<ProjectsSearch> = ({ search, next }) => {
+  const result = next(search)
+  const named = Object.entries(result).filter(([key, value]) => value !== defaultProjectsSearch[key as keyof ProjectsSearch])
+  // Typed as the full search, as the router does for its own stripSearchParams; the fields left out are its defaults.
+  return (named.length === 0 ? {} : { ...Object.fromEntries(named), pageSize: result.pageSize }) as ProjectsSearch
+}
 
 /** What a link to the list may name: any of the fields, or none. */
 export type ProjectsSearchInput = Partial<ProjectsSearch> & SearchSchemaInput

@@ -1,3 +1,4 @@
+import { Navigate } from '@tanstack/react-router'
 import { use } from 'react'
 import { Button } from '@/components/Button'
 import { Shimmer } from '@/components/Shimmer'
@@ -34,6 +35,11 @@ export const ProjectList = ({ projects, isBusy, page, pageSize, isFiltered, onCl
         </div>
       </Results>
     )
+  }
+  // A page past the last one, from an old link or after projects were removed: show the last page instead.
+  if (result.projects.length === 0 && result.totalCount > 0) {
+    const lastPage = pageCount(result.totalCount, pageSize)
+    return <Navigate to="/projects" search={(previous) => ({ ...previous, page: lastPage })} replace resetScroll={false} />
   }
   if (result.projects.length === 0) {
     return (

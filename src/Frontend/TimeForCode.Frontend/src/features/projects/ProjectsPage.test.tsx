@@ -162,6 +162,19 @@ describe('ProjectsPage', () => {
     expect(loading).toEqual(['eager', 'eager', 'eager', 'eager', 'lazy', 'lazy'])
   })
 
+  it('shows the last page instead of an empty list for a page past it', async () => {
+    const fetchMock = mockApi((request) =>
+      projectsResponse(new URL(request.url).searchParams.get('pageNumber') === '3' ? [project] : [], 30),
+    )
+
+    const { router } = renderPage('/projects?page=9')
+
+    expect(within(await screen.findByRole('list', { name: 'Projects' })).getAllByRole('article')).toHaveLength(1)
+    expect(requestedQuery(fetchMock, 1).get('pageNumber')).toBe('3')
+    expect(router.state.location.search).toMatchObject({ page: 3 })
+    expect(router.history.length).toBe(1)
+  })
+
   it('shows an empty state when there are no active projects', async () => {
     mockApi(() => projectsResponse([]))
 
