@@ -7,12 +7,13 @@ import { projectsSettings } from './projects.settings'
 import styles from './ProjectFilters.module.css'
 import type { PageSize } from './projects.types'
 import type { ProjectsSearch } from './projectsSearch'
-import { useSearchText } from './useSearchText'
 
 interface ProjectFiltersProps {
   readonly search: ProjectsSearch
+  /** What is in the search field, which may not have been searched for yet. */
+  readonly text: string
   readonly searchFieldRef: Ref<HTMLInputElement>
-  readonly onSearch: (q: string) => void
+  readonly onText: (text: string) => void
   readonly onLanguage: (language: string) => void
   readonly onPageSize: (pageSize: PageSize) => void
 }
@@ -23,12 +24,10 @@ const languageOptions = [
 ]
 
 /** Above the results, so they stay in place while the results change. */
-export const ProjectFilters = ({ search, searchFieldRef, onSearch, onLanguage, onPageSize }: ProjectFiltersProps) => {
-  const [text, setText] = useSearchText(search.q, onSearch)
-
+export const ProjectFilters = ({ search, text, searchFieldRef, onText, onLanguage, onPageSize }: ProjectFiltersProps) => {
   return (
     <div className={styles.filters}>
-      <SearchField ref={searchFieldRef} label={messages.projects.search} value={text} onChange={setText} />
+      <SearchField ref={searchFieldRef} label={messages.projects.search} value={text} onChange={onText} />
       <Select label={messages.projects.language} value={search.language} options={languageOptions} onChange={onLanguage} />
       <PageSizeSelect value={search.pageSize} onChange={onPageSize} />
     </div>

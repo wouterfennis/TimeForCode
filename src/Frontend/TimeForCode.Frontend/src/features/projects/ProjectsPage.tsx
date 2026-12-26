@@ -9,6 +9,7 @@ import type { PageSize } from './projects.types'
 import { type ProjectsSearch, rememberPageSize } from './projectsSearch'
 import { ProjectsStatus } from './ProjectsStatus'
 import { usePageChange } from './usePageChange'
+import { useSearchText } from './useSearchText'
 
 /** The route this page belongs to, for its typed search and loader data. */
 const route = getRouteApi('/projects')
@@ -33,8 +34,11 @@ export const ProjectsPage = () => {
   const changeSearch = (change: Partial<ProjectsSearch>, replace = false) =>
     navigate({ search: (previous) => ({ ...previous, ...change, page: 1 }), resetScroll: false, replace })
 
+  const [text, setText] = useSearchText(search.q, (q) => void changeSearch({ q }, true))
+
   /** The button that cleared them is gone, so the focus goes to where the visitor would search again. */
   const clearFilters = () => {
+    setText('')
     searchField.current?.focus()
     void navigate({ search: { pageSize: search.pageSize }, resetScroll: false })
   }
@@ -48,8 +52,9 @@ export const ProjectsPage = () => {
     <Page title={messages.projects.title}>
       <ProjectFilters
         search={search}
+        text={text}
         searchFieldRef={searchField}
-        onSearch={(q) => void changeSearch({ q }, true)}
+        onText={setText}
         onLanguage={(language) => void changeSearch({ language })}
         onPageSize={choosePageSize}
       />

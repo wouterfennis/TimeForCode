@@ -456,6 +456,19 @@ describe('ProjectsPage', () => {
     expect(screen.getByLabelText('Search projects')).toHaveFocus()
   })
 
+  it('also clears text the visitor typed but has not searched for yet', async () => {
+    mockApi((request) => projectsResponse(new URL(request.url).searchParams.has('language') ? [] : [project]))
+
+    const { router } = renderPage('/projects?language=Rust')
+    const clear = await screen.findByRole('button', { name: 'Clear filters' })
+    fireEvent.change(screen.getByLabelText('Search projects'), { target: { value: 'fo' } })
+    fireEvent.click(clear)
+    await new Promise((resolve) => setTimeout(resolve, projectsSettings.searchDelayMs + 100))
+
+    expect(screen.getByLabelText('Search projects')).toHaveValue('')
+    expect(router.state.location.search).toMatchObject({ q: '', language: '' })
+  })
+
   it('has no automated accessibility violations in the list state', async () => {
     mockApi(() => projectsResponse([project, gadgets], 30))
 
