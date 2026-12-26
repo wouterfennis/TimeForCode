@@ -11,15 +11,13 @@ import { ProjectsStatus } from './ProjectsStatus'
 import { usePageChange } from './usePageChange'
 import { useSearchText } from './useSearchText'
 
-/** The route this page belongs to, for its typed search and loader data. */
 const route = getRouteApi('/projects')
 
-/** The public project list, at /projects. */
 export const ProjectsPage = () => {
   const { projects } = route.useLoaderData()
   const search = route.useSearch()
   const navigate = route.useNavigate()
-  const router = useRouter()
+  const { invalidate } = useRouter()
   const searchField = useRef<HTMLInputElement>(null)
   const { isChanging, goToPage } = usePageChange()
   // While the next results load, the current ones stay on screen with the search they belong to.
@@ -71,7 +69,7 @@ export const ProjectsPage = () => {
           pageSize={shownSearch.pageSize}
           isFiltered={isFiltered}
           onClearFilters={clearFilters}
-          onRetry={() => router.invalidate()}
+          onRetry={() => invalidate()}
           onGoToPage={goToPage}
         />
       </Suspense>

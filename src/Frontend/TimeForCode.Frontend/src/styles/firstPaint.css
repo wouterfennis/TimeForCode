@@ -2,7 +2,6 @@
 @import url('./tokens.css');
 @import url('./base.css');
 
-/* A loading indicator, which repeats while it waits (design-system.md); base.css stops it for reduced motion. */
 .spinner {
   display: block;
   width: 2.5rem;
@@ -19,7 +18,6 @@
   }
 }
 
-/* In the middle of the screen, whatever the page's height; it never takes a click. */
 .page-spinner {
   position: fixed;
   inset: 0;

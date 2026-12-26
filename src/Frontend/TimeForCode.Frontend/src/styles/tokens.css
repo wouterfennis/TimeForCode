@@ -64,8 +64,6 @@
   /* Primary motion answers input directly; secondary motion follows it and settles slowly, without blocking input. */
   --motion-primary: 200ms;
   --motion-secondary: 1600ms;
-
-  /* How long the loading shimmer takes to fade out once the content is there. */
   --motion-shimmer-fade: 300ms;
 
   /* How bright the current results stay while the next ones load, and where new ones start. */
@@ -73,11 +71,7 @@
 
   /* How long a page may take before a spinner shows; the same as appSettings.spinnerDelayMs. */
   --delay-spinner: 500ms;
-
-  /* After a slow load the spinner fades out before the page fades in. */
   --motion-spinner-fade: 300ms;
-
-  /* How long the screen stays empty between the old page (or the spinner) fading out and the new page fading in. */
   --pause-between-pages: 150ms;
   --ease-primary: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-secondary: cubic-bezier(0.16, 1, 0.3, 1);

@@ -8,7 +8,6 @@ interface SearchFieldProps {
   readonly ref?: Ref<HTMLInputElement>
 }
 
-/** A search box with its label visible above it. */
 export const SearchField = ({ label, value, onChange, ref }: SearchFieldProps) => {
   const id = useId()
 

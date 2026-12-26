@@ -8,7 +8,6 @@ interface ProjectCardItemProps {
   readonly imageLoading?: ImageLoading
 }
 
-/** A card as an item of a list of projects. */
 export const ProjectCardItem = ({ project, headingLevel, imageLoading }: ProjectCardItemProps) => {
   return (
     <li>

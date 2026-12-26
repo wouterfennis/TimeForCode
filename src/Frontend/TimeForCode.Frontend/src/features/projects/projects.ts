@@ -5,7 +5,6 @@ import type { ProjectsSearch } from './projectsSearch'
 /** A project as the list shows it, from the Donation API. */
 export type ProjectSummary = components['schemas']['ProjectSummaryResponse']
 
-/** One page of projects, or that loading it failed. */
 export type ProjectsResult = { status: 'error' } | { status: 'loaded'; projects: ProjectSummary[]; totalCount: number }
 
 /** An empty search text or language asks for every project. */

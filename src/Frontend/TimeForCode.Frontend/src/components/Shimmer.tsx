@@ -8,7 +8,6 @@ interface ShimmerProps {
   readonly children: ReactNode
 }
 
-/** One band of light across the items inside, as a single surface, while they load. */
 export const Shimmer = ({ isActive, children }: ShimmerProps) => {
   return (
     <div className={styles.area} data-shimmer data-active={isActive}>

@@ -1,4 +1,3 @@
-/* The search field takes the room that is left; on a phone each control gets its own line. */
 .filters {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

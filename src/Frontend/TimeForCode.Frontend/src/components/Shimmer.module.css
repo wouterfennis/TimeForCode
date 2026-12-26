@@ -5,10 +5,6 @@
   initial-value: 0;
 }
 
-/*
- * The design system's one repeating motion besides the spinner: it sweeps again and again while what the visitor asked
- * for loads. base.css turns it off for reduced motion, which leaves the band out of sight.
- */
 .area {
   --shimmer-x: -100vw;
 

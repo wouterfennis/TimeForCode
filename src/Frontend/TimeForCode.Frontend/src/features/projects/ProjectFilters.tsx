@@ -23,7 +23,6 @@ const languageOptions = [
   ...projectsSettings.languages.map((language) => ({ value: language, label: language })),
 ]
 
-/** Above the results, so they stay in place while the results change. */
 export const ProjectFilters = ({ search, text, searchFieldRef, onText, onLanguage, onPageSize }: ProjectFiltersProps) => {
   return (
     <div className={styles.filters}>

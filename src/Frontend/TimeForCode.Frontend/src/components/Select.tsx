@@ -13,7 +13,6 @@ interface SelectProps {
   readonly onChange: (value: string) => void
 }
 
-/** A choice from a short list, with its label visible above it. */
 export const Select = ({ label, value, options, onChange }: SelectProps) => {
   const id = useId()
 

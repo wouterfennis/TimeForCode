@@ -1,4 +1,3 @@
-/* Within the 300 ms of primary motion; base.css turns it off for reduced motion. */
 .fadeIn {
   transition: opacity var(--motion-primary) ease-out;
 }
