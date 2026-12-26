@@ -247,17 +247,34 @@ describe('ProjectsPage', () => {
     await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus())
   })
 
-  it('requests the next page only once the page has scrolled up', async () => {
+  it('requests the next page at once, and shows it only once the page has scrolled up', async () => {
     scrolledDown()
     const fetchMock = mockApi(() => projectsResponse([project], 30))
 
-    renderPage()
+    const { router } = renderPage()
     fireEvent.click(await screen.findByRole('link', { name: 'Next' }))
-    await new Promise((resolve) => setTimeout(resolve, 50))
-    expect(fetchMock).toHaveBeenCalledTimes(1)
-    window.dispatchEvent(new Event('scrollend'))
+    // Well before the scroll's fallback of one second.
+    await new Promise((resolve) => setTimeout(resolve, 100))
 
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(requestedQuery(fetchMock, 1).get('pageNumber')).toBe('2')
+    expect(router.state.location.search).toMatchObject({ page: 1 })
+    window.dispatchEvent(new Event('scrollend'))
+    await waitFor(() => expect(router.state.location.search).toMatchObject({ page: 2 }))
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('follows a link the visitor chooses while the page scrolls up, instead of the page they clicked before', async () => {
+    scrolledDown()
+    mockApi(() => projectsResponse([project], 30))
+
+    const { router } = renderPage()
+    fireEvent.click(await screen.findByRole('link', { name: 'Next' }))
+    await router.navigate({ to: '/projects', search: { language: 'C#' } })
+    window.dispatchEvent(new Event('scrollend'))
+    await new Promise((resolve) => setTimeout(resolve, 50))
+
+    expect(router.state.location.search).toMatchObject({ page: 1, language: 'C#' })
   })
 
   it.each([

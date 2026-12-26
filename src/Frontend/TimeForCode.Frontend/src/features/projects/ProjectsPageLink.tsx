@@ -1,4 +1,4 @@
-import { Link, useNavigate } from '@tanstack/react-router'
+import { Link, useRouter } from '@tanstack/react-router'
 import type { MouseEvent, ReactNode } from 'react'
 import { lookOf } from '@/components/buttonLook'
 import { focusPageHeading, scrollToTop } from '@/utils/pageTop'
@@ -13,19 +13,23 @@ interface ProjectsPageLinkProps {
 const opensElsewhere = (event: MouseEvent) => event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey
 
 /**
- * A link to another page of the list that keeps its page size, search text and language. The page first scrolls up to
- * the top, and only then shows the other page, so the cards never change under a moving page. The focus moves to the
- * heading, because the link itself is replaced.
+ * A link to another page of the list that keeps its page size, search text and language. The other page is requested at
+ * once, while the page scrolls up to the top, and shown only then, so the cards never change under a moving page. The
+ * focus moves to the heading, because the link itself is replaced.
  */
 export const ProjectsPageLink = ({ page, isCurrent = false, children }: ProjectsPageLinkProps) => {
-  const navigate = useNavigate()
+  const router = useRouter()
 
   const goToPage = async (event: MouseEvent) => {
     if (opensElsewhere(event)) return
     event.preventDefault()
+    const clickedAt = router.latestLocation.href
+    void router.preloadRoute({ to: '/projects', search: (previous) => ({ ...previous, page }) })
     await scrollToTop()
+    // The visitor went somewhere else while the page scrolled up: that choice wins.
+    if (router.latestLocation.href !== clickedAt) return
     focusPageHeading()
-    await navigate({ to: '/projects', search: (previous) => ({ ...previous, page }), resetScroll: false })
+    await router.navigate({ to: '/projects', search: (previous) => ({ ...previous, page }), resetScroll: false })
   }
 
   return (
