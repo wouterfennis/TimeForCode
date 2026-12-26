@@ -171,6 +171,8 @@ Login starts with a browser navigation to `/bff/login?returnUrl=<path>`. The BFF
 
 `vite.config.ts` proxies `/api/donation/*` to `http://localhost:8082/api/*` and `/bff` to the BFF on `http://localhost:8084`, the same routes the BFF has in the image, so the SPA code is identical in both setups. Sign-in needs the BFF and the Authorization API containers to be running; use Chrome or Firefox (Safari does not accept `Secure` cookies on `http://localhost`).
 
+Without the stack, `npm run dev:mock` (`scripts/dev-mock.mjs`) starts the dev server with a sample API on `http://localhost:8090`: 30 projects with paging, search and the language filter, the home totals, and always signed out. It is temporary, until the seeder of #262 fills the local stack.
+
 ## Rendering strategy
 
 - Default: a client-rendered SPA.
