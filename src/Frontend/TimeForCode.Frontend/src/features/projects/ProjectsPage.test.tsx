@@ -100,6 +100,18 @@ describe('ProjectsPage', () => {
     expect(screen.queryByTestId('card-skeleton')).not.toBeInTheDocument()
   })
 
+  it('dims the current projects from the click on another page, while the page still scrolls up', async () => {
+    scrolledDown()
+    mockApi(() => projectsResponse([project], 30))
+
+    renderPage()
+    fireEvent.click(await screen.findByRole('link', { name: 'Next' }))
+
+    expect(screen.getByTestId('project-results')).toHaveAttribute('aria-busy', 'true')
+    window.dispatchEvent(new Event('scrollend'))
+    await waitFor(() => expect(screen.getByTestId('project-results')).toHaveAttribute('aria-busy', 'false'))
+  })
+
   it('shows the new projects once they have loaded, no longer busy', async () => {
     const fetchMock = mockApi(() => projectsResponse([project], 30))
 

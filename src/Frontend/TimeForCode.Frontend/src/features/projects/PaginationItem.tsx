@@ -1,15 +1,16 @@
 import { messages } from '@/messages/en'
-import type { PageNumber } from './projects.types'
+import type { GoToPage, PageNumber } from './projects.types'
 import styles from './ProjectPagination.module.css'
 import { ProjectsPageLink } from './ProjectsPageLink'
 
 interface PaginationItemProps {
   readonly number: PageNumber
   readonly current: number
+  readonly onGoToPage: GoToPage
 }
 
 /** A gap is left out for screen readers: the page numbers around it already say where the visitor is. */
-export const PaginationItem = ({ number, current }: PaginationItemProps) => {
+export const PaginationItem = ({ number, current, onGoToPage }: PaginationItemProps) => {
   if (number === 'gap') {
     return (
       <li aria-hidden="true" className={styles.gap}>
@@ -19,7 +20,7 @@ export const PaginationItem = ({ number, current }: PaginationItemProps) => {
   }
   return (
     <li>
-      <ProjectsPageLink page={number} isCurrent={number === current}>
+      <ProjectsPageLink page={number} isCurrent={number === current} onGoToPage={onGoToPage}>
         <span className="visually-hidden">{messages.projects.page}</span> {number}
       </ProjectsPageLink>
     </li>

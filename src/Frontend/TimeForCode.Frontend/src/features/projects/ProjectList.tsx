@@ -10,6 +10,7 @@ import { ProjectResults } from './ProjectResults'
 import { ProjectPagination } from './ProjectPagination'
 import { projectsSettings } from './projects.settings'
 import type { ProjectsResult } from './projects'
+import type { GoToPage } from './projects.types'
 
 interface ProjectListProps {
   readonly projects: Promise<ProjectsResult>
@@ -20,10 +21,11 @@ interface ProjectListProps {
   readonly isFiltered: boolean
   readonly onClearFilters: () => void
   readonly onRetry: () => void
+  readonly onGoToPage: GoToPage
 }
 
 /** The projects of one page, or why there are none: nothing active yet, nothing that matches, or a failed request. */
-export const ProjectList = ({ projects, isBusy, page, pageSize, isFiltered, onClearFilters, onRetry }: ProjectListProps) => {
+export const ProjectList = ({ projects, isBusy, page, pageSize, isFiltered, onClearFilters, onRetry, onGoToPage }: ProjectListProps) => {
   const result = use(projects)
 
   if (result.status === 'error') {
@@ -70,7 +72,7 @@ export const ProjectList = ({ projects, isBusy, page, pageSize, isFiltered, onCl
         </ul>
       </Shimmer>
       <p className={styles.count}>{messages.projects.showing(result.projects.length, result.totalCount)}</p>
-      <ProjectPagination page={page} pageCount={pageCount(result.totalCount, pageSize)} />
+      <ProjectPagination page={page} pageCount={pageCount(result.totalCount, pageSize)} onGoToPage={onGoToPage} />
     </ProjectResults>
   )
 }

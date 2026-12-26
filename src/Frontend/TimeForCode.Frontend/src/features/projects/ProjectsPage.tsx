@@ -8,6 +8,7 @@ import { ProjectListSkeleton } from './ProjectListSkeleton'
 import type { PageSize } from './projects.types'
 import { type ProjectsSearch, rememberPageSize } from './projectsSearch'
 import { ProjectsStatus } from './ProjectsStatus'
+import { usePageChange } from './usePageChange'
 
 /** The route this page belongs to, for its typed search and loader data. */
 const route = getRouteApi('/projects')
@@ -19,6 +20,7 @@ export const ProjectsPage = () => {
   const navigate = route.useNavigate()
   const router = useRouter()
   const searchField = useRef<HTMLInputElement>(null)
+  const { isChanging, goToPage } = usePageChange()
   // While the next results load, the current ones stay on screen with the search they belong to.
   const shownProjects = useDeferredValue(projects)
   const shownSearch = useDeferredValue(search)
@@ -59,12 +61,13 @@ export const ProjectsPage = () => {
       <Suspense fallback={<ProjectListSkeleton count={search.pageSize} />}>
         <ProjectList
           projects={shownProjects}
-          isBusy={shownProjects !== projects}
+          isBusy={shownProjects !== projects || isChanging}
           page={shownSearch.page}
           pageSize={shownSearch.pageSize}
           isFiltered={isFiltered}
           onClearFilters={clearFilters}
           onRetry={() => router.invalidate()}
+          onGoToPage={goToPage}
         />
       </Suspense>
     </Page>

@@ -104,16 +104,16 @@ test('after choosing another page size, Back shows the page as it was, not an em
   await expect(cards(page)).toHaveCount(6)
 })
 
-test('from far down the list, the page first scrolls up smoothly and only then changes the cards', async ({ page }) => {
+test('from far down the list, the cards dim at once, the page scrolls up smoothly and only then the cards change', async ({ page }) => {
   await mockProjects(page)
   await page.goto('/projects?pageSize=24')
   await expect(cards(page)).toHaveCount(24)
   await page.evaluate('window.scrollTo(0, document.documentElement.scrollHeight)')
-  // Each frame: how far down the page is, and which project comes first.
+  // Each frame: how far down the page is, which project comes first, and whether the results are marked as loading.
   await page.evaluate(`(() => {
     window.recordedFrames = []
     const record = () => {
-      window.recordedFrames.push([window.scrollY, document.querySelector('article h2')?.textContent ?? ''])
+      window.recordedFrames.push([window.scrollY, document.querySelector('article h2')?.textContent ?? '', document.querySelector('[data-testid=project-results]')?.getAttribute('aria-busy')])
       if (window.recordedFrames.length < 120) requestAnimationFrame(record)
     }
     requestAnimationFrame(record)
@@ -122,11 +122,14 @@ test('from far down the list, the page first scrolls up smoothly and only then c
   await page.getByRole('link', { name: 'Next' }).click()
 
   await expect(cards(page).first()).toContainText('acme/project-25')
-  const frames = (await page.evaluate('window.recordedFrames')) as [number, string][]
+  const frames = (await page.evaluate('window.recordedFrames')) as [number, string, string][]
   const changedBeforeTop = frames.filter(([scrollY, first]) => scrollY > 0 && !first.startsWith('acme/project-1 '))
   const scrollPositions = new Set(frames.map(([scrollY]) => scrollY))
   expect(changedBeforeTop).toEqual([])
   expect(scrollPositions.size).toBeGreaterThan(3)
+  const firstBusy = frames.findIndex(([, , busy]) => busy === 'true')
+  expect(frames[firstBusy]![0]).toBeGreaterThan(0)
+  expect(frames.slice(firstBusy).filter(([scrollY, , busy]) => scrollY > 0 && busy !== 'true')).toEqual([])
 })
 
 test('while the next page loads, the cards dim a little under one moving band of light on the cards only, which fades out once it is there', async ({ page }) => {

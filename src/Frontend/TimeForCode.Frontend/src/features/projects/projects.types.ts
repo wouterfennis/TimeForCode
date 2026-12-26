@@ -12,3 +12,6 @@ export type ScrollDirection = -1 | 1
 export type PageNumber = number | 'gap'
 
 export type PageSize = (typeof projectsSettings.pageSizes)[number]
+
+/** Changes the list to another page; resolves once that page is shown, or the visitor went elsewhere. */
+export type GoToPage = (page: number) => Promise<void>
