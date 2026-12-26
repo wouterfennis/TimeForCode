@@ -208,6 +208,14 @@ describe('ProjectsPage', () => {
     expect(Object.fromEntries(requestedQuery(fetchMock, 1))).toEqual({ pageNumber: '1', pageSize: '12' })
   })
 
+  it('shows an error when the page within the count comes back empty, instead of going nowhere', async () => {
+    mockApi(() => projectsResponse([], 30))
+
+    renderPage('/projects?page=3')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('The projects could not be loaded.')
+  })
+
   it.each([
     ['answers with a failure', () => jsonResponse({ title: 'Boom' }, 500)],
     ['answers without a project list', () => jsonResponse({})],
@@ -300,6 +308,22 @@ describe('ProjectsPage', () => {
     await new Promise((resolve) => setTimeout(resolve, 50))
 
     expect(router.state.location.search).toMatchObject({ page: 1, language: 'C#' })
+  })
+
+  it('goes to the last page the visitor chose while the page scrolls up, busy until it has loaded', async () => {
+    scrolledDown()
+    mockApi((request) =>
+      new URL(request.url).searchParams.get('pageNumber') === '3' ? new Promise<Response>(() => {}) : projectsResponse([project], 30),
+    )
+
+    const { router } = renderPage()
+    fireEvent.click(await screen.findByRole('link', { name: 'Next' }))
+    fireEvent.click(screen.getByRole('link', { name: 'Page 3' }))
+    window.dispatchEvent(new Event('scrollend'))
+    await new Promise((resolve) => setTimeout(resolve, 50))
+
+    expect(router.latestLocation.search).toMatchObject({ page: 3 })
+    expect(screen.getByTestId('project-results')).toHaveAttribute('aria-busy', 'true')
   })
 
   it.each([
