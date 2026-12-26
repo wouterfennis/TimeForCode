@@ -11,9 +11,10 @@ export const useSearchText = (searched: string, onSearch: (text: string) => void
   const [lastSearched, setLastSearched] = useState(searched)
   const search = useEffectEvent(onSearch)
 
+  // The address holds the text trimmed: a space the visitor just typed stays in the field.
   if (searched !== lastSearched) {
     setLastSearched(searched)
-    setText(searched)
+    if (searched !== text.trim()) setText(searched)
   }
 
   useEffect(() => {

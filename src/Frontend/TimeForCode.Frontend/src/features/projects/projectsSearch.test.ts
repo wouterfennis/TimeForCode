@@ -35,6 +35,11 @@ describe('validateProjectsSearch', () => {
     expect(validate({ q: 'x'.repeat(projectsSettings.maxSearchLength + 5) }).q).toHaveLength(projectsSettings.maxSearchLength)
   })
 
+  it('keeps a search text that the address reads as a number or as true or false', () => {
+    expect(validate({ q: 2024 }).q).toBe('2024')
+    expect(validate({ q: true }).q).toBe('true')
+  })
+
   it('uses the page size the visitor chose on an earlier visit when the address has none', () => {
     rememberPageSize(24)
 

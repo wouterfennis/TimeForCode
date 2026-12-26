@@ -62,7 +62,7 @@ const renderPage = (address = '/projects') => {
     component: ProjectsPage,
   })
   const router = createRouter({ routeTree: rootRoute.addChildren([projectsRoute]), history: createMemoryHistory({ initialEntries: [address] }) })
-  return render(<RouterProvider router={router} />)
+  return { ...render(<RouterProvider router={router} />), router }
 }
 
 afterEach(() => {
@@ -319,6 +319,31 @@ describe('ProjectsPage', () => {
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
     expect(Object.fromEntries(requestedQuery(fetchMock, 1))).toEqual({ pageNumber: '1', pageSize: '12', searchText: 'wid' })
     expect(field).toHaveValue('wid')
+  })
+
+  it('keeps a space at the end of the text, so the visitor can type the next word', async () => {
+    const fetchMock = mockApi(() => projectsResponse([project], 30))
+
+    renderPage()
+    const field = await screen.findByLabelText('Search projects')
+    fireEvent.change(field, { target: { value: 'wid ' } })
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
+    expect(requestedQuery(fetchMock, 1).get('searchText')).toBe('wid')
+    expect(field).toHaveValue('wid ')
+  })
+
+  it('replaces the address while the visitor types, instead of adding a history entry for every pause', async () => {
+    const fetchMock = mockApi(() => projectsResponse([project], 30))
+
+    const { router } = renderPage()
+    const field = await screen.findByLabelText('Search projects')
+    fireEvent.change(field, { target: { value: 'wid' } })
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
+    fireEvent.change(field, { target: { value: 'widget' } })
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3))
+
+    expect(router.history.length).toBe(1)
   })
 
   it('shows the projects in the chosen language, from the first page', async () => {

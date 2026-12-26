@@ -21,8 +21,12 @@ export const ProjectsPage = () => {
   const shownProjects = useDeferredValue(projects)
   const shownSearch = useDeferredValue(search)
 
-  /** Any change of the results starts again at the first page; the controls are at the top, so the page stays where it is. */
-  const changeSearch = (change: Partial<ProjectsSearch>) => navigate({ search: (previous) => ({ ...previous, ...change, page: 1 }), resetScroll: false })
+  /**
+   * Any change of the results starts again at the first page; the controls are at the top, so the page stays where it is.
+   * `replace` updates the current history entry instead of adding one, as for each pause while typing a search.
+   */
+  const changeSearch = (change: Partial<ProjectsSearch>, replace = false) =>
+    navigate({ search: (previous) => ({ ...previous, ...change, page: 1 }), resetScroll: false, replace })
 
   /** The button that cleared them is gone, so the focus goes to where the visitor would search again. */
   const clearFilters = () => {
@@ -40,7 +44,7 @@ export const ProjectsPage = () => {
       <ProjectFilters
         search={search}
         searchFieldRef={searchField}
-        onSearch={(q) => void changeSearch({ q })}
+        onSearch={(q) => void changeSearch({ q }, true)}
         onLanguage={(language) => void changeSearch({ language })}
         onPageSize={choosePageSize}
       />

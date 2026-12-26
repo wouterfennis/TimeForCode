@@ -41,7 +41,9 @@ const validPage = (value: unknown) => {
   return Number.isInteger(page) && page >= 1 && page <= projectsSettings.maxPage ? page : 1
 }
 
-const validText = (value: unknown) => (typeof value === 'string' ? value.trim().slice(0, projectsSettings.maxSearchLength) : '')
+/** The address reads `?q=2024` as a number and `?q=true` as a boolean; both are still text to search for. */
+const validText = (value: unknown) =>
+  ['string', 'number', 'boolean'].includes(typeof value) ? String(value).trim().slice(0, projectsSettings.maxSearchLength) : ''
 
 const validLanguage = (value: unknown) => (projectsSettings.languages.some((language) => language === value) ? String(value) : '')
 
