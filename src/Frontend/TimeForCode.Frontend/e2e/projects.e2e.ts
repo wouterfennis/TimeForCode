@@ -146,12 +146,9 @@ test('while the next page loads, the cards dim a little under one moving band of
   await expect.poll(() => loadingLook(page)).toEqual({ cards: '1', band: '0', fixed: true, moving: 'paused' })
 })
 
-test('when the next cards arrive, they rise from the dimmed level without a dip, and the shimmer fades out over them', async ({ page }) => {
-  await mockProjects(page, 600)
-  await page.goto('/projects')
-  await expect(cards(page)).toHaveCount(12)
-  // Each frame: the first card, how bright it is (list times card), and how much shimmer lies on it.
-  await page.evaluate(`(() => {
+/** Records each frame from now on: the first card, how bright it is (list times card), and how much shimmer lies on it. */
+const recordCardFrames = (page: Page) =>
+  page.evaluate(`(() => {
     window.recordedFrames = []
     const record = () => {
       const list = document.querySelector('ul[aria-label=Projects]')
@@ -163,12 +160,40 @@ test('when the next cards arrive, they rise from the dimmed level without a dip,
     requestAnimationFrame(record)
   })()`)
 
+/** The frames from `recordCardFrames`, once all of them are there. */
+const cardFrames = async (page: Page) => {
+  await expect.poll(() => page.evaluate('window.recordedFrames.length')).toBe(150)
+  return (await page.evaluate('window.recordedFrames')) as [string, number, number][]
+}
+
+test('on another page, the current cards fade out once the page is at the top, and then the new ones fade in', async ({ page }) => {
+  await mockProjects(page, 300)
+  await page.goto('/projects')
+  await expect(cards(page)).toHaveCount(12)
+  await recordCardFrames(page)
+
   await page.getByRole('link', { name: 'Next' }).click()
 
   await expect(cards(page).first()).toContainText('acme/project-13')
-  await expect.poll(() => page.evaluate('window.recordedFrames.length')).toBe(150)
-  const frames = (await page.evaluate('window.recordedFrames')) as [string, number, number][]
+  const frames = await cardFrames(page)
   const arrived = frames.findIndex(([first]) => first.includes('project-13'))
+  const before = frames.slice(0, arrived)
+  expect(Math.min(...before.map(([, brightness]) => brightness))).toBeLessThan(0.05)
+  expect(frames[arrived]![1]).toBeLessThan(0.3)
+  expect(frames.at(-1)![1]).toBe(1)
+})
+
+test('after a filter change, the new cards rise from the dimmed level without a dip, and the shimmer fades out over them', async ({ page }) => {
+  await mockProjects(page, 600)
+  await page.goto('/projects')
+  await expect(cards(page)).toHaveCount(12)
+  await recordCardFrames(page)
+
+  await page.getByLabel('Language').selectOption('Go')
+
+  await expect(cards(page).first()).toContainText('acme/project-2')
+  const frames = await cardFrames(page)
+  const arrived = frames.findIndex(([first]) => first.includes('project-2'))
   expect(arrived).toBeGreaterThan(0)
   expect(Math.min(...frames.map(([, brightness]) => brightness))).toBeGreaterThanOrEqual(0.84)
   expect(frames[arrived]![2]).toBeGreaterThan(0.5)

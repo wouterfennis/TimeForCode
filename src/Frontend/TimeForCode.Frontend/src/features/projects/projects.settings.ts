@@ -11,6 +11,8 @@ export const projectsSettings = {
   maxPage: 10_000,
   maxSearchLength: 100,
   searchDelayMs: 300,
+  /** How long the current cards take to fade out before another page; the same as `--motion-cards-out` in tokens.css. */
+  cardsFadeOutMs: 150,
   /**
    * The language filter's choices. The API matches GitHub's exact name, and has no list of the languages in use, so a
    * language without projects shows the empty state.

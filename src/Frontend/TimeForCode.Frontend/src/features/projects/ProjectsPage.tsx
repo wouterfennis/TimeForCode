@@ -20,10 +20,10 @@ export const ProjectsPage = () => {
   const navigate = route.useNavigate()
   const router = useRouter()
   const searchField = useRef<HTMLInputElement>(null)
-  const { isChanging, goToPage } = usePageChange()
   // While the next results load, the current ones stay on screen with the search they belong to.
   const shownProjects = useDeferredValue(projects)
   const shownSearch = useDeferredValue(search)
+  const { isChanging, change: resultsChange, goToPage } = usePageChange(shownProjects)
   const isFiltered = shownSearch.q !== '' || shownSearch.language !== ''
 
   /**
@@ -62,6 +62,7 @@ export const ProjectsPage = () => {
         <ProjectList
           projects={shownProjects}
           isBusy={shownProjects !== projects || isChanging}
+          change={resultsChange}
           page={shownSearch.page}
           pageSize={shownSearch.pageSize}
           isFiltered={isFiltered}

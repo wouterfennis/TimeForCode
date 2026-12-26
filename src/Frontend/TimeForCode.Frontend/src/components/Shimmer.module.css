@@ -48,7 +48,7 @@
  * items it lay on. Where the band never moved, it lies out of sight, so nothing shows.
  */
 @starting-style {
-  .area > * > *::after {
+  .area[data-carry='true'] > * > *::after {
     opacity: 1;
   }
 }

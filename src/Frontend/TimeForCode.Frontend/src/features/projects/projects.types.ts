@@ -15,3 +15,6 @@ export type PageSize = (typeof projectsSettings.pageSizes)[number]
 
 /** Changes the list to another page; resolves once that page is shown, or the visitor went elsewhere. */
 export type GoToPage = (page: number) => Promise<void>
+
+/** How the results change on another page: the current cards fade out, then the new ones fade in. */
+export type ResultsChange = 'leaving' | 'arriving' | 'none'

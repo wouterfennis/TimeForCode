@@ -71,6 +71,9 @@
   /* How bright the current results stay while the next ones load, and where new ones start. */
   --opacity-loading: 0.85;
 
+  /* How long the current cards take to fade out before another page; the same as projectsSettings.cardsFadeOutMs. */
+  --motion-cards-out: 150ms;
+
   /* How long a page may take before a spinner shows; the same as appSettings.spinnerDelayMs. */
   --delay-spinner: 500ms;
 
