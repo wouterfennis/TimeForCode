@@ -6,10 +6,7 @@ interface ProjectResultsProps {
   readonly children: ReactNode
 }
 
-/**
- * Dims while the next results load and brightens when they are there, so the list never goes empty in between. The
- * first results rise from the same dimmed state.
- */
+/** Marks the results as busy while the next ones load; the cards stay on screen until then, so the list never goes empty. */
 export const ProjectResults = ({ isBusy, children }: ProjectResultsProps) => {
   return (
     <div aria-busy={isBusy} className={styles.results} data-testid="project-results">

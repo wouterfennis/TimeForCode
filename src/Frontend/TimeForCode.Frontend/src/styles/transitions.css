@@ -1,10 +1,19 @@
 /*
- * The transition between pages, 300 ms in all: the old page fades out as a picture (the browser's View Transitions), then
- * the new page fades in as the live page (AppShell.module.css), so its links already work. Only `main` takes part; the
+ * The transition between pages: the old page fades out as a picture (the browser's View Transitions), the screen stays
+ * empty for a moment, then the new page fades in as the live page (AppShell.module.css), so its links already work. Only `main` takes part; the
  * header, footer and background stay. A browser without View Transitions shows the new page at once.
  */
 :root {
   view-transition-name: none;
+}
+
+/*
+ * The page below the fading picture already has the new height and scroll position: hide the scrollbar thumb until the
+ * switch is over, also while a slow page is on its way, so it never jumps while the old page is still in sight.
+ */
+:root:active-view-transition,
+:root:has(main[data-waiting='true']) {
+  scrollbar-color: transparent var(--color-bg);
 }
 
 /* The picture lies on top of everything: keep it off the sticky header, and let clicks through. */

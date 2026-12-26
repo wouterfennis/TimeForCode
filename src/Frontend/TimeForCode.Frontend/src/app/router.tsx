@@ -3,7 +3,7 @@ import { loadHome, shouldReloadHome } from '@/features/home/homeData'
 import { HomePage } from '@/features/home/HomePage'
 import { loadProjects } from '@/features/projects/projects'
 import { defaultProjectsSearch, validateProjectsSearch } from '@/features/projects/projectsSearch'
-import { messages } from '@/messages/en'
+import { appSettings } from './app.settings'
 import { AppShell } from './AppShell'
 import { ErrorPage } from './ErrorPage'
 import { NotFoundPage } from './NotFoundPage'
@@ -35,7 +35,6 @@ const projectsRoute = createRoute({
   search: { middlewares: [stripSearchParams(defaultProjectsSearch)] },
   loaderDeps: ({ search }) => search,
   loader: ({ deps, abortController }) => loadProjects(deps, abortController.signal),
-  pendingComponent: () => <output>{messages.pageLoading}</output>,
 }).lazy(async () => (await import('@/features/projects/projectsRoute.lazy')).Route)
 
 /** All routes of the app. */
@@ -48,6 +47,9 @@ export function createAppRouter(history?: RouterHistory) {
     history,
     scrollRestoration: true,
     defaultViewTransition: { types: pageTransition },
+    // A slow page empties the main area only once the old page has faded out; the shell's PageSpinner shows meanwhile.
+    defaultPendingComponent: () => null,
+    defaultPendingMs: appSettings.spinnerDelayMs + appSettings.pageFadeOutMs,
     defaultNotFoundComponent: NotFoundPage,
     defaultErrorComponent: ErrorPage,
   })

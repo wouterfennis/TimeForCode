@@ -1,0 +1,57 @@
+/* Linked from index.html, so the page is dark and can show a spinner before the app's code has arrived. */
+@import url('./tokens.css');
+@import url('./base.css');
+
+/* A loading indicator, which repeats while it waits (design-system.md); base.css stops it for reduced motion. */
+.spinner {
+  display: block;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0.25rem solid var(--color-border);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* In the middle of the screen, whatever the page's height; it never takes a click. */
+.page-spinner {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+/* The spinner in index.html has no script to wait with, so it waits here, as long as `appSettings.spinnerDelayMs`. */
+.page-spinner-delayed {
+  animation: appear var(--motion-primary) ease-out var(--delay-spinner) both;
+}
+
+/* The app's spinner (PageSpinner.tsx) stays mounted, so it fades out before the page that has arrived fades in. */
+.page-spinner[data-shown] {
+  opacity: 0;
+  transition: opacity var(--motion-spinner-fade) ease-in-out;
+}
+
+.page-spinner[data-shown='true'] {
+  opacity: 1;
+}
+
+/* Without the motion, the spinner in index.html still waits before it shows. */
+@media (prefers-reduced-motion: reduce) {
+  .page-spinner.page-spinner-delayed {
+    animation: appear 0s var(--delay-spinner) both !important;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

@@ -35,11 +35,28 @@ const mockProjects = async (page: Page, delayMs = 0) => {
 
 const cards = (page: Page) => page.getByRole('list', { name: 'Projects' }).getByRole('article')
 
-/** The transition of the element that fades the results in, in seconds. */
+const firstCardItem = (page: Page) => page.getByRole('list', { name: 'Projects' }).getByRole('listitem').first()
+
+/** The transition that fades a new card in, in seconds. */
 const resultsFade = (page: Page) =>
-  page.getByRole('list', { name: 'Projects' }).evaluate((list) => {
-    const style = list.ownerDocument.defaultView!.getComputedStyle(list.parentElement!)
+  firstCardItem(page).evaluate((item) => {
+    const style = item.ownerDocument.defaultView!.getComputedStyle(item)
     return { duration: Number.parseFloat(style.transitionDuration), delay: Number.parseFloat(style.transitionDelay) }
+  })
+
+/** How bright the cards are, and whether the one band of light over all of them shows and moves. */
+const loadingLook = (page: Page) =>
+  page.getByRole('list', { name: 'Projects' }).evaluate((list) => {
+    const view = list.ownerDocument.defaultView!
+    // Each card shows its slice of one band fixed to the window, so the gaps between cards stay dark.
+    const slices = [...list.children].map((card) => view.getComputedStyle(card, '::after'))
+    const shimmer = view.getComputedStyle(list.closest('[data-shimmer]')!)
+    return {
+      cards: view.getComputedStyle(list).opacity,
+      band: [...new Set(slices.map((slice) => slice.opacity))].join(),
+      fixed: slices.every((slice) => slice.backgroundAttachment === 'fixed'),
+      moving: shimmer.animationPlayState,
+    }
   })
 
 for (const width of [320, 1280]) {
@@ -98,6 +115,73 @@ test('from far down the list, the page first scrolls up smoothly and only then c
   expect(scrollPositions.size).toBeGreaterThan(3)
 })
 
+test('while the next page loads, the cards dim a little under one moving band of light on the cards only, which fades out once it is there', async ({ page }) => {
+  await mockProjects(page, 1500)
+  await page.goto('/projects')
+  await expect(cards(page)).toHaveCount(12)
+  const results = page.getByTestId('project-results')
+
+  await page.getByRole('link', { name: 'Next' }).click()
+
+  await expect(results).toHaveAttribute('aria-busy', 'true')
+  await expect.poll(() => loadingLook(page)).toEqual({ cards: '0.85', band: '1', fixed: true, moving: 'running' })
+  await expect(results).toHaveAttribute('aria-busy', 'false')
+  await expect.poll(() => loadingLook(page)).toEqual({ cards: '1', band: '0', fixed: true, moving: 'paused' })
+})
+
+test('on a quick page change, the old page fades out and the screen stays empty for a moment before the new one fades in', async ({ page }) => {
+  await mockProjects(page)
+  await page.goto('/')
+
+  await page.getByRole('link', { name: 'Browse projects' }).click()
+
+  await expect(page.locator('main h1')).toHaveText('Projects')
+  // Half of the 200 ms primary motion for the old page, then the pause.
+  await expect(page.locator('main > *')).toHaveCSS('transition-delay', '0.25s')
+  // The scrollbar thumb is hidden while the pages switch, so it does not jump while the old page is still in sight.
+  await expect(page.locator('html')).toHaveCSS('scrollbar-color', 'rgba(0, 0, 0, 0) rgb(14, 17, 23)')
+  await expect(page.locator('html')).toHaveCSS('scrollbar-color', 'rgb(48, 58, 77) rgb(14, 17, 23)')
+})
+
+test('on a slow connection, a page that takes longer than half a second shows a spinner in the middle, where home fades out first and the projects fade in after it', async ({ page }) => {
+  await mockProjects(page)
+  // The list page's code arrives two seconds late.
+  await page.route('**/projectsRoute.lazy*', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 2000))
+    await route.continue()
+  })
+  await page.goto('/')
+  const spinner = page.getByTestId('page-spinner')
+
+  await page.getByRole('link', { name: 'Browse projects' }).click()
+
+  await page.waitForTimeout(300)
+  await expect(spinner).toHaveCSS('opacity', '0')
+  // Home fades out while the spinner fades in, and only then leaves.
+  await expect(page.locator('main')).toHaveAttribute('data-waiting', 'true')
+  await expect(page.locator('main h1')).toHaveText('Donate developer time to open source')
+  await expect(page.locator('main > *')).toHaveCSS('transition-duration', '0.3s')
+  await expect(page.locator('main > *')).toHaveCSS('opacity', '0')
+  await expect(spinner).toHaveCSS('opacity', '1')
+  await expect(spinner.getByRole('status')).toHaveText('Loading the page…')
+  await expect(spinner.getByText('Loading the page…')).toHaveClass('visually-hidden')
+  const box = (await spinner.getByRole('status').boundingBox())!
+  // The spinner's frame covers the window up to the room the page keeps for a scrollbar.
+  const frame = (await spinner.boundingBox())!
+  expect(frame.height).toBe(page.viewportSize()!.height)
+  expect(box.x + box.width / 2).toBeCloseTo(frame.x + frame.width / 2, 0)
+  expect(box.y + box.height / 2).toBeCloseTo(frame.y + frame.height / 2, 0)
+  // The page waits, invisible, until the spinner has faded out.
+  await expect(page.getByRole('heading', { level: 1, name: 'Projects' })).toBeAttached()
+  await expect(page.locator('main > *')).toHaveCSS('opacity', '0')
+  await expect(page.locator('main > *')).toHaveCSS('opacity', '1')
+  await expect(cards(page)).toHaveCount(12)
+  await expect(spinner).toHaveCSS('opacity', '0')
+  // First the spinner fades out, then the screen stays empty for a moment, then the page fades in.
+  await expect(spinner).toHaveCSS('transition-duration', '0.3s')
+  await expect(page.locator('main > *')).toHaveCSS('transition-delay', '0.45s')
+})
+
 test('a visitor filters the list by language, from the first page', async ({ page }) => {
   await mockProjects(page)
   await page.goto('/projects?page=2')
@@ -124,16 +208,22 @@ test('a visitor can keep typing in the search field while the results change', a
   await expect(cards(page)).toHaveCount(11)
 })
 
-test('the cards take the place of the placeholders without moving, and fade in within 300 ms', async ({ page }) => {
+test('the cards take the place of the placeholders without moving or changing the page height, and fade in within 300 ms', async ({ page }) => {
   await mockProjects(page, 1000)
   await page.goto('/projects')
   const placeholder = page.getByTestId('card-skeleton').first()
   await expect(placeholder).toBeVisible()
   const before = await placeholder.boundingBox()
+  const pageHeight = () => page.evaluate('document.documentElement.scrollHeight')
+  const heightBefore = await pageHeight()
 
   const card = cards(page).first()
   await expect(card).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Pages' })).toBeVisible()
   const after = await card.boundingBox()
+
+  // The placeholders keep room for the count and the page links, so the page and its scrollbar keep their size.
+  expect(await pageHeight()).toBe(heightBefore)
 
   expect(after?.x).toBeCloseTo(before?.x ?? 0, 0)
   expect(after?.y).toBeCloseTo(before?.y ?? 0, 0)

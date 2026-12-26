@@ -1,0 +1,54 @@
+/* Animated on the area and inherited by every item, so all slices move as one band. */
+@property --shimmer-x {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0;
+}
+
+/*
+ * The design system's one repeating motion besides the spinner: it sweeps again and again while what the visitor asked
+ * for loads. base.css turns it off for reduced motion, which leaves the band out of sight.
+ */
+.area {
+  --shimmer-x: -100vw;
+
+  animation: sweep var(--motion-secondary) ease-in-out infinite paused;
+}
+
+.area[data-active='true'] {
+  animation-play-state: running;
+}
+
+.area > * > * {
+  position: relative;
+}
+
+/*
+ * Each item shows its own slice of one band fixed to the window. Safari on iOS ignores a fixed background, so there
+ * each item gets its own sweep.
+ */
+.area > * > *::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-card);
+  background: linear-gradient(105deg, transparent 40%, var(--color-sheen) 50%, transparent 60%) var(--shimmer-x) 0 / 100vw
+    100vh no-repeat fixed;
+  opacity: 0;
+  transition: opacity var(--motion-shimmer-fade) ease-out;
+  pointer-events: none;
+}
+
+.area[data-active='true'] > * > *::after {
+  opacity: 1;
+}
+
+@keyframes sweep {
+  from {
+    --shimmer-x: -100vw;
+  }
+
+  to {
+    --shimmer-x: 100vw;
+  }
+}

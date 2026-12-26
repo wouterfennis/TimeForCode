@@ -1,5 +1,6 @@
 import { use } from 'react'
 import { Button } from '@/components/Button'
+import { Shimmer } from '@/components/Shimmer'
 import { messages } from '@/messages/en'
 import styles from './ProjectList.module.css'
 import { ProjectCardItem } from './ProjectCardItem'
@@ -50,16 +51,18 @@ export const ProjectList = ({ projects, isBusy, page, pageSize, isFiltered, onCl
   }
   return (
     <Results isBusy={isBusy}>
-      <ul aria-label={messages.projects.title} className={styles.grid}>
-        {result.projects.map((project, index) => (
-          <ProjectCardItem
-            key={project.id}
-            project={project}
-            headingLevel={2}
-            imageLoading={index < projectsSettings.eagerImageCount ? 'eager' : 'lazy'}
-          />
-        ))}
-      </ul>
+      <Shimmer isActive={isBusy}>
+        <ul aria-label={messages.projects.title} className={styles.grid}>
+          {result.projects.map((project, index) => (
+            <ProjectCardItem
+              key={project.id}
+              project={project}
+              headingLevel={2}
+              imageLoading={index < projectsSettings.eagerImageCount ? 'eager' : 'lazy'}
+            />
+          ))}
+        </ul>
+      </Shimmer>
       <output className={styles.count}>{messages.projects.showing(result.projects.length, result.totalCount)}</output>
       <ProjectPagination page={page} pageCount={pageCount(result.totalCount, pageSize)} />
     </Results>

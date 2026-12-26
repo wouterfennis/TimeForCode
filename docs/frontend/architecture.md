@@ -72,7 +72,7 @@ Choices that differ from the latest versions or the usual defaults, with the rea
 
 ## Styling and reuse
 
-Styles are CSS Modules, one `.module.css` per component, on top of the tokens (`src/styles/tokens.css`) and the element defaults (`src/styles/base.css`). Reuse comes before new CSS:
+Styles are CSS Modules, one `.module.css` per component, on top of the tokens (`src/styles/tokens.css`) and the element defaults (`src/styles/base.css`). `index.html` links both through `src/styles/firstPaint.css`, with the spinner that shows while the app's code is still on its way, so the page is dark from the first paint. Reuse comes before new CSS:
 
 | Need | Use |
 | --- | --- |

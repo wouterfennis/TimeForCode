@@ -58,7 +58,7 @@
   position: absolute;
   inset: 0;
   transform: translateX(-100%);
-  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 18%) 50%, transparent 65%);
+  background: linear-gradient(105deg, transparent 35%, var(--color-sheen) 50%, transparent 65%);
 }
 
 .card:is(:hover, :focus-within) .media::after {

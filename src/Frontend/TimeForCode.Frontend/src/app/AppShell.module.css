@@ -11,13 +11,35 @@
   view-transition-name: page;
 }
 
-/* The new page fades in once the old one has faded out (src/styles/transitions.css); only after a navigation, not when the app opens. */
+/*
+ * The new page fades in once the old one has faded out (src/styles/transitions.css) and the screen has stayed empty for a
+ * moment; only after a navigation, not when the app opens.
+ */
 .page {
-  transition: opacity var(--motion-primary) ease-out calc(var(--motion-primary) / 2);
+  transition: opacity var(--motion-primary) ease-out calc(var(--motion-primary) / 2 + var(--pause-between-pages));
 }
 
 @starting-style {
   :root:active-view-transition .page {
     opacity: 0;
   }
+}
+
+/*
+ * A slow page: the old one fades out as the spinner fades in. Once the new one is there, it waits until the spinner has
+ * faded out, and a moment more, then fades in, in the same element or a new one.
+ */
+.main[data-after-spinner='true'] .page {
+  transition: opacity var(--motion-spinner-fade) ease-out calc(var(--motion-spinner-fade) + var(--pause-between-pages));
+}
+
+@starting-style {
+  .main[data-after-spinner='true'] .page {
+    opacity: 0;
+  }
+}
+
+.main[data-waiting='true'] .page {
+  opacity: 0;
+  transition: opacity var(--motion-spinner-fade) ease-in-out;
 }

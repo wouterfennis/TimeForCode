@@ -6,6 +6,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
+  transition: opacity var(--motion-primary) ease-out;
 }
 
 .message {
@@ -20,17 +21,22 @@
   margin-block: var(--space-5);
 }
 
-/* Within the 300 ms of primary motion; base.css turns it off for reduced motion. */
-.results {
+.reserved {
+  visibility: hidden;
+}
+
+/* While the next cards load, the current ones dim a little under the shimmer. */
+.results[aria-busy='true'] .grid {
+  opacity: 0.85;
+}
+
+/* A new card fades in briefly; one that stays does not change. Within the 300 ms of primary motion. */
+.grid > li {
   transition: opacity var(--motion-primary) ease-out;
 }
 
-.results[aria-busy='true'] {
-  opacity: 0.5;
-}
-
 @starting-style {
-  .results {
-    opacity: 0.5;
+  .grid > li {
+    opacity: 0.6;
   }
 }
