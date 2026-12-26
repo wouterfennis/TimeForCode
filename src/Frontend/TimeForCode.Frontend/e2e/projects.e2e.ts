@@ -37,7 +37,6 @@ const cards = (page: Page) => page.getByRole('list', { name: 'Projects' }).getBy
 
 const firstCardItem = (page: Page) => page.getByRole('list', { name: 'Projects' }).getByRole('listitem').first()
 
-/** The transition that fades a new card in, in seconds. */
 const resultsFade = (page: Page) =>
   firstCardItem(page).evaluate((item) => {
     const style = item.ownerDocument.defaultView!.getComputedStyle(item)
@@ -184,7 +183,6 @@ test('on a quick page change, the old page fades out and the screen stays empty 
   await expect(page.locator('main h1')).toHaveText('Projects')
   // Half of the 200 ms primary motion for the old page, then the pause.
   await expect(page.locator('main > *')).toHaveCSS('transition-delay', '0.25s')
-  // The scrollbar thumb is hidden while the pages switch, so it does not jump while the old page is still in sight.
   await expect(page.locator('html')).toHaveCSS('scrollbar-color', 'rgba(0, 0, 0, 0) rgb(14, 17, 23)')
   await expect(page.locator('html')).toHaveCSS('scrollbar-color', 'rgb(48, 58, 77) rgb(14, 17, 23)')
 })
@@ -199,11 +197,12 @@ test('on a slow connection, a page that takes longer than half a second shows a 
   await page.goto('/')
   const spinner = page.getByTestId('page-spinner')
 
+  const clickedAt = Date.now()
   await page.getByRole('link', { name: 'Browse projects' }).click()
 
-  await page.waitForTimeout(300)
-  await expect(spinner).toHaveCSS('opacity', '0')
-  // Home fades out while the spinner fades in, and only then leaves.
+  // Checked every frame: home fades out only until the main area empties, 0.3 s after the spinner appears.
+  await page.waitForFunction(`document.querySelector('[data-testid="page-spinner"]')?.dataset.shown === 'true'`)
+  expect(Date.now() - clickedAt).toBeGreaterThanOrEqual(500)
   await expect(page.locator('main')).toHaveAttribute('data-waiting', 'true')
   await expect(page.locator('main h1')).toHaveText('Donate developer time to open source')
   await expect(page.locator('main > *')).toHaveCSS('transition-duration', '0.3s')
@@ -217,13 +216,11 @@ test('on a slow connection, a page that takes longer than half a second shows a 
   expect(frame.height).toBe(page.viewportSize()!.height)
   expect(box.x + box.width / 2).toBeCloseTo(frame.x + frame.width / 2, 0)
   expect(box.y + box.height / 2).toBeCloseTo(frame.y + frame.height / 2, 0)
-  // The page waits, invisible, until the spinner has faded out.
   await expect(page.getByRole('heading', { level: 1, name: 'Projects' })).toBeAttached()
   await expect(page.locator('main > *')).toHaveCSS('opacity', '0')
   await expect(page.locator('main > *')).toHaveCSS('opacity', '1')
   await expect(cards(page)).toHaveCount(12)
   await expect(spinner).toHaveCSS('opacity', '0')
-  // First the spinner fades out, then the screen stays empty for a moment, then the page fades in.
   await expect(spinner).toHaveCSS('transition-duration', '0.3s')
   await expect(page.locator('main > *')).toHaveCSS('transition-delay', '0.45s')
 })
@@ -268,7 +265,6 @@ test('the cards take the place of the placeholders without moving or changing th
   await expect(page.getByRole('navigation', { name: 'Pages' })).toBeVisible()
   const after = await card.boundingBox()
 
-  // The placeholders keep room for the count and the page links, so the page and its scrollbar keep their size.
   expect(await pageHeight()).toBe(heightBefore)
 
   expect(after?.x).toBeCloseTo(before?.x ?? 0, 0)

@@ -28,7 +28,6 @@ const mockApi = (response: (request: Request) => Promise<Response>) => {
   return fetchMock
 }
 
-/** Whether the visitor asked the system for reduced motion. */
 const stubReducedMotion = (reduce: boolean) => {
   vi.stubGlobal('matchMedia', (query: string) => ({ matches: reduce && query === '(prefers-reduced-motion: reduce)' }))
 }
@@ -184,7 +183,7 @@ describe('ProjectsPage', () => {
     expect(within(await screen.findByRole('list', { name: 'Projects' })).getAllByRole('article')).toHaveLength(1)
     expect(requestedQuery(fetchMock, 1).get('pageNumber')).toBe('3')
     expect(router.state.location.search).toMatchObject({ page: 3 })
-    expect(router.history.length).toBe(1)
+    expect(router.history).toHaveLength(1)
   })
 
   it('shows an empty state when there are no active projects', async () => {
@@ -409,7 +408,7 @@ describe('ProjectsPage', () => {
     fireEvent.change(field, { target: { value: 'widget' } })
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3))
 
-    expect(router.history.length).toBe(1)
+    expect(router.history).toHaveLength(1)
   })
 
   it('shows the projects in the chosen language, from the first page', async () => {
