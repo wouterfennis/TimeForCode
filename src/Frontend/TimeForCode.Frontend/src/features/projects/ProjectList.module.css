@@ -6,7 +6,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  transition: opacity var(--motion-primary) ease-out;
 }
 
 .message {
@@ -25,18 +24,22 @@
   visibility: hidden;
 }
 
-/* While the next cards load, the current ones dim a little under the shimmer. */
+/*
+ * While the next cards load, the current ones dim a little under the shimmer. The list brightens again at once when
+ * they arrive, because the new cards themselves start at that level and rise from it, so nothing dips.
+ */
 .results[aria-busy='true'] .grid {
-  opacity: 0.85;
+  opacity: var(--opacity-loading);
+  transition: opacity var(--motion-primary) ease-out;
 }
 
-/* A new card fades in briefly; one that stays does not change. Within the 300 ms of primary motion. */
+/* A new card rises to full brightness; one that stays does not change. Within the 300 ms of primary motion. */
 .grid > li {
   transition: opacity var(--motion-primary) ease-out;
 }
 
 @starting-style {
   .grid > li {
-    opacity: 0.6;
+    opacity: var(--opacity-loading);
   }
 }

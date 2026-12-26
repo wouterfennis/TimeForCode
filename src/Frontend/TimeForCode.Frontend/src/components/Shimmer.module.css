@@ -43,6 +43,16 @@
   opacity: 1;
 }
 
+/*
+ * A new item starts with its slice of the band, so the band fades out where it stopped instead of vanishing with the
+ * items it lay on. Where the band never moved, it lies out of sight, so nothing shows.
+ */
+@starting-style {
+  .area > * > *::after {
+    opacity: 1;
+  }
+}
+
 @keyframes sweep {
   from {
     --shimmer-x: -100vw;

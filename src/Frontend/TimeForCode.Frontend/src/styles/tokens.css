@@ -68,6 +68,9 @@
   /* How long the loading shimmer takes to fade out once the content is there. */
   --motion-shimmer-fade: 300ms;
 
+  /* How bright the current results stay while the next ones load, and where new ones start. */
+  --opacity-loading: 0.85;
+
   /* How long a page may take before a spinner shows; the same as appSettings.spinnerDelayMs. */
   --delay-spinner: 500ms;
 
