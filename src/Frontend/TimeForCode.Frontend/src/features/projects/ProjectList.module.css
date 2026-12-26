@@ -43,15 +43,3 @@
     opacity: var(--opacity-loading);
   }
 }
-
-/* Another page: once it is there, the current cards fade out, and then the new ones fade in from nothing. */
-.results[data-change='leaving'] .grid {
-  opacity: 0;
-  transition: opacity var(--motion-cards-out) ease-in;
-}
-
-@starting-style {
-  .results[data-change='arriving'] .grid > li {
-    opacity: 0;
-  }
-}

@@ -10,13 +10,12 @@ import { ProjectResults } from './ProjectResults'
 import { ProjectPagination } from './ProjectPagination'
 import { projectsSettings } from './projects.settings'
 import type { ProjectsResult } from './projects'
-import type { GoToPage, ResultsChange } from './projects.types'
+import type { GoToPage } from './projects.types'
 
 interface ProjectListProps {
   readonly projects: Promise<ProjectsResult>
   /** The next results are loading; these stay, dimmed, until they are there. */
   readonly isBusy: boolean
-  readonly change: ResultsChange
   readonly page: number
   readonly pageSize: number
   readonly isFiltered: boolean
@@ -26,12 +25,12 @@ interface ProjectListProps {
 }
 
 /** The projects of one page, or why there are none: nothing active yet, nothing that matches, or a failed request. */
-export const ProjectList = ({ projects, isBusy, change, page, pageSize, isFiltered, onClearFilters, onRetry, onGoToPage }: ProjectListProps) => {
+export const ProjectList = ({ projects, isBusy, page, pageSize, isFiltered, onClearFilters, onRetry, onGoToPage }: ProjectListProps) => {
   const result = use(projects)
 
   if (result.status === 'error') {
     return (
-      <ProjectResults isBusy={isBusy} change={change}>
+      <ProjectResults isBusy={isBusy}>
         <div className={styles.message}>
           <p role="alert">{messages.projects.error}</p>
           <Button onClick={onRetry}>{messages.projects.retry}</Button>
@@ -46,7 +45,7 @@ export const ProjectList = ({ projects, isBusy, change, page, pageSize, isFilter
   }
   if (result.projects.length === 0) {
     return (
-      <ProjectResults isBusy={isBusy} change={change}>
+      <ProjectResults isBusy={isBusy}>
         {isFiltered ? (
           <div className={styles.message}>
             <p>{messages.projects.noMatches}</p>
@@ -59,8 +58,8 @@ export const ProjectList = ({ projects, isBusy, change, page, pageSize, isFilter
     )
   }
   return (
-    <ProjectResults isBusy={isBusy} change={change}>
-      <Shimmer isActive={isBusy} carriesOver={change !== 'arriving'}>
+    <ProjectResults isBusy={isBusy}>
+      <Shimmer isActive={isBusy}>
         <ul aria-label={messages.projects.title} className={styles.grid}>
           {result.projects.map((project, index) => (
             <ProjectCardItem
