@@ -1,5 +1,5 @@
 import { messages } from '@/messages/en'
-import type { PageNumber } from './pagination'
+import type { PageNumber } from './projects.types'
 import styles from './ProjectPagination.module.css'
 import { ProjectsPageLink } from './ProjectsPageLink'
 

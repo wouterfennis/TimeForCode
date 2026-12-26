@@ -5,7 +5,8 @@ import { messages } from '@/messages/en'
 import { ProjectFilters } from './ProjectFilters'
 import { ProjectList } from './ProjectList'
 import { ProjectListSkeleton } from './ProjectListSkeleton'
-import { type PageSize, type ProjectsSearch, rememberPageSize } from './projectsSearch'
+import type { PageSize } from './projects.types'
+import { type ProjectsSearch, rememberPageSize } from './projectsSearch'
 import { ProjectsStatus } from './ProjectsStatus'
 
 /** The route this page belongs to, for its typed search and loader data. */

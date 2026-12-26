@@ -1,7 +1,6 @@
 import type { SearchMiddleware, SearchSchemaInput } from '@tanstack/react-router'
 import { projectsSettings } from './projects.settings'
-
-export type PageSize = (typeof projectsSettings.pageSizes)[number]
+import type { PageSize } from './projects.types'
 
 /** The list's state in the address: shared links and a reload show the same results. An empty string means no filter. */
 export interface ProjectsSearch {

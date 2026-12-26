@@ -1,7 +1,7 @@
 import { Select } from '@/components/Select'
 import { messages } from '@/messages/en'
 import { projectsSettings } from './projects.settings'
-import type { PageSize } from './projectsSearch'
+import type { PageSize } from './projects.types'
 
 interface PageSizeSelectProps {
   readonly value: PageSize

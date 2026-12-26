@@ -5,7 +5,8 @@ import { messages } from '@/messages/en'
 import { PageSizeSelect } from './PageSizeSelect'
 import { projectsSettings } from './projects.settings'
 import styles from './ProjectFilters.module.css'
-import type { PageSize, ProjectsSearch } from './projectsSearch'
+import type { PageSize } from './projects.types'
+import type { ProjectsSearch } from './projectsSearch'
 import { useSearchText } from './useSearchText'
 
 interface ProjectFiltersProps {

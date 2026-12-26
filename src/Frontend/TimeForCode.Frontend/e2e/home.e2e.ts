@@ -1,10 +1,10 @@
 import { expect, type Locator, test } from '@playwright/test'
 import { axeViolations } from './accessibility.ts'
 
-/** Twelve projects, so a row holds more cards than fit, whatever the stack contains. */
 /** Brings a row to the middle of the window, so a check of what it scrolls sideways sees the whole height of its cards. */
 const showRow = (row: Locator) => row.evaluate((element) => element.scrollIntoView({ block: 'center' }))
 
+/** Twelve projects, so a row holds more cards than fit, whatever the stack contains. */
 const manyProjects = Array.from({ length: 12 }, (_, index) => ({
   id: `p${index + 1}`,
   name: `project-${index + 1}`,

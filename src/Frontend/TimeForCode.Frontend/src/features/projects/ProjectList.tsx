@@ -6,7 +6,7 @@ import { messages } from '@/messages/en'
 import styles from './ProjectList.module.css'
 import { ProjectCardItem } from './ProjectCardItem'
 import { pageCount } from './pagination'
-import { ProjectResults as Results } from './ProjectResults'
+import { ProjectResults } from './ProjectResults'
 import { ProjectPagination } from './ProjectPagination'
 import { projectsSettings } from './projects.settings'
 import type { ProjectsResult } from './projects'
@@ -28,12 +28,12 @@ export const ProjectList = ({ projects, isBusy, page, pageSize, isFiltered, onCl
 
   if (result.status === 'error') {
     return (
-      <Results isBusy={isBusy}>
+      <ProjectResults isBusy={isBusy}>
         <div className={styles.message}>
           <p role="alert">{messages.projects.error}</p>
           <Button onClick={onRetry}>{messages.projects.retry}</Button>
         </div>
-      </Results>
+      </ProjectResults>
     )
   }
   // A page past the last one, from an old link or after projects were removed: show the last page instead.
@@ -43,7 +43,7 @@ export const ProjectList = ({ projects, isBusy, page, pageSize, isFiltered, onCl
   }
   if (result.projects.length === 0) {
     return (
-      <Results isBusy={isBusy}>
+      <ProjectResults isBusy={isBusy}>
         {isFiltered ? (
           <div className={styles.message}>
             <p>{messages.projects.noMatches}</p>
@@ -52,11 +52,11 @@ export const ProjectList = ({ projects, isBusy, page, pageSize, isFiltered, onCl
         ) : (
           <p className={styles.message}>{messages.projects.empty}</p>
         )}
-      </Results>
+      </ProjectResults>
     )
   }
   return (
-    <Results isBusy={isBusy}>
+    <ProjectResults isBusy={isBusy}>
       <Shimmer isActive={isBusy}>
         <ul aria-label={messages.projects.title} className={styles.grid}>
           {result.projects.map((project, index) => (
@@ -71,6 +71,6 @@ export const ProjectList = ({ projects, isBusy, page, pageSize, isFiltered, onCl
       </Shimmer>
       <p className={styles.count}>{messages.projects.showing(result.projects.length, result.totalCount)}</p>
       <ProjectPagination page={page} pageCount={pageCount(result.totalCount, pageSize)} />
-    </Results>
+    </ProjectResults>
   )
 }

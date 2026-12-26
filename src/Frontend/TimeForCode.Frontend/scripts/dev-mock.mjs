@@ -96,7 +96,7 @@ const handle = (request, response) => {
   return json(response, 404, { title: 'Not in the sample API' })
 }
 
-createHttpServer(handle).listen(port)
+createHttpServer(handle).listen(port, 'localhost')
 process.env.MOCK_API_URL = `http://localhost:${port}`
 
 const vite = await createViteServer()

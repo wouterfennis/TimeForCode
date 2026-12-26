@@ -41,8 +41,8 @@ const projectsRoute = createRoute({
 const routeTree = rootRoute.addChildren([homeRoute, projectsRoute])
 
 /** The app's router. Tests pass a memory history; the app uses the browser's. */
-export function createAppRouter(history?: RouterHistory) {
-  return createRouter({
+export const createAppRouter = (history?: RouterHistory) =>
+  createRouter({
     routeTree,
     history,
     scrollRestoration: true,
@@ -53,7 +53,6 @@ export function createAppRouter(history?: RouterHistory) {
     defaultNotFoundComponent: NotFoundPage,
     defaultErrorComponent: ErrorPage,
   })
-}
 
 declare module '@tanstack/react-router' {
   /** Makes every link, route id and search parameter in the app type-checked against this route tree. */

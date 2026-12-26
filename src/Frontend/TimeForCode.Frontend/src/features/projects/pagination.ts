@@ -1,5 +1,4 @@
-/** A page to link to, or a gap that stands for two or more pages in between. */
-export type PageNumber = number | 'gap'
+import type { PageNumber } from './projects.types'
 
 /** At least one page, so an empty list still has a first page. */
 export const pageCount = (total: number, pageSize: number) => Math.max(1, Math.ceil(total / pageSize))
